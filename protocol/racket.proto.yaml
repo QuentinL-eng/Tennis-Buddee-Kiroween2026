@@ -1,0 +1,277 @@
+# Tennis Buddee BLE protocol v2 -- the single source of truth (spec .kiro/specs/protocol).
+# Generate bindings with `make protocol`; never edit protocol/generated/ by hand.
+#
+# Wire rules: little-endian, fields packed in order, 1-byte message id first.
+# Physical integers carry an explicit `scale` (SI units per count) or a `scale_field` sent in the same message.
+# `scale: 1` means an exact integer in that unit. Window samples are in the SENSOR frame; the
+# sensor-to-racket matrix lives in SetShotConfig and is identified per shot by `config_crc`.
+# OTA transfer messages are added with OTA itself (Phase 4, minor version bump), so no dead feature ships.
+
+protocol: { major: 2, minor: 0 }
+
+# P-8: a client refuses a racket whose Status reports a different protocol major.
+handshake: { message: Status, major_field: protocol_major, minor_field: protocol_minor }
+
+# ATT payload per notification/write. Assumed from the common iOS MTU of 185 (minus 3 bytes ATT header);
+# measured in firmware task 17 and raised here if the link negotiates more.
+mtu_payload: 182
+
+units: [m/s, m/s2, rad/s, rad, m, ms, us, Hz, V, percent, dBFS, ratio, m/s2/count, rad/s/count]
+
+gatt:
+  service_uuid: a7503876-9822-4da8-b39f-9abfe1fa3502
+  characteristics:
+    shots:   { uuid: a50ea15c-351b-43ad-a3ae-45ff01ac1699, properties: [notify] }
+    control: { uuid: 7d811be2-8a37-45a0-8ca0-d0434a32da72, properties: [write] }
+    status:  { uuid: 885db0be-c723-48e2-a5ca-26f631423129, properties: [read, notify] }
+    pose:    { uuid: a58cc18d-bd56-4f8d-b2e4-1ad3bfd0fda0, properties: [notify] }
+
+enums:
+  StrokeType: { type: u8, values: { forehand: 0, backhand: 1, serve: 2, volley: 3, unknown: 255 } }
+  SpinType:   { type: u8, values: { topspin: 0, flat: 1, slice: 2, unknown: 255 } }
+  Detector:   { type: u8, values: { highg_jump: 0, mic_confirmed: 1 } }
+  Mode:       { type: u8, values: { production: 0, raw_debug: 1 } }
+  TapGesture: { type: u8, values: { single: 1, double: 2, triple: 3 } }
+  Handedness: { type: u8, values: { right: 0, left: 1 } }
+  Provenance: { type: u8, values: { measured: 0, fitted: 1, assumed: 2 } }
+  ResetReason:
+    type: u8
+    values: { unknown: 0, power_on: 1, external: 2, software: 3, panic: 4, int_watchdog: 5,
+              task_watchdog: 6, other_watchdog: 7, deep_sleep: 8, brownout: 9 }
+  CommandResult:
+    type: u8
+    values: { ok: 0, bad_version: 1, out_of_range: 2, busy: 3, unknown_shot: 4, invalid_state: 5,
+              storage_error: 6 }
+
+structs:
+  Sample9:
+    doc: One 1 kHz IMU sample in the sensor frame.
+    fields:
+      - { name: ax, type: i16, unit: m/s2,  scale_field: accel_scale }
+      - { name: ay, type: i16, unit: m/s2,  scale_field: accel_scale }
+      - { name: az, type: i16, unit: m/s2,  scale_field: accel_scale }
+      - { name: gx, type: i16, unit: rad/s, scale_field: gyro_scale }
+      - { name: gy, type: i16, unit: rad/s, scale_field: gyro_scale }
+      - { name: gz, type: i16, unit: rad/s, scale_field: gyro_scale }
+      - { name: hx, type: i16, unit: m/s2,  scale_field: highg_scale }
+      - { name: hy, type: i16, unit: m/s2,  scale_field: highg_scale }
+      - { name: hz, type: i16, unit: m/s2,  scale_field: highg_scale }
+
+messages:
+  # ---------------------------------------------------------------- shots (notify, racket -> app)
+  ShotSummary:
+    id: 0x01
+    characteristic: shots
+    doc: Sent first for every hit; the window follows as WindowChunks. Resent until AckShot.
+    fields:
+      - { name: shot_id, type: u32, unit: none }
+      - name: time
+        variant:
+          cases:
+            boot_relative: { tag: 0, fields: [ { name: uptime_ms, type: u32, unit: ms, scale: 1 } ] }
+            wall_clock:    { tag: 1, fields: [ { name: unix_ms, type: u64, unit: ms, scale: 1 } ] }
+      - { name: detector, type: Detector }
+      # Shot analysis is a typed variant: a racket that cannot analyse a shot says so instead of sending numbers.
+      - name: analysis
+        variant:
+          cases:
+            not_available: { tag: 0, fields: [] }
+            available:
+              tag: 1
+              fields:
+                - { name: stroke, type: StrokeType }
+                - { name: spin_type, type: SpinType }
+                - { name: swing_speed, type: i16, unit: m/s, scale: 0.01 }
+                - { name: ball_speed, type: i16, unit: m/s, scale: 0.01, estimate: true }
+                - { name: ball_spin, type: i16, unit: rad/s, scale: 0.1, estimate: true }
+                - { name: face_angle, type: i16, unit: rad, scale: 0.0001 }
+                - { name: swing_path, type: i16, unit: rad, scale: 0.0001 }
+                - { name: impact_along, type: i16, unit: m, scale: 0.0001, estimate: true, doc: "+x, toward the tip, from the sweet spot" }
+                - { name: impact_across, type: i16, unit: m, scale: 0.0001, estimate: true, doc: "+y, across the face, from the sweet spot" }
+      - { name: accel_saturated, type: bool }
+      - { name: gyro_saturated, type: bool }
+      - { name: highg_saturated, type: bool }
+      - { name: mic_clipped, type: bool }
+      - name: sweet
+        variant:
+          cases:
+            not_available: { tag: 0, fields: [] }
+            available:
+              tag: 1
+              fields:
+                - { name: is_sweet, type: bool }
+                - { name: toward_frame, type: u8, unit: percent, scale: 1 }
+                - { name: loudness, type: i16, unit: dBFS, scale: 0.01 }
+      - { name: sample_rate, type: u16, unit: Hz, scale: 1 }
+      - { name: window_samples, type: u16, unit: none }
+      - { name: impact_index, type: u16, unit: none, doc: "index of the impact sample inside the window" }
+      - { name: window_chunks, type: u8, unit: none }
+      - { name: window_gap, type: bool, doc: "the sample history had a gap inside this window" }
+      - { name: config_crc, type: u32, unit: none, doc: "CRC32 of the shot config the summary was computed with" }
+      - { name: compute_us, type: u32, unit: us, scale: 1 }
+
+  WindowChunk:
+    id: 0x02
+    characteristic: shots
+    doc: Part of a shot's 448-sample window. Every chunk states its own scales.
+    fields:
+      - { name: shot_id, type: u32, unit: none }
+      - { name: index, type: u8, unit: none }
+      - { name: first_sample, type: u16, unit: none }
+      - { name: accel_scale, type: f32, unit: m/s2/count }
+      - { name: gyro_scale, type: f32, unit: rad/s/count }
+      - { name: highg_scale, type: f32, unit: m/s2/count }
+      - { name: samples, type: Sample9, max_count: 8 }
+
+  RawBlock:
+    id: 0x03
+    characteristic: shots
+    doc: Debug mode only. Consecutive samples with a running sample index and gap counter.
+    fields:
+      - { name: seq, type: u32, unit: none }
+      - { name: first_sample, type: u32, unit: none }
+      - { name: gaps_total, type: u32, unit: none }
+      - { name: accel_scale, type: f32, unit: m/s2/count }
+      - { name: gyro_scale, type: f32, unit: rad/s/count }
+      - { name: highg_scale, type: f32, unit: m/s2/count }
+      - { name: samples, type: Sample9, max_count: 8 }
+
+  TapEvent:
+    id: 0x04
+    characteristic: shots
+    fields:
+      - { name: tap_id, type: u32, unit: none }
+      - { name: gesture, type: TapGesture }
+      - { name: uptime_ms, type: u32, unit: ms, scale: 1 }
+
+  # ---------------------------------------------------------------- pose (notify, ~30 Hz)
+  Pose:
+    id: 0x10
+    characteristic: pose
+    doc: Racket orientation (racket frame relative to a gravity-aligned world frame).
+    fields:
+      - { name: seq, type: u16, unit: none }
+      - { name: uptime_ms, type: u32, unit: ms, scale: 1 }
+      - { name: q, type: i16, count: 4, unit: ratio, scale: 0.000030518509475997192, doc: "w, x, y, z; 1/32767 per count" }
+
+  # ---------------------------------------------------------------- status (read / notify)
+  Status:
+    id: 0x20
+    characteristic: status
+    fields:
+      - { name: fw_major, type: u8, unit: none }
+      - { name: fw_minor, type: u8, unit: none }
+      - { name: fw_patch, type: u8, unit: none }
+      - { name: protocol_major, type: u8, unit: none }
+      - { name: protocol_minor, type: u8, unit: none }
+      - { name: core_version, type: u32, unit: none }
+      - { name: mode, type: Mode }
+      - { name: reset_reason, type: ResetReason }
+      - { name: uptime_ms, type: u32, unit: ms, scale: 1 }
+      - { name: time_set, type: bool }
+      - name: battery
+        variant:
+          cases:
+            not_fitted: { tag: 0, fields: [] }
+            fitted:     { tag: 1, fields: [ { name: voltage, type: u16, unit: V, scale: 0.001 } ] }
+      - { name: imu_ok, type: bool }
+      - { name: imu_reinit_count, type: u16, unit: none }
+      - { name: mic_ok, type: bool }
+      - { name: accel_full_scale, type: f32, unit: m/s2 }
+      - { name: gyro_full_scale, type: f32, unit: rad/s }
+      - { name: highg_full_scale, type: f32, unit: m/s2 }
+      - { name: sample_gap_count, type: u32, unit: none }
+      - { name: fifo_overrun_count, type: u32, unit: none }
+      - { name: worst_fifo_latency_us, type: u16, unit: us, scale: 1 }
+      - { name: backlog_ram, type: u8, unit: none }
+      - { name: backlog_flash, type: u16, unit: none }
+      - { name: backlog_dropped, type: u32, unit: none }
+      - { name: backlog_crc_errors, type: u16, unit: none }
+      - { name: last_compute_us, type: u32, unit: us, scale: 1 }
+      - { name: ble_queue_depth, type: u8, unit: none }
+      - { name: ble_queue_max, type: u8, unit: none }
+      - { name: config_crc, type: u32, unit: none }
+      - { name: crash_log_available, type: bool }
+
+  CommandResponse:
+    id: 0x21
+    characteristic: status
+    fields:
+      - { name: seq, type: u8, unit: none, doc: "echo of the command's seq" }
+      - { name: command_id, type: u8, unit: none }
+      - { name: result, type: CommandResult }
+
+  CrashLog:
+    id: 0x22
+    characteristic: status
+    fields:
+      - name: entry
+        variant:
+          cases:
+            empty: { tag: 0, fields: [] }
+            record:
+              tag: 1
+              fields:
+                - { name: reason, type: ResetReason }
+                - { name: task_name, type: u8, count: 16, unit: none, doc: "ASCII, zero padded" }
+                - { name: pc, type: u32, unit: none }
+                - { name: uptime_ms, type: u32, unit: ms, scale: 1 }
+                - { name: boot_count, type: u32, unit: none }
+
+  # ---------------------------------------------------------------- control (write, app -> racket)
+  SetTime:
+    id: 0x40
+    characteristic: control
+    fields:
+      - { name: seq, type: u8, unit: none }
+      - { name: unix_ms, type: u64, unit: ms, scale: 1 }
+
+  SetShotConfig:
+    id: 0x41
+    characteristic: control
+    doc: Calibration + racket profile + handedness. Persisted in NVS by the racket.
+    fields:
+      - { name: seq, type: u8, unit: none }
+      - { name: config_version, type: u16, unit: none }
+      - { name: sensor_to_racket, type: i16, count: 9, unit: ratio, scale: 0.000030518509475997192, doc: "row-major 3x3 rotation" }
+      - { name: handedness, type: Handedness }
+      - { name: racket_length, type: u16, unit: m, scale: 0.0001 }
+      - { name: sweet_spot_distance, type: u16, unit: m, scale: 0.0001, doc: "from the IMU along +x" }
+      - { name: swing_radius, type: u16, unit: m, scale: 0.0001 }
+      - { name: swing_radius_provenance, type: Provenance }
+      - { name: gyro_bias, type: i16, count: 3, unit: rad/s, scale: 0.0001 }
+      - { name: accel_bias, type: i16, count: 3, unit: m/s2, scale: 0.001 }
+
+  SetMode:
+    id: 0x42
+    characteristic: control
+    fields:
+      - { name: seq, type: u8, unit: none }
+      - { name: mode, type: Mode }
+
+  AckShot:
+    id: 0x43
+    characteristic: control
+    fields:
+      - { name: seq, type: u8, unit: none }
+      - { name: shot_id, type: u32, unit: none }
+
+  RequestChunks:
+    id: 0x44
+    characteristic: control
+    fields:
+      - { name: seq, type: u8, unit: none }
+      - { name: shot_id, type: u32, unit: none }
+      - { name: chunks, type: u8, max_count: 56, unit: none }
+
+  ReadCrashLog:
+    id: 0x45
+    characteristic: control
+    fields:
+      - { name: seq, type: u8, unit: none }
+
+  Reboot:
+    id: 0x46
+    characteristic: control
+    fields:
+      - { name: seq, type: u8, unit: none }

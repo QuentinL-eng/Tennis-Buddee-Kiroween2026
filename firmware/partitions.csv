@@ -1,0 +1,10 @@
+# Tennis Buddee racket, 4 MB flash (XIAO ESP32-C3). Sizes justified in docs/adr/0008-partition-table.md.
+# Checked by tools/check_partitions.py (make partitions-check). Bootloader 0x0, partition table 0x8000.
+# Name,     Type, SubType,  Offset,   Size
+nvs,        data, nvs,      0x9000,   0x6000
+otadata,    data, ota,      0xF000,   0x2000
+phy_init,   data, phy,      0x11000,  0x1000
+ota_0,      app,  ota_0,    0x20000,  0x160000
+ota_1,      app,  ota_1,    0x180000, 0x160000
+coredump,   data, coredump, 0x2E0000, 0x10000
+backlog,    data, 0x40,     0x2F0000, 0x110000

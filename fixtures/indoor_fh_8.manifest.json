@@ -1,0 +1,55 @@
+{
+ "manifest_version": 1,
+ "name": "indoor_fh_8",
+ "data_file": "indoor_fh_8.bin",
+ "data_sha256": "57b6f4a60d1347d69dea4bd23a76a377f7b2912a53579bbf66ca24d1e16bf430",
+ "firmware_version": "1.6 (legacy)",
+ "protocol_version": 2,
+ "sample_rate_hz": 1000,
+ "scales": {
+  "accel_range_g": 16,
+  "gyro_range_dps": 2000,
+  "highg_range_g": 320
+ },
+ "sensor_to_racket": [
+  [
+   0,
+   -1,
+   0
+  ],
+  [
+   -1,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   -1
+  ]
+ ],
+ "gaps": [
+  {
+   "at_sample": 3568,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 3576,
+   "missing_samples": 1
+  }
+ ],
+ "device": "XIAO ESP32-C3 + LSM6DSV320X racket",
+ "app_version": "legacy app (version not recorded)",
+ "notes": "8 impact windows; user labels: all forehands, medium-low pace, indoors (labels.csv).",
+ "derived_from": {
+  "source": "indoor-2026-10-30-194536/session-2026-10-30T194536-racket.tbrec",
+  "source_sha256": "3dada494e50beb5dd38eff3732546fc1db7eb5a93a49881baeb63de94191404a",
+  "scale_proof": "link.json: firmware 1.6 with gyro4000dps=true while the chip ran at +-2000 dps, so gyro read 2x high",
+  "corrections": [
+   "gyro x0.5 (firmware 1.6 flagged +-4000 dps on a +-2000 dps chip)",
+   "re-quantised to v2 sensor sensitivities (ADR 0004), <= 0.5 count error",
+   "clamped 58 low-g accel values (max 15.998 g) to the real clip point 15.990 g: the legacy app stored saturated readings at the nominal range"
+  ],
+  "clamped_values": 58
+ }
+}

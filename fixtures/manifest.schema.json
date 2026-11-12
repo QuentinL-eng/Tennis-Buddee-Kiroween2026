@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tennis Buddee recording manifest",
+  "description": "Every recording is self-describing (principle 6). No consumer may guess a scale factor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version", "name", "data_file", "data_sha256", "firmware_version", "protocol_version",
+    "sample_rate_hz", "scales", "sensor_to_racket", "gaps", "device", "app_version"
+  ],
+  "properties": {
+    "manifest_version": { "const": 1 },
+    "name": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "data_file": { "type": "string" },
+    "data_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "firmware_version": { "type": "string" },
+    "protocol_version": { "type": "integer", "minimum": 1 },
+    "sample_rate_hz": { "type": "number", "exclusiveMinimum": 0 },
+    "scales": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accel_range_g", "gyro_range_dps", "highg_range_g"],
+      "properties": {
+        "accel_range_g": { "type": "number", "exclusiveMinimum": 0 },
+        "gyro_range_dps": { "type": "number", "exclusiveMinimum": 0 },
+        "highg_range_g": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "sensor_to_racket": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["at_sample", "missing_samples"],
+        "properties": {
+          "at_sample": { "type": "integer", "minimum": 0 },
+          "missing_samples": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "device": { "type": "string" },
+    "app_version": { "type": "string" },
+    "notes": { "type": "string" },
+    "derived_from": {
+      "description": "Set when the fixture was converted from a legacy recording (ml/tools/import_legacy.py).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "source_sha256", "scale_proof", "corrections", "clamped_values"],
+      "properties": {
+        "source": { "type": "string" },
+        "source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "scale_proof": { "type": "string", "minLength": 1 },
+        "corrections": { "type": "array", "items": { "type": "string" } },
+        "clamped_values": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

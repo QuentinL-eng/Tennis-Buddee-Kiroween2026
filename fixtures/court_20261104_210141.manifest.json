@@ -1,0 +1,278 @@
+{
+ "manifest_version": 1,
+ "name": "court_20261104_210141",
+ "data_file": "court_20261104_210141.bin",
+ "data_sha256": "0c29d1068519af678a42d9467001595da5851e473a611e9298cb12d0639d0a04",
+ "firmware_version": "1.9 (legacy)",
+ "protocol_version": 2,
+ "sample_rate_hz": 1000,
+ "scales": {
+  "accel_range_g": 16,
+  "gyro_range_dps": 2000,
+  "highg_range_g": 320
+ },
+ "sensor_to_racket": [
+  [
+   0,
+   -1,
+   0
+  ],
+  [
+   -1,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   -1
+  ]
+ ],
+ "gaps": [
+  {
+   "at_sample": 64,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 72,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 1936,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 1944,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 2472,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 2480,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 2992,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 3000,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 3072,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 3080,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 3120,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 3128,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 3544,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 3552,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 3968,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 3976,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 4320,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 4328,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 4864,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 4872,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 5896,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 5904,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 7128,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 7136,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 7880,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 7888,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 8888,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 8896,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 9264,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 9272,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 10536,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 10544,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 10880,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 10888,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 11600,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 11608,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 12056,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 12064,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 12424,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 12432,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 12600,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 12608,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 12976,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 12984,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 15120,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 15128,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 15616,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 15624,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 17520,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 17528,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 17992,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 18000,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 18312,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 18320,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 19784,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 19792,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 20096,
+   "missing_samples": 1
+  },
+  {
+   "at_sample": 20104,
+   "missing_samples": 1
+  }
+ ],
+ "device": "XIAO ESP32-C3 + LSM6DSV320X racket",
+ "app_version": "legacy app (version not recorded)",
+ "notes": "45 impact windows from a court session, unlabelled.",
+ "derived_from": {
+  "source": "real_sessions/raw/session-2026-11-04T210141-racket.tbrec",
+  "source_sha256": "5ad93feb419f30e8ea15f612f17d195e1941391b95c0b4fbd7226dc3e0503460",
+  "scale_proof": "link.json: firmware 1.9, gyro4000dps=false (scale from the firmware flag, not robot-verified)",
+  "corrections": [
+   "re-quantised to v2 sensor sensitivities (ADR 0004), <= 0.5 count error",
+   "clamped 518 low-g accel values (max 15.998 g) to the real clip point 15.990 g: the legacy app stored saturated readings at the nominal range"
+  ],
+  "clamped_values": 518
+ }
+}

@@ -1,0 +1,43 @@
+# Foundations: design
+
+## Top-level Makefile
+Thin wrapper. Each target calls one tool (CMake, pio, pytest, swift, emcc). No logic in the Makefile.
+
+## Layout of build files
+```
+Makefile
+core/CMakeLists.txt        # library + tests, options: SANITIZE, WASM
+firmware/platformio.ini    # envs: racket, native (host tests)
+protocol/Makefile          # gen, check
+ml/pyproject.toml          # uv project; cffi build of core
+apple/RacketKit/Package.swift
+```
+One PlatformIO env per purpose. Probe programs do not exist; the diag console replaces them.
+
+## Fixture manifest (JSON)
+```json
+{
+  "manifest_version": 1,
+  "name": "forehand_flat_001",
+  "data_file": "forehand_flat_001.bin",
+  "data_sha256": "…",
+  "firmware_version": "2.0.0",
+  "protocol_version": 2,
+  "sample_rate_hz": 1000,
+  "scales": {
+    "accel_range_g": 16, "gyro_range_dps": 2000, "highg_range_g": 320
+  },
+  "sensor_to_racket": [[0,-1,0],[-1,0,0],[0,0,-1]],
+  "gaps": [],
+  "device": "XIAO-C3 #1",
+  "app_version": "…",
+  "notes": "…"
+}
+```
+Data files are the protocol v2 window format (generated decoder reads them), so one decoder serves fixtures, firmware replay and apps.
+
+## Dependency check
+`tools/deps_check.py` parses the allowed-edge table directly from `structure.md` (single copy). `tools/deps_rules.yaml` holds only what `structure.md` does not say: each package's module names per language, the libc header list for `core`, and restricted headers (BLE only in `link`, I2C/I2S/ADC only in drivers, flash only in `storage`/`ota`). It scans `#include`, Swift `import`, Python imports (AST) and TS/JS `import`/`require`. Package manifests (Package.swift, package.json) are checked by the same rules when those files land.
+
+## CI
+GitHub Actions, macOS runner for Swift, Linux for the rest. Jobs map 1:1 to make targets.

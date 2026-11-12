@@ -1,0 +1,10 @@
+{
+  "name": "tennis-buddee",
+  "private": true,
+  "type": "module",
+  "description": "Repo-level JS tooling. Versions are exact (see docs/adr/0002-tool-versions.md).",
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "typescript": "7.0.2"
+  }
+}

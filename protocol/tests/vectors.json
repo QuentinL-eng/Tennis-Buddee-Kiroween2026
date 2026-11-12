@@ -1,0 +1,546 @@
+{
+ "schema_sha256": "5df9a2709ffa7542ec533c3027a1f8cb78c68ef1c8f08c55f52fe39241dbb9fe",
+ "vectors": [
+  {
+   "name": "shot_wall_clock_sweet",
+   "message": "ShotSummary",
+   "hex": "0101000000017b3d07759a01000000010000460c320fd109a30d50fb7b00d3ff0000000001012aa2fee803c00180013800cdab34122c030000",
+   "value": {
+    "shot_id": 1,
+    "time": {
+     "case": "wall_clock",
+     "unix_ms": "1762900000123"
+    },
+    "detector": "highg_jump",
+    "analysis": {
+     "case": "available",
+     "stroke": "forehand",
+     "spin_type": "topspin",
+     "swing_speed": 31.420000076293945,
+     "ball_speed": 38.89999771118164,
+     "ball_spin": 251.3000030517578,
+     "face_angle": 0.3490999937057495,
+     "swing_path": -0.11999999731779099,
+     "impact_along": 0.012299999594688416,
+     "impact_across": -0.0044999998062849045
+    },
+    "accel_saturated": false,
+    "gyro_saturated": false,
+    "highg_saturated": false,
+    "mic_clipped": false,
+    "sweet": {
+     "case": "available",
+     "is_sweet": true,
+     "toward_frame": 42,
+     "loudness": -3.5
+    },
+    "sample_rate": 1000,
+    "window_samples": 448,
+    "impact_index": 384,
+    "window_chunks": 56,
+    "window_gap": false,
+    "config_crc": 305441741,
+    "compute_us": 812
+   }
+  },
+  {
+   "name": "shot_boot_relative_extremes",
+   "message": "ShotSummary",
+   "hex": "01ffffffff00ffffffff0101ffff0080ff7f00800080ff7f0080ff7f0101010100ffff0000ffffff0100000000ffffffff",
+   "value": {
+    "shot_id": 4294967295,
+    "time": {
+     "case": "boot_relative",
+     "uptime_ms": 4294967295
+    },
+    "detector": "mic_confirmed",
+    "analysis": {
+     "case": "available",
+     "stroke": "unknown",
+     "spin_type": "unknown",
+     "swing_speed": -327.67999267578125,
+     "ball_speed": 327.66998291015625,
+     "ball_spin": -3276.800048828125,
+     "face_angle": -3.2767999172210693,
+     "swing_path": 3.276700019836426,
+     "impact_along": -3.2767999172210693,
+     "impact_across": 3.276700019836426
+    },
+    "accel_saturated": true,
+    "gyro_saturated": true,
+    "highg_saturated": true,
+    "mic_clipped": true,
+    "sweet": {
+     "case": "not_available"
+    },
+    "sample_rate": 65535,
+    "window_samples": 0,
+    "impact_index": 65535,
+    "window_chunks": 255,
+    "window_gap": true,
+    "config_crc": 0,
+    "compute_us": 4294967295
+   }
+  },
+  {
+   "name": "shot_not_analysed",
+   "message": "ShotSummary",
+   "hex": "01050002000032ef000000000000010000e803c001800138000df0feca5f000000",
+   "value": {
+    "shot_id": 131077,
+    "time": {
+     "case": "boot_relative",
+     "uptime_ms": 61234
+    },
+    "detector": "highg_jump",
+    "analysis": {
+     "case": "not_available"
+    },
+    "accel_saturated": false,
+    "gyro_saturated": false,
+    "highg_saturated": true,
+    "mic_clipped": false,
+    "sweet": {
+     "case": "not_available"
+    },
+    "sample_rate": 1000,
+    "window_samples": 448,
+    "impact_index": 384,
+    "window_chunks": 56,
+    "window_gap": false,
+    "config_crc": 3405705229,
+    "compute_us": 95
+   }
+  },
+  {
+   "name": "chunk_full",
+   "message": "WindowChunk",
+   "hex": "0207000000000000e7d09c3b7922a03a1937d13d0870fe0000ff7f000000800700000000000000d4fefffffe7f0100018007000300fdff000038fffefffd7f0200028007000600faff00009cfffdfffc7f0300038007000900f7ff00000000fcfffb7f0400048007000c00f4ff00006400fbfffa7f0500058007000f00f1ff0000c800fafff97f0600068007001200eeff00002c01f9fff87f0700078007001500ebff0000",
+   "value": {
+    "shot_id": 7,
+    "index": 0,
+    "first_sample": 0,
+    "accel_scale": 0.004785645287483931,
+    "gyro_scale": 0.0012217304902151227,
+    "highg_scale": 0.10215587168931961,
+    "samples": [
+     {
+      "ax": -1.9142581224441528,
+      "ay": 0.0,
+      "az": 156.8112335205078,
+      "gx": 0.0,
+      "gy": -40.03366470336914,
+      "gz": 0.00855211354792118,
+      "hx": 0.0,
+      "hy": 0.0,
+      "hz": 0.0
+     },
+     {
+      "ax": -1.435693621635437,
+      "ay": -0.004785645287483931,
+      "az": 156.80645751953125,
+      "gx": 0.0012217304902151227,
+      "gy": -40.03244400024414,
+      "gz": 0.00855211354792118,
+      "hx": 0.30646762251853943,
+      "hy": -0.30646762251853943,
+      "hz": 0.0
+     },
+     {
+      "ax": -0.9571290612220764,
+      "ay": -0.009571290574967861,
+      "az": 156.80166625976562,
+      "gx": 0.0024434609804302454,
+      "gy": -40.031219482421875,
+      "gz": 0.00855211354792118,
+      "hx": 0.6129352450370789,
+      "hy": -0.6129352450370789,
+      "hz": 0.0
+     },
+     {
+      "ax": -0.4785645306110382,
+      "ay": -0.014356935396790504,
+      "az": 156.796875,
+      "gx": 0.00366519158706069,
+      "gy": -40.029998779296875,
+      "gz": 0.00855211354792118,
+      "hx": 0.9194028377532959,
+      "hy": -0.9194028377532959,
+      "hz": 0.0
+     },
+     {
+      "ax": 0.0,
+      "ay": -0.019142581149935722,
+      "az": 156.79209899902344,
+      "gx": 0.004886921960860491,
+      "gy": -40.028778076171875,
+      "gz": 0.00855211354792118,
+      "hx": 1.2258704900741577,
+      "hy": -1.2258704900741577,
+      "hz": 0.0
+     },
+     {
+      "ax": 0.4785645306110382,
+      "ay": -0.02392822690308094,
+      "az": 156.7873077392578,
+      "gx": 0.006108652334660292,
+      "gy": -40.027557373046875,
+      "gz": 0.00855211354792118,
+      "hx": 1.53233802318573,
+      "hy": -1.53233802318573,
+      "hz": 0.0
+     },
+     {
+      "ax": 0.9571290612220764,
+      "ay": -0.02871387079358101,
+      "az": 156.78253173828125,
+      "gx": 0.00733038317412138,
+      "gy": -40.02633285522461,
+      "gz": 0.00855211354792118,
+      "hx": 1.8388056755065918,
+      "hy": -1.8388056755065918,
+      "hz": 0.0
+     },
+     {
+      "ax": 1.435693621635437,
+      "ay": -0.03349951654672623,
+      "az": 156.77774047851562,
+      "gx": 0.00855211354792118,
+      "gy": -40.02511215209961,
+      "gz": 0.00855211354792118,
+      "hx": 2.145273208618164,
+      "hy": -2.145273208618164,
+      "hz": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "name": "chunk_empty_last",
+   "message": "WindowChunk",
+   "hex": "020700000037b801e7d09c3b7922a03a1937d13d00",
+   "value": {
+    "shot_id": 7,
+    "index": 55,
+    "first_sample": 440,
+    "accel_scale": 0.004785645287483931,
+    "gyro_scale": 0.0012217304902151227,
+    "highg_scale": 0.10215587168931961,
+    "samples": []
+   }
+  },
+  {
+   "name": "raw_block",
+   "message": "RawBlock",
+   "hex": "030900000040e2010002000000e7d09c3b7922a03a1937d13d0370fe0000ff7f000000800700000000000000d4fefffffe7f0100018007000300fdff000038fffefffd7f0200028007000600faff0000",
+   "value": {
+    "seq": 9,
+    "first_sample": 123456,
+    "gaps_total": 2,
+    "accel_scale": 0.004785645287483931,
+    "gyro_scale": 0.0012217304902151227,
+    "highg_scale": 0.10215587168931961,
+    "samples": [
+     {
+      "ax": -1.9142581224441528,
+      "ay": 0.0,
+      "az": 156.8112335205078,
+      "gx": 0.0,
+      "gy": -40.03366470336914,
+      "gz": 0.00855211354792118,
+      "hx": 0.0,
+      "hy": 0.0,
+      "hz": 0.0
+     },
+     {
+      "ax": -1.435693621635437,
+      "ay": -0.004785645287483931,
+      "az": 156.80645751953125,
+      "gx": 0.0012217304902151227,
+      "gy": -40.03244400024414,
+      "gz": 0.00855211354792118,
+      "hx": 0.30646762251853943,
+      "hy": -0.30646762251853943,
+      "hz": 0.0
+     },
+     {
+      "ax": -0.9571290612220764,
+      "ay": -0.009571290574967861,
+      "az": 156.80166625976562,
+      "gx": 0.0024434609804302454,
+      "gy": -40.031219482421875,
+      "gz": 0.00855211354792118,
+      "hx": 0.6129352450370789,
+      "hy": -0.6129352450370789,
+      "hz": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "name": "tap_triple",
+   "message": "TapEvent",
+   "hex": "04030000000362600100",
+   "value": {
+    "tap_id": 3,
+    "gesture": "triple",
+    "uptime_ms": 90210
+   }
+  },
+  {
+   "name": "pose",
+   "message": "Pose",
+   "hex": "10ffff88130000ff7f000001803930",
+   "value": {
+    "seq": 65535,
+    "uptime_ms": 5000,
+    "q": [
+     1.0,
+     0.0,
+     -1.0,
+     0.37675100564956665
+    ]
+   }
+  },
+  {
+   "name": "status_fitted",
+   "message": "Status",
+   "hex": "20020001020000010000000940e201000101480f01010001adcf1c43392120427735514503000000000000009a010475000000000001002c0300000210cdab341201",
+   "value": {
+    "fw_major": 2,
+    "fw_minor": 0,
+    "fw_patch": 1,
+    "protocol_major": 2,
+    "protocol_minor": 0,
+    "core_version": 256,
+    "mode": "production",
+    "reset_reason": "brownout",
+    "uptime_ms": 123456,
+    "time_set": true,
+    "battery": {
+     "case": "fitted",
+     "voltage": 3.9120001792907715
+    },
+    "imu_ok": true,
+    "imu_reinit_count": 1,
+    "mic_ok": true,
+    "accel_full_scale": 156.8112335205078,
+    "gyro_full_scale": 40.03244400024414,
+    "highg_full_scale": 3347.341552734375,
+    "sample_gap_count": 3,
+    "fifo_overrun_count": 0,
+    "worst_fifo_latency_us": 410,
+    "backlog_ram": 4,
+    "backlog_flash": 117,
+    "backlog_dropped": 0,
+    "backlog_crc_errors": 1,
+    "last_compute_us": 812,
+    "ble_queue_depth": 2,
+    "ble_queue_max": 16,
+    "config_crc": 305441741,
+    "crash_log_available": true
+   }
+  },
+  {
+   "name": "status_not_fitted",
+   "message": "Status",
+   "hex": "20000000000000000000010000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000",
+   "value": {
+    "fw_major": 0,
+    "fw_minor": 0,
+    "fw_patch": 0,
+    "protocol_major": 0,
+    "protocol_minor": 0,
+    "core_version": 0,
+    "mode": "raw_debug",
+    "reset_reason": "unknown",
+    "uptime_ms": 0,
+    "time_set": false,
+    "battery": {
+     "case": "not_fitted"
+    },
+    "imu_ok": false,
+    "imu_reinit_count": 0,
+    "mic_ok": false,
+    "accel_full_scale": 0.0,
+    "gyro_full_scale": 0.0,
+    "highg_full_scale": 0.0,
+    "sample_gap_count": 4294967295,
+    "fifo_overrun_count": 0,
+    "worst_fifo_latency_us": 0,
+    "backlog_ram": 0,
+    "backlog_flash": 0,
+    "backlog_dropped": 0,
+    "backlog_crc_errors": 0,
+    "last_compute_us": 0,
+    "ble_queue_depth": 0,
+    "ble_queue_max": 0,
+    "config_crc": 0,
+    "crash_log_available": false
+   }
+  },
+  {
+   "name": "command_response",
+   "message": "CommandResponse",
+   "hex": "21ff4106",
+   "value": {
+    "seq": 255,
+    "command_id": 65,
+    "result": "storage_error"
+   }
+  },
+  {
+   "name": "crash_log_empty",
+   "message": "CrashLog",
+   "hex": "2200",
+   "value": {
+    "entry": {
+     "case": "empty"
+    }
+   }
+  },
+  {
+   "name": "crash_log_record",
+   "message": "CrashLog",
+   "hex": "220106706970656c696e65000000000000000034120042c027090011000000",
+   "value": {
+    "entry": {
+     "case": "record",
+     "reason": "task_watchdog",
+     "task_name": [
+      112,
+      105,
+      112,
+      101,
+      108,
+      105,
+      110,
+      101,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "pc": 1107300916,
+     "uptime_ms": 600000,
+     "boot_count": 17
+    }
+   }
+  },
+  {
+   "name": "set_time",
+   "message": "SetTime",
+   "hex": "40017b3d07759a010000",
+   "value": {
+    "seq": 1,
+    "unix_ms": "1762900000123"
+   }
+  },
+  {
+   "name": "set_time_max",
+   "message": "SetTime",
+   "hex": "4002ffffffffffffffff",
+   "value": {
+    "seq": 2,
+    "unix_ms": "18446744073709551615"
+   }
+  },
+  {
+   "name": "set_shot_config_default",
+   "message": "SetShotConfig",
+   "hex": "4103010000000180000001800000000000000000018001cc1ac012ec2c020c00f9ff00001400f1ff1f00",
+   "value": {
+    "seq": 3,
+    "config_version": 1,
+    "sensor_to_racket": [
+     0.0,
+     -1.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "handedness": "left",
+    "racket_length": 0.6859999895095825,
+    "sweet_spot_distance": 0.47999998927116394,
+    "swing_radius": 1.149999976158142,
+    "swing_radius_provenance": "assumed",
+    "gyro_bias": [
+     0.0011999999405816197,
+     -0.000699999975040555,
+     0.0
+    ],
+    "accel_bias": [
+     0.020000001415610313,
+     -0.015000000596046448,
+     0.03100000135600567
+    ]
+   }
+  },
+  {
+   "name": "set_mode",
+   "message": "SetMode",
+   "hex": "420401",
+   "value": {
+    "seq": 4,
+    "mode": "raw_debug"
+   }
+  },
+  {
+   "name": "ack_shot",
+   "message": "AckShot",
+   "hex": "4305efbeadde",
+   "value": {
+    "seq": 5,
+    "shot_id": 3735928559
+   }
+  },
+  {
+   "name": "request_chunks",
+   "message": "RequestChunks",
+   "hex": "44060700000003031137",
+   "value": {
+    "seq": 6,
+    "shot_id": 7,
+    "chunks": [
+     3,
+     17,
+     55
+    ]
+   }
+  },
+  {
+   "name": "request_chunks_none",
+   "message": "RequestChunks",
+   "hex": "44070800000000",
+   "value": {
+    "seq": 7,
+    "shot_id": 8,
+    "chunks": []
+   }
+  },
+  {
+   "name": "read_crash_log",
+   "message": "ReadCrashLog",
+   "hex": "4508",
+   "value": {
+    "seq": 8
+   }
+  },
+  {
+   "name": "reboot",
+   "message": "Reboot",
+   "hex": "4609",
+   "value": {
+    "seq": 9
+   }
+  }
+ ]
+}

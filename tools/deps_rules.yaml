@@ -1,0 +1,61 @@
+# Dependency-check data that structure.md does not state (requirement F-10).
+# Which package may depend on which is NOT here: tools/deps_check.py reads it from
+# .kiro/steering/structure.md so there is one copy.
+
+# How each package is named when imported from another language.
+exports:
+  core:
+    c_include_prefixes: ["rk/"]
+    swift_modules: ["CCore", "TBCore"]
+    python_modules: ["tb_core"]
+    ts_modules: ["@tb/core"]
+  protocol:
+    python_modules: ["tb_protogen"]
+  protocol/generated:
+    c_include_prefixes: ["tb_proto/"]
+    swift_modules: ["TBProtocol"]
+    python_modules: ["tb_proto"]
+    ts_modules: ["@tb/proto"]
+  apple/RacketKit:
+    swift_modules: ["RacketKit"]
+  apple/AgentKit:
+    swift_modules: ["AgentKit"]
+  apple/Glasses:
+    swift_modules: ["GlassesHUD"]
+  agent:
+    swift_modules: ["AgentTools"]
+    python_modules: ["tb_agent"]
+    ts_modules: ["@tb/agent-tools"]
+  ml:
+    python_modules: ["tb_ml"]
+  rig:
+    python_modules: ["tb_rig"]
+
+# core/ may include only these system headers (principle 1: no platform headers).
+core_system_headers:
+  - stdint.h
+  - stdbool.h
+  - stddef.h
+  - math.h
+  - string.h
+  - float.h
+  - limits.h
+
+# C keywords only some paths may use (comments and strings are ignored).
+forbidden_tokens:
+  - token: volatile
+    in: ["firmware/"]
+    except: ["firmware/components/drivers_"]
+    reason: "no volatile flags as messaging (FW-33): use events.h queues; only drivers touch volatile registers"
+
+# Headers only some paths may include (structure.md, firmware-internal rules).
+restricted_includes:
+  - reason: "link is the only module that includes BLE headers"
+    prefixes: ["host/ble_", "nimble/", "esp_bt", "esp_gap_ble", "esp_gatt", "services/gap/", "services/gatt/"]
+    only_in: ["firmware/components/link/"]
+  - reason: "only drivers touch I2C, I2S or ADC"
+    prefixes: ["driver/i2c", "driver/i2s", "esp_adc/", "esp_adc_"]
+    only_in: ["firmware/components/drivers_"]
+  - reason: "backlog and config reach flash only through the storage interface"
+    prefixes: ["esp_partition.h", "spi_flash", "esp_flash"]
+    only_in: ["firmware/components/storage/", "firmware/components/ota/"]
