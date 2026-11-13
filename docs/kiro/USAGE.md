@@ -54,7 +54,19 @@ So "tests run on save" through Phase 1 had in fact been tests run by hand. The c
 `.kiro.hook` file.
 
 ## Custom agents
-_Task 6._
+Set up: three Markdown agents in `.kiro/agents/` (front matter for config, body for the system prompt):
+- `firmware-reviewer`: tools `read` + `shell`, with shell allowed only for `git diff/log/show/status` and `wc`, and
+  `fs_write` denied. It checks five rules from `principles.md` and answers `PASS` or `CHANGES REQUESTED (n)`.
+- `fixture-curator`: read-only. It runs `tools/fixtures_check.py`, then checks hashes, rotations and the legacy
+  gyro ×0.5 rule. Firmware 1.5/1.6 read the gyro 2× high, so each such fixture needs exactly one ×0.5 correction
+  with a proof.
+- `eval-runner`: `read` only. It is a stub until the Phase 3 harness exists, and refuses to report any score.
+`kiro_check.py` validates them offline against the documented fields, selectors and capabilities.
+`kiro-cli agent validate` needs a login. `tools/kiro/run_agents.sh` runs each agent once and saves the run to
+`docs/kiro/evidence/agent-<name>.md`.
+Why: a read-only reviewer can't "fix" what it finds, so its report is a check, not a second author. The
+stub eval-runner exists now so that "coach accuracy" can't appear in the write-up before an eval does.
+Moment: _after the first recorded run._
 
 ## MCP
 _Task 7._

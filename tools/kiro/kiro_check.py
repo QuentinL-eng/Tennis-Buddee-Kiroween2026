@@ -29,6 +29,13 @@ HOOK_TRIGGERS = {"SessionStart", "Stop", "UserPromptSubmit", "PreTaskExec", "Pos
                  "PostToolUse", "PostFileCreate", "PostFileSave", "PostFileDelete", "SessionEnd", "PreCompact",
                  "PostCompact"}
 NO_MATCHER = {"SessionStart", "Stop", "PreTaskExec", "PostTaskExec", "SessionEnd", "PreCompact", "PostCompact"}
+# agent profile fields and selectors (kiro.dev/docs/custom-agents/configuration-reference, read 2026-11-12)
+AGENT_FIELDS = {"name", "description", "prompt", "model", "tools", "excludedTools", "includeMcpJson", "includePowers",
+                "mcpServers", "resources", "permissions", "hooks", "welcomeMessage"}
+LEGACY_AGENT_FIELDS = {"toolsSettings", "allowedTools", "toolAliases", "keyboardShortcut"}
+TOOL_TAGS = {"read", "write", "shell", "web", "subagent", "spec", "@builtin", "@mcp", "@powers", "*", "knowledge"}
+CAPABILITIES = {"fs_read", "fs_write", "shell", "web_fetch", "web_search", "mcp", "subagent", "skill", "power",
+                "context", "diagnostics", "sandbox_network", "all", "builtin", "filesystem"}
 SCRIPT = re.compile(r"\b(tools/[\w/.-]+\.(?:py|sh))\b")
 SPEC_FILES = ({"requirements.md", "design.md", "tasks.md"}, {"bugfix.md", "design.md", "tasks.md"})
 
@@ -163,6 +170,50 @@ def check_hooks(repo: Path) -> list[Problem]:
     return out
 
 
+def check_agents(repo: Path) -> list[Problem]:
+    """Custom agents, IDE 1.0 / CLI V3 format (docs: custom-agents/configuration-reference). JSON or Markdown with
+    front matter; checked offline because `kiro-cli agent validate` needs a login."""
+    out: list[Problem] = []
+    root = repo / ".kiro" / "agents"
+    for path in sorted(root.glob("*")) if root.is_dir() else []:
+        rel = str(path.relative_to(repo))
+        if path.suffix == ".md":
+            meta, body = front_matter(path.read_text())
+            if meta is None:
+                out.append(Problem(rel, "Markdown agent needs YAML front matter"))
+                continue
+            if not body.strip() and not meta.get("prompt"):
+                out.append(Problem(rel, "no system prompt (empty body and no prompt field)"))
+        elif path.suffix == ".json":
+            meta = json.loads(path.read_text())
+        else:
+            continue
+        for key in sorted(set(meta) - AGENT_FIELDS):
+            out.append(Problem(rel, f"unknown field {key!r}"
+                                    + (" (CLI 2.x legacy: use permissions)" if key in LEGACY_AGENT_FIELDS else "")))
+        if meta.get("name") and meta["name"] != path.stem:
+            out.append(Problem(rel, f"name {meta['name']!r} differs from the file name"))
+        if not meta.get("description"):
+            out.append(Problem(rel, "description is missing"))
+        for t in meta.get("tools", []):
+            if not (t in TOOL_TAGS or t.startswith("@") or t.startswith("subagent/")):
+                out.append(Problem(rel, f"tool selector {t!r} is not a tag, @server or @server/tool"))
+        for i, rule in enumerate((meta.get("permissions") or {}).get("rules", [])):
+            if rule.get("capability") not in CAPABILITIES:
+                out.append(Problem(rel, f"permissions.rules[{i}].capability {rule.get('capability')!r} is unknown"))
+            if rule.get("effect") not in ("allow", "ask", "deny"):
+                out.append(Problem(rel, f"permissions.rules[{i}].effect must be allow, ask or deny"))
+            if not isinstance(rule.get("match"), list) or not rule["match"]:
+                out.append(Problem(rel, f"permissions.rules[{i}].match must be a non-empty list"))
+        for res in meta.get("resources", []):
+            if isinstance(res, str) and res.startswith("file://"):
+                target = res[len("file://"):]
+                hits = list(repo.glob(target)) if any(c in target for c in "*?[") else [repo / target]
+                if not any(h.is_file() for h in hits):
+                    out.append(Problem(rel, f"resource {res} matches no file"))
+    return out
+
+
 def check_specs(repo: Path) -> list[Problem]:
     out = []
     root = repo / ".kiro" / "specs"
@@ -184,6 +235,7 @@ def check_repo(repo: Path = REPO, tracked: bool = False) -> list[Problem]:
         out += check_refs(path, rel, repo, files)
     out += check_specs(repo)
     out += check_hooks(repo)
+    out += check_agents(repo)
     return out
 
 
