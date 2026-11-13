@@ -25,5 +25,5 @@ Each task: proof passes, commit only its files, push to `origin kiro-workflow`. 
   Proof: `make pbt`; any finding written to `pbt-findings.md`.
 - [x] 12. Powers survey and installs. _KW-20._ Proof: `docs/kiro/powers.md` lists available powers, verdicts and
   installs; account-needing ones asked first.
-- [ ] 13. USAGE.md final pass with counted comparison against the old repo. _KW-21._ Proof: every number in the
+- [x] 13. USAGE.md final pass with counted comparison against the old repo. _KW-21._ Proof: every number in the
   comparison table comes from a command recorded beside it.

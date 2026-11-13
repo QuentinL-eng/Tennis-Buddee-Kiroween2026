@@ -141,4 +141,23 @@ Moment: Context7's index for the MCP Python SDK lists v2.3.0. That release renam
 task 7 found only by a failed import. With the power installed first, that would have been a doc lookup.
 
 ## Spec-driven vs vibe-coded
-_Task 13: counted against `Tennis-Buddee-reference/old-repo`, every number with the command that produced it._
+Baseline: `Tennis-Buddee-reference/old-repo`, built by prompting without specs. Counted 2026-11-12. The rebuild is at
+the end of Phase 1 (firmware, core, protocol), while the old repo also has apps, web and video, so raw file counts
+favour the rebuild. The duplication rows are the fair comparison. Each number comes from the command beside it.
+
+| Measure | Old | New | How counted |
+|---|---|---|---|
+| Implementations of the stroke-type rules | 4 (`ShotAnalyzer.swift`, firmware `shot.cpp`, `ml/stroke_system/rules.py`, `tools/shot_type_check.py`) | 1 (`core/src/shot.c`; Python, Swift, firmware and replay call it) | grep for the analyzer's thresholds (volley 45°, serve vertical, 600 rpm), then reading each hit |
+| Orientation filter implementations | 5 (`Orientation.swift`, `impact.cpp`, `shot.cpp`, `robot/eval_orientation_filter.py`, `tools/shot_type_check.py`) | 1 (`core/src/orient.c`) | grep for a Mahony/orientation definition |
+| Firmware `main` | 774 lines (`firmware/src/main.cpp`) | 88 lines (`firmware/main/main.c`) | `wc -l` |
+| Source files over 300 lines | 38 of 327 | 5 of 140 | `python3 tools/kiro/compare_old_repo.py` |
+| Test files | 56 | 72 | same script |
+| Hypothesis property tests | 0 | 18 | same script (`@given` + state machines) |
+| Requirements with IDs (EARS) | 0 (no file says SHALL) | 96 across 5 specs | `grep -c '^\*\*[A-Z]+-[0-9]+' .kiro/specs/*/requirements.md` |
+| Wire protocol definitions | hand-written per language (`firmware/include/protocol.h`, `Protocol.swift`) | 1 schema, generated C/Swift/Python/TS | `protocol/racket.proto.yaml`; drift check in CI |
+
+What the duplication cost the old project: the gyro scale bug (firmware 1.5/1.6 read the gyro 2× high) shows up as
+separate fixes in several places: a halving note in `ShotAnalyzer.swift`, a gyro-scale argument in
+`tools/shot_type_check.py`, and a re-recorded `runs_gyrofix` data set for the robot runs. In the rebuild the scale lives in
+one function and one `config.h` entry, and the fixture curator checks every legacy fixture carries exactly one ×0.5
+correction.
