@@ -85,7 +85,14 @@ result comes back as text content rather than structured content; the tests cove
 Moment: _after the first BLE session through the server._
 
 ## Property-based tests
-_Tasks 8-11._
+Set up: every spec's `design.md` has a "Correctness properties" section in Kiro's form: `### Property N`, a *for
+any* statement, `**Validates: Requirements X-n**`, and a `Test:` line naming the test, or "not yet". `kiro_check.py`
+refuses a property that validates an ID no `requirements.md` defines, or that has no Test line. 19 properties
+across 5 specs: core 5, firmware 6, protocol 3, foundations 2, kiro-workflow 3 (counted with
+`grep -c '^### Property' .kiro/specs/*/design.md`). Before this, the only property tests were the three protocol
+round-trip tests from Phase 0.
+Why: the requirements were already EARS. Marking which ones say "for any" separates "we tried three examples" from
+"this must hold for every input". The "not yet" lines keep the gaps visible instead of implied.
 
 ## Powers
 _Task 12._

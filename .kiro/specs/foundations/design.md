@@ -41,3 +41,18 @@ Data files are the protocol v2 window format (generated decoder reads them), so 
 
 ## CI
 GitHub Actions, macOS runner for Swift, Linux for the rest. Jobs map 1:1 to make targets.
+
+## Correctness properties
+Most foundation requirements are one-off facts about the repo (F-1 to F-4, F-7 to F-9), checked by example.
+
+### Property 1: any broken manifest fails the fixture check
+*For any* fixture whose manifest lacks a required field or whose data hash differs, `make fixtures-check` fails and
+names the fixture.
+**Validates: Requirements F-5, F-6**
+Test: not yet a property test (example-based in `tools/tests/test_fixtures_check.py`).
+
+### Property 2: any forbidden import fails the dependency check
+*For any* source file in package A that imports package B, `make deps-check` fails exactly when the structure.md
+table does not allow A -> B.
+**Validates: Requirements F-10**
+Test: not yet a property test (example-based in `tools/tests/test_deps_check.py`).

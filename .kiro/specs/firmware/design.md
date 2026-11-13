@@ -96,3 +96,43 @@ Hypotheses to test, in order: brown-out from battery sag, stack overflow in pipe
 
 ## Host test targets
 `pio test -e native` builds events, ringbuf, pipeline, backlog, fwconfig, link-logic (the packet/ack state machine, separate from the BLE calls), with fake storage and fixture replay.
+
+## Correctness properties
+Tested with Hypothesis against a test-only cffi build of the host modules (`firmware/host/pbt/`), no firmware source
+changed. Hardware-only requirements (FW-1, FW-6, FW-9 on the racket, FW-26 to FW-28, FW-31) are bench tests.
+
+### Property 1: sample indices never go backwards
+*For any* sequence of FIFO reads (whole samples, partial samples, overruns, empty reads), the indices pushed to the
+ring buffer strictly increase.
+**Validates: Requirements FW-8**
+Test: `firmware/host/pbt/test_sampling_props.py::test_indices_increase`
+
+### Property 2: gap count equals missing samples
+*For any* such sequence, `gap_samples` equals the number of indices skipped between pushed samples, and pushed +
+gaps = last index + 1.
+**Validates: Requirements FW-8, FW-9**
+Test: `firmware/host/pbt/test_sampling_props.py::test_gaps_equal_missing`
+
+### Property 3: the ring buffer is a FIFO that never invents or loses an accepted item
+*For any* interleaving of push and pop, popped items are exactly the accepted pushes, in order; a push to a full ring
+is refused and counted.
+**Validates: Requirements FW-8**
+Test: `firmware/host/pbt/test_sampling_props.py::test_ring_fifo`
+
+### Property 4: exactly once across disconnects and reboots
+*For any* sequence of hits, connects, disconnects, partial deliveries, acks and reboots (power loss: RAM lost, flash
+kept), every shot id created is either acknowledged or still pending, none is acknowledged twice, and every copy sent
+of a shot is byte-identical.
+**Validates: Requirements FW-15, FW-16, FW-21, FW-25**
+Test: `firmware/host/pbt/test_exactly_once.py::ExactlyOnce`
+
+### Property 5: a corrupt record is skipped, never delivered
+*For any* bit flip in a stored backlog record, the scan after reboot skips that record and counts it; no corrupted
+record is sent.
+**Validates: Requirements FW-22**
+Test: `firmware/host/pbt/test_exactly_once.py::test_corrupt_record_skipped`
+
+### Property 6: flash bits only clear between erases
+*For any* sequence of writes to the storage fake, a write can only change bits from 1 to 0; only erase sets them.
+**Validates: Requirements FW-24**
+Test: `firmware/host/pbt/test_exactly_once.py::test_storage_bits_only_clear`

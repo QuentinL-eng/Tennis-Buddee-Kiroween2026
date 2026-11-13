@@ -237,6 +237,39 @@ def check_mcp(repo: Path) -> list[Problem]:
     return out
 
 
+def requirement_ids(repo: Path) -> set[str]:
+    ids = set()
+    for req in (repo / ".kiro" / "specs").glob("*/requirements.md"):
+        ids |= set(re.findall(r"^\*\*([A-Z]+-\d+)\b", req.read_text(), flags=re.MULTILINE))
+    return ids
+
+
+def check_properties(repo: Path, need_tests: bool = False) -> list[Problem]:
+    """KW-17: each '### Property N:' in a spec design names existing requirement IDs and a Test line. With need_tests,
+    a Test naming a file must name one that exists ('not yet' is allowed and stays visible)."""
+    ids, out = requirement_ids(repo), []
+    for design in sorted((repo / ".kiro" / "specs").glob("*/design.md")):
+        rel = str(design.relative_to(repo))
+        blocks = re.split(r"^### (Property \d+:.*)$", design.read_text(), flags=re.MULTILINE)
+        for title, body in zip(blocks[1::2], blocks[2::2]):
+            where = f"{rel}: {title.split(':')[0]}"
+            m = re.search(r"\*\*Validates: Requirements ([^*]+)\*\*", body)
+            if not m:
+                out.append(Problem(where, "needs a **Validates: Requirements X-n** line"))
+            else:
+                for rid in re.findall(r"[A-Z]+-\d+", m.group(1)):
+                    if rid not in ids:
+                        out.append(Problem(where, f"validates {rid}, which no requirements.md defines"))
+            t = re.search(r"^Test: (.+)$", body, flags=re.MULTILINE)
+            if not t:
+                out.append(Problem(where, "needs a Test: line (a test, or 'not yet ...')"))
+            elif need_tests:
+                for path in re.findall(r"`([\w./-]+\.py)(?:::[\w]+)?`", t.group(1)):
+                    if not (repo / path).is_file():
+                        out.append(Problem(where, f"test file {path} does not exist"))
+    return out
+
+
 def check_specs(repo: Path) -> list[Problem]:
     out = []
     root = repo / ".kiro" / "specs"
@@ -260,6 +293,7 @@ def check_repo(repo: Path = REPO, tracked: bool = False) -> list[Problem]:
     out += check_hooks(repo)
     out += check_agents(repo)
     out += check_mcp(repo)
+    out += check_properties(repo)
     return out
 
 

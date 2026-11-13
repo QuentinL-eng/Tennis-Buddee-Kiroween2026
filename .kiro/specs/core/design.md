@@ -86,3 +86,37 @@ actually differs, with the reason recorded.
 - Property: pack/unpack error ≤ 1 count.
 - Golden: fixtures -> events JSON, compared in C, Python and Swift.
 - Sanitizers on; a grep test fails the build if `malloc|calloc|realloc|free` appears in `core/src`.
+
+## Correctness properties
+Requirements that hold *for all* inputs, tested with Hypothesis through the Python binding
+(`core/bindings/python/tests/test_properties.py`). The rest (C-1, C-3, C-4, C-12 to C-14) are checked by examples,
+build rules or golden replay.
+
+### Property 1: orientation stays a unit quaternion
+*For any* sequence of finite accel and gyro samples (including gaps, saturation-sized values and zero accel), the
+filter's quaternion has norm 1 within 1e-5 after every step, and never NaN.
+**Validates: Requirements C-5**
+Test: `test_properties.py::test_orientation_stays_unit`
+
+### Property 2: only rotations are accepted as the sensor-to-racket matrix
+*For any* 3x3 matrix, init accepts it exactly when it is orthonormal with det +1 (within the configured tolerance).
+**Validates: Requirements C-6**
+Test: `test_properties.py::test_matrix_accepted_iff_rotation`
+
+### Property 3: config values stay in their stated ranges
+*For every* constant in `config.h`, its value is finite, has a unit and a known provenance, and lies in the range its
+unit and comment allow (rates and sizes positive, fractions in [0, 1], thresholds below their sensor's full scale,
+window = pre + post samples).
+**Validates: Requirements C-2, C-3**
+Test: `test_properties.py::test_config_ranges`
+
+### Property 4: packing a window loses at most half a count
+*For any* window of SI samples inside the sensor ranges, pack then unpack returns every value within half its
+channel's scale.
+**Validates: Requirements C-11**
+Test: `test_properties.py::test_pack_error_within_half_count`
+
+### Property 5: one impact per refractory period
+*For any* sample stream, two reported impacts are at least `RK_IMPACT_REFRACTORY_SAMPLES` apart.
+**Validates: Requirements C-7, C-8**
+Test: `test_properties.py::test_impacts_respect_refractory`

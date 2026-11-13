@@ -82,14 +82,20 @@ every copy sent of an id is byte-identical.
 ## Correctness properties
 Property marks for the other specs live in their own `design.md` (KW-17). This spec's own properties:
 
-**Property 1: golden guard blocks every golden write without intent.** *For any* tool input naming a path ending in
-`.golden.txt`, with no intent marker, `check` exits 2. _Validates: KW-10._
+### Property 1: golden guard blocks every golden write without intent
+*For any* tool input naming a path ending in `.golden.txt`, with no intent marker, `check` exits 2.
+**Validates: Requirements KW-10**
+Test: `tools/kiro/tests/test_hooks.py::test_property_1_every_golden_write_without_intent_is_blocked`
 
-**Property 2: stop hook never pushes a protected branch.** *For any* branch name in {main, master} or detached
-HEAD, the hook pushes nothing. _Validates: KW-7._
+### Property 2: stop hook pushes exactly when the branch is not protected
+*For any* branch name, the hook pushes staged work exactly when the branch is not main or master.
+**Validates: Requirements KW-7**
+Test: `tools/kiro/tests/test_stop_hook.py::test_property_2_pushes_iff_branch_is_not_protected`
 
-**Property 3: steering references resolve.** *For every* `#[[file:...]]` in `.kiro/steering/`, the file (and line
-range) exists. _Validates: KW-16._
+### Property 3: steering references resolve
+*For every* `#[[file:...]]` in `.kiro/steering/`, the file (and line range) exists.
+**Validates: Requirements KW-16**
+Test: `tools/kiro/tests/test_kiro_check.py::test_property_3_line_ranges_resolve_iff_inside`
 
 ## Testing strategy
 `tools/kiro/tests/` (pytest, in `make tools-test`): hook scripts with fake git and fake stdin, including the three

@@ -83,6 +83,27 @@ def test_mcp_config_rules(tmp_path):
     assert kc.check_mcp(kc.REPO) == []
 
 
+def test_property_marks(tmp_path):
+    repo = repo_with(tmp_path, {
+        ".kiro/specs/s/requirements.md": "**S-1 A**\nWHEN x THE SYSTEM SHALL y.\n",
+        ".kiro/specs/s/tasks.md": "",
+        ".kiro/specs/s/design.md": "## Correctness properties\n"
+            "### Property 1: ok\n*For any* x.\n**Validates: Requirements S-1**\nTest: `t/test_a.py::test_x`\n"
+            "### Property 2: bad id\n**Validates: Requirements S-9**\nTest: not yet\n"
+            "### Property 3: no marks\n*For any* y.\n",
+    })
+    r = [str(p) for p in kc.check_properties(repo)]
+    assert any("Property 2" in x and "S-9" in x for x in r)
+    assert sum("Property 3" in x for x in r) == 2
+    assert not any("Property 1" in x for x in r)
+    assert any("t/test_a.py does not exist" in str(x) for x in kc.check_properties(repo, need_tests=True))
+
+
+def test_every_spec_marks_properties():
+    designs = (kc.REPO / ".kiro" / "specs").glob("*/design.md")
+    assert all("### Property 1:" in d.read_text() for d in designs)
+
+
 def test_spec_needs_three_files(tmp_path):
     repo = repo_with(tmp_path, {".kiro/specs/s/requirements.md": "", ".kiro/specs/s/tasks.md": "",
                                 ".kiro/specs/b/bugfix.md": "", ".kiro/specs/b/design.md": "", ".kiro/specs/b/tasks.md": ""})
