@@ -42,6 +42,9 @@ that each script it runs exists).
   it commits only the staged files and pushes the branch. It never runs `git add` and never pushes `main`/`master`,
   so the uncommitted Phase 1 work in the same tree never leaks into a kiro-workflow commit. From task 4 on, every
   task in this spec was committed by this hook.
+- Bench run: `.kiro/steering/bench-run.md` (manual steering, `/bench-run`). IDE 1.0 has no new Manual hooks; the
+  docs name a manual steering file as the replacement. It loads `firmware/bench/DEMO.md` by reference, so the
+  checklist and the procedure cannot drift apart. Dry walk: `docs/kiro/evidence/bench-run-dry-walk.md`.
 Why: golden replay logs are the C/Python/Swift/WASM contract. An agent that "fixes" a failing replay by
 regenerating the golden hides the bug it should find.
 Moment: the first run of `kiro_check.py` failed on all three Phase 0 hooks: they were `.kiro.hook` files in the

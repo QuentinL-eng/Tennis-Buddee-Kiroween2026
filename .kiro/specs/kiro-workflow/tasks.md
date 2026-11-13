@@ -11,7 +11,7 @@ Each task: proof passes, commit only its files, push to `origin kiro-workflow`. 
 - [x] 4. Hooks: Stop (test, commit staged, push) and firmware save. _KW-7, KW-8._ Proof: pytest of `stop_hook.py`
   on a temp git repo with a bare remote (module mapping, failing test blocks commit, nothing staged = no commit,
   Property 2); task 5 onward are committed by this hook.
-- [ ] 5. Bench run (manual steering `bench-run.md`). _KW-9._ Proof: `kiro_check.py` passes; dry walk recorded.
+- [x] 5. Bench run (manual steering `bench-run.md`). _KW-9._ Proof: `kiro_check.py` passes; dry walk recorded.
 - [ ] 6. Custom agents. _KW-1 to KW-5._ Proof: `kiro-cli agent validate` for each; one CLI run each saved under
   `docs/kiro/evidence/` (needs `kiro-cli login`).
 - [ ] 7. racket-mcp server + mcp.json. _KW-12 to KW-14._ Proof: pytest with a fake runner and an in-process MCP
