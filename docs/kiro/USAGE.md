@@ -131,7 +131,14 @@ one-page-per-write rule. The statistics also showed the first CI profile never p
 were crowding out everything else, so they now need some running first.
 
 ## Powers
-_Task 12._
+Set up: surveyed all 158 powers in the registry and read each candidate's `mcp.json` before deciding
+(`docs/kiro/powers.md`). Installed `context7`: current docs for the pinned libraries, a remote MCP with no key,
+sending doc queries only. Four more fit but wait on the user: Supabase hosted (account), Supabase local (Docker),
+markdownlint (unpinned `npx ...@latest`), ggshield (account). Each has its reason written down.
+Why: powers load tools only when a task mentions their keywords. That keeps context small, which matters in a repo
+whose steering, specs and properties are already a lot of text.
+Moment: Context7's index for the MCP Python SDK lists v2.3.0. That release renamed `FastMCP` to `MCPServer`, which
+task 7 found only by a failed import. With the power installed first, that would have been a doc lookup.
 
 ## Spec-driven vs vibe-coded
 _Task 13: counted against `Tennis-Buddee-reference/old-repo`, every number with the command that produced it._
