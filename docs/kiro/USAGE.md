@@ -116,6 +116,20 @@ counterexample: 175 ms of samples and one 167 ms stall. The unit test for overru
 the only case where the estimate is right. Recorded as open in `docs/kiro/pbt-findings.md` (firmware code is frozen
 for this workstream); the property is `xfail(strict=True)`, so the fix will be noticed.
 
+Exactly-once (task 11): a Hypothesis `RuleBasedStateMachine` drives the real `backlog.c` + `link_sm.c` over the strict
+fake flash. Its rules are hits, link up/down, partial delivery, lost acks, chunk re-requests, clock steps, planned
+reboots and power cuts after a random number of flash bytes. A model of the bench client reassembles and acks.
+Invariants after every step: nothing created is lost unless the design allows it (RAM-only records at a power cut),
+nothing is accepted as acked twice or sent after its ack, and every re-sent copy is byte-identical. It holds:
+150 runs in CI and 1,500 in explore (5,556 acks, 2,868 reboots, 97 runs with a re-sent copy).
+Moment: the corrupt-record property found two real bugs, and an exhaustive sweep of all 160 header bits of one
+record measured them. Header bits are outside the CRC: 31 of them drop the record without counting it, and any of
+the 32 `shot_id` bits stops *all* shot delivery. The racket then re-sends a shot whose summary and chunks carry
+different ids, forever (`pbt-findings.md` #2, #3, open). Two failures were the test's own fault and were fixed: a
+placeholder that counted queued-before-ack messages as re-sends, and a storage model that forgot the
+one-page-per-write rule. The statistics also showed the first CI profile never produced a re-sent copy; reboots
+were crowding out everything else, so they now need some running first.
+
 ## Powers
 _Task 12._
 

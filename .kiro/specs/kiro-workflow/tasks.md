@@ -21,7 +21,7 @@ Each task: proof passes, commit only its files, push to `origin kiro-workflow`. 
 - [x] 9. Hypothesis: config ranges and orientation unit quaternion (core binding). _KW-18._ Proof: `make pbt`.
 - [x] 10. Hypothesis: ring buffer and sampling indices and gap counts (firmware host cffi build). _KW-18._ Proof:
   `make pbt`.
-- [ ] 11. Hypothesis: stateful exactly-once over backlog + link_sm with disconnects and reboots. _KW-18, KW-19._
+- [x] 11. Hypothesis: stateful exactly-once over backlog + link_sm with disconnects and reboots. _KW-18, KW-19._
   Proof: `make pbt`; any finding written to `pbt-findings.md`.
 - [ ] 12. Powers survey and installs. _KW-20._ Proof: `docs/kiro/powers.md` lists available powers, verdicts and
   installs; account-needing ones asked first.

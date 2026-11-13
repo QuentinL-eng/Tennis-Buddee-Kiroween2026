@@ -125,13 +125,15 @@ Test: `firmware/host/pbt/test_sampling_props.py::test_ring_fifo`
 kept), every shot id created is either acknowledged or still pending, none is acknowledged twice, and every copy sent
 of a shot is byte-identical.
 **Validates: Requirements FW-15, FW-16, FW-21, FW-25**
-Test: `firmware/host/pbt/test_exactly_once.py::ExactlyOnce`
+Test: `firmware/host/pbt/test_exactly_once.py::test_exactly_once` (the `ExactlyOnce` state machine). Allowed losses,
+by design: records only in RAM at a sudden power cut, and RAM records at a planned reboot when flash has no free slot.
 
 ### Property 5: a corrupt record is skipped, never delivered
 *For any* bit flip in a stored backlog record, the scan after reboot skips that record and counts it; no corrupted
 record is sent.
 **Validates: Requirements FW-22**
-Test: `firmware/host/pbt/test_exactly_once.py::test_corrupt_record_skipped`
+Test: `firmware/host/pbt/test_exactly_once.py::test_corrupt_record_skipped` FAILS (xfail): header bits are outside
+the CRC; docs/kiro/pbt-findings.md #2 and #3.
 
 ### Property 6: flash bits only clear between erases
 *For any* sequence of writes to the storage fake, a write can only change bits from 1 to 0; only erase sets them.

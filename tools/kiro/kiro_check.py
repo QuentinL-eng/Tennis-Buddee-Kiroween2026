@@ -293,7 +293,7 @@ def check_repo(repo: Path = REPO, tracked: bool = False) -> list[Problem]:
     out += check_hooks(repo)
     out += check_agents(repo)
     out += check_mcp(repo)
-    out += check_properties(repo)
+    out += check_properties(repo, need_tests=True)  # every named property test exists (task 11 on)
     return out
 
 
