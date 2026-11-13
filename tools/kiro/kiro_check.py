@@ -36,6 +36,7 @@ LEGACY_AGENT_FIELDS = {"toolsSettings", "allowedTools", "toolAliases", "keyboard
 TOOL_TAGS = {"read", "write", "shell", "web", "subagent", "spec", "@builtin", "@mcp", "@powers", "*", "knowledge"}
 CAPABILITIES = {"fs_read", "fs_write", "shell", "web_fetch", "web_search", "mcp", "subagent", "skill", "power",
                 "context", "diagnostics", "sandbox_network", "all", "builtin", "filesystem"}
+SECRETISH = re.compile(r"auth|token|key|secret|password", re.IGNORECASE)
 SCRIPT = re.compile(r"\b(tools/[\w/.-]+\.(?:py|sh))\b")
 SPEC_FILES = ({"requirements.md", "design.md", "tasks.md"}, {"bugfix.md", "design.md", "tasks.md"})
 
@@ -214,6 +215,28 @@ def check_agents(repo: Path) -> list[Problem]:
     return out
 
 
+def check_mcp(repo: Path) -> list[Problem]:
+    """Workspace MCP config (docs: mcp/configuration): every server has command or url; no literal secret (headers
+    and env values that look like credentials must be ${VAR}); plain-http servers only on loopback (KW-14)."""
+    path = repo / ".kiro" / "settings" / "mcp.json"
+    if not path.is_file():
+        return []
+    rel, out = str(path.relative_to(repo)), []
+    servers = json.loads(path.read_text()).get("mcpServers", {})
+    for name, s in servers.items():
+        where = f"{rel}:{name}"
+        if bool(s.get("command")) == bool(s.get("url")):
+            out.append(Problem(where, "needs exactly one of command (local) or url (remote)"))
+        url = s.get("url", "")
+        if url.startswith("http://") and not re.match(r"http://(127\.0\.0\.1|localhost|\[::1\])[:/]", url):
+            out.append(Problem(where, "plain http is only allowed to a loopback address"))
+        for field in ("headers", "env"):
+            for k, v in (s.get(field) or {}).items():
+                if isinstance(v, str) and SECRETISH.search(k) and not re.search(r"\$\{[A-Z0-9_]+\}", v):
+                    out.append(Problem(where, f"{field}.{k} holds a literal value: use ${{VAR}}"))
+    return out
+
+
 def check_specs(repo: Path) -> list[Problem]:
     out = []
     root = repo / ".kiro" / "specs"
@@ -236,6 +259,7 @@ def check_repo(repo: Path = REPO, tracked: bool = False) -> list[Problem]:
     out += check_specs(repo)
     out += check_hooks(repo)
     out += check_agents(repo)
+    out += check_mcp(repo)
     return out
 
 

@@ -69,7 +69,20 @@ stub eval-runner exists now so that "coach accuracy" can't appear in the write-u
 Moment: _after the first recorded run._
 
 ## MCP
-_Task 7._
+Set up: `tools/racket_mcp/` is a uv project on the MCP Python SDK 2.3.0 (`MCPServer`). It exposes
+`racket_status`, `read_crash_log` (USB console), `capture_hits(seconds)` and `run_exactly_once(swing_seconds)`
+(Bluetooth, via the bench scripts as subprocesses, since `tools/` may import no package).
+`.kiro/settings/mcp.json` registers:
+- `racket`: streamable HTTP on `127.0.0.1:8765`, which the user starts in a Terminal that has Bluetooth.
+- `racket-usb`: stdio, with the BLE tools off.
+- `github`: the GitHub remote server, token only as `${GITHUB_PERSONAL_ACCESS_TOKEN}`, disabled until set.
+`kiro_check.py` refuses literal secrets and non-loopback plain HTTP.
+Why: during Phase 1 every hardware check was a round trip. The agent wrote a command, the user ran it in
+Terminal, then pasted the output back. The agent could read USB but never see a hit. With racket-mcp the agent calls
+the racket directly and reads its own evidence.
+Notes from the docs check: SDK 2.x renamed `FastMCP` to `MCPServer` (v1 code fails to import), and over HTTP the tool
+result comes back as text content rather than structured content; the tests cover both.
+Moment: _after the first BLE session through the server._
 
 ## Property-based tests
 _Tasks 8-11._

@@ -66,6 +66,23 @@ def test_reference_checks(tmp_path):
     assert len(r) == 3
 
 
+def test_mcp_config_rules(tmp_path):
+    import json
+    repo = repo_with(tmp_path, {".kiro/settings/mcp.json": json.dumps({"mcpServers": {
+        "ok": {"url": "http://127.0.0.1:8765/mcp"},
+        "remote-http": {"url": "http://example.com/mcp"},
+        "leak": {"url": "https://x/mcp", "headers": {"Authorization": "Bearer ghp_abc"}},
+        "both": {"url": "https://x", "command": "y"},
+        "fine": {"url": "https://x", "headers": {"Authorization": "Bearer ${TOKEN}"}},
+    }})})
+    r = [str(p) for p in kc.check_mcp(repo)]
+    assert len(r) == 3
+    assert any("remote-http" in x and "loopback" in x for x in r)
+    assert any("leak" in x and "literal" in x for x in r)
+    assert any("both" in x for x in r)
+    assert kc.check_mcp(kc.REPO) == []
+
+
 def test_spec_needs_three_files(tmp_path):
     repo = repo_with(tmp_path, {".kiro/specs/s/requirements.md": "", ".kiro/specs/s/tasks.md": "",
                                 ".kiro/specs/b/bugfix.md": "", ".kiro/specs/b/design.md": "", ".kiro/specs/b/tasks.md": ""})
