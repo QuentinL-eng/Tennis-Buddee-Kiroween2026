@@ -4,7 +4,7 @@ Each task: proof passes, commit only its files, push to `origin kiro-workflow`. 
 
 - [x] 1. Spec, evidence files and branch. _KW-21, KW-22._ Proof: `kiro_check.py` sees the spec's three files; branch
   `kiro-workflow` on origin. Creates `docs/kiro/{USAGE,hook-log,pbt-findings,powers}.md`, `.kiro/state/` ignored.
-- [ ] 2. Steering split and file references. _KW-15, KW-16._ Proof: `tools/kiro/kiro_check.py` (front matter,
+- [x] 2. Steering split and file references. _KW-15, KW-16._ Proof: `tools/kiro/kiro_check.py` (front matter,
   inclusion modes, every `#[[file:...]]` resolves) + its tests incl. Property 3; wired into `make ci`.
 - [ ] 3. Hooks: convert the three IDE 0.x hooks; add golden guard + intent. _KW-6, KW-10._ Proof: pytest of
   `golden_guard.py` incl. Property 1; `kiro_check.py` validates every hook JSON against the v1 schema.

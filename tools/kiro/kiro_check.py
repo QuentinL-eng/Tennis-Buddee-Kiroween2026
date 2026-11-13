@@ -1,0 +1,137 @@
+"""Check the repo's Kiro configuration against the formats in Kiro's docs (kiro-workflow spec, KW-6, KW-15 to KW-17).
+
+Checked: steering front matter and inclusion modes; every #[[file:...]] / #[[folder:...]] reference resolves (and, with
+--tracked, is committed or staged, so the branch never points at a file it does not contain); every spec folder has
+its three files. Later tasks add hooks, agents, MCP config and property marks.
+
+    python3 tools/kiro/kiro_check.py [--tracked]
+Exit 0 when clean; otherwise one line per problem and exit 1.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+REPO = Path(__file__).resolve().parents[2]
+
+INCLUSION = {"always", "fileMatch", "manual", "auto"}
+REF = re.compile(r"#\[\[(file|folder):([^\]:]+)(?::(\d+)(?:-(\d+))?)?\]\]")
+SPEC_FILES = ({"requirements.md", "design.md", "tasks.md"}, {"bugfix.md", "design.md", "tasks.md"})
+
+
+@dataclass(frozen=True)
+class Problem:
+    where: str
+    reason: str
+
+    def __str__(self) -> str:
+        return f"{self.where}: {self.reason}"
+
+
+def front_matter(text: str) -> tuple[dict | None, str]:
+    """(front matter dict or None, body). Front matter must start on the very first line."""
+    if not text.startswith("---\n"):
+        return None, text
+    end = text.find("\n---", 4)
+    if end < 0:
+        return None, text
+    data = yaml.safe_load(text[4:end]) or {}
+    return (data if isinstance(data, dict) else None), text[end + 4:]
+
+
+def check_steering_file(path: Path, rel: str) -> list[Problem]:
+    meta, _ = front_matter(path.read_text())
+    if meta is None:
+        return [Problem(rel, "no YAML front matter on line 1 (Kiro then treats it as always, silently)")]
+    mode = meta.get("inclusion", "always")
+    out = []
+    if mode not in INCLUSION:
+        out.append(Problem(rel, f"inclusion {mode!r} is not one of {sorted(INCLUSION)}"))
+    if mode == "fileMatch":
+        pat = meta.get("fileMatchPattern")
+        pats = pat if isinstance(pat, list) else [pat]
+        if not pat or not all(isinstance(p, str) and p for p in pats):
+            out.append(Problem(rel, "fileMatch needs fileMatchPattern: a string or a list of strings"))
+    if mode == "auto":
+        for key in ("name", "description"):
+            if not meta.get(key):
+                out.append(Problem(rel, f"auto inclusion needs {key}"))
+    return out
+
+
+def tracked_files(repo: Path) -> set[str] | None:
+    """Paths in HEAD plus the index; None outside a git checkout."""
+    try:
+        out = subprocess.run(["git", "ls-files", "--cached"], cwd=repo, capture_output=True, text=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return set(out.stdout.splitlines())
+
+
+def check_refs(path: Path, rel: str, repo: Path, tracked: set[str] | None) -> list[Problem]:
+    out = []
+    for line_no, line in enumerate(path.read_text().splitlines(), 1):
+        for kind, target, start, end in REF.findall(line):
+            where = f"{rel}:{line_no}"
+            p = repo / target
+            if kind == "folder":
+                if not p.is_dir():
+                    out.append(Problem(where, f"folder reference {target} does not exist"))
+                continue
+            if not p.is_file():
+                out.append(Problem(where, f"file reference {target} does not exist"))
+                continue
+            if tracked is not None and target not in tracked:
+                out.append(Problem(where, f"file reference {target} is not committed or staged"))
+            if start:
+                n = len(p.read_text().splitlines())
+                lo, hi = int(start), int(end or start)
+                if not 1 <= lo <= hi <= n:
+                    out.append(Problem(where, f"line range {lo}-{hi} is outside {target} ({n} lines)"))
+    return out
+
+
+def check_specs(repo: Path) -> list[Problem]:
+    out = []
+    root = repo / ".kiro" / "specs"
+    for spec in sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []:
+        have = {f.name for f in spec.iterdir() if f.suffix == ".md"}
+        if not any(need <= have for need in SPEC_FILES):
+            out.append(Problem(f".kiro/specs/{spec.name}", f"needs requirements.md (or bugfix.md), design.md, tasks.md; "
+                                                           f"has {sorted(have)}"))
+    return out
+
+
+def check_repo(repo: Path = REPO, tracked: bool = False) -> list[Problem]:
+    files = tracked_files(repo) if tracked else None
+    out: list[Problem] = []
+    steering = repo / ".kiro" / "steering"
+    for path in sorted(steering.glob("**/*.md")):
+        rel = str(path.relative_to(repo))
+        out += check_steering_file(path, rel)
+        out += check_refs(path, rel, repo, files)
+    out += check_specs(repo)
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--tracked", action="store_true", help="also require referenced files to be committed or staged")
+    args = ap.parse_args(argv)
+    problems = check_repo(REPO, tracked=args.tracked)
+    for p in problems:
+        print(p)
+    if not problems:
+        print("kiro config ok")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
