@@ -18,7 +18,7 @@ Each task: proof passes, commit only its files, push to `origin kiro-workflow`. 
   client; `racket_status` and `read_crash_log` against the real racket over USB; BLE tools run once by the user.
 - [x] 8. Mark properties in every spec's design. _KW-17._ Proof: `kiro_check.py` checks each property names
   requirement IDs that exist.
-- [ ] 9. Hypothesis: config ranges and orientation unit quaternion (core binding). _KW-18._ Proof: `make pbt`.
+- [x] 9. Hypothesis: config ranges and orientation unit quaternion (core binding). _KW-18._ Proof: `make pbt`.
 - [ ] 10. Hypothesis: ring buffer and sampling indices and gap counts (firmware host cffi build). _KW-18._ Proof:
   `make pbt`.
 - [ ] 11. Hypothesis: stateful exactly-once over backlog + link_sm with disconnects and reboots. _KW-18, KW-19._

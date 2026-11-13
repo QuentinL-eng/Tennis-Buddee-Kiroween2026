@@ -94,6 +94,17 @@ round-trip tests from Phase 0.
 Why: the requirements were already EARS. Marking which ones say "for any" separates "we tried three examples" from
 "this must hold for every input". The "not yet" lines keep the gaps visible instead of implied.
 
+Core (task 9): `core/bindings/python/tests/test_properties.py` checks five properties through the cffi binding:
+unit quaternion; matrix accepted iff rotation; every `config.h` constant in range for its unit; pack error ≤ half a
+count; impacts at least the refractory length apart. Profiles: `ci` (150 examples, derandomized) and `explore`
+(`HYPOTHESIS_PROFILE=explore`, 3,000).
+Moment: the first refractory property passed, but `--hypothesis-show-statistics` showed 89% of examples produced
+no impact and 1% produced two. It was nearly vacuous. The generator was rewritten to build swing + step + mic bursts
+spaced around the refractory length; now 64% of examples have two or more impacts. Each property now reports an
+`event()` so a vacuous pass shows up in the statistics. The config property also caught a wrong assumption of
+ours, not the code's: `SHOT_FLAT_SPIN_RADS` (62.8 rad/s) is above the gyro's full scale because it is ball spin from
+brush speed, not racket rotation. The rule now names ball rates explicitly.
+
 ## Powers
 _Task 12._
 
