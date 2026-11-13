@@ -93,6 +93,11 @@ py-core:
 py-test: py-core
 	$(PYTEST) -q core/bindings/python/tests
 
+# Hypothesis property tests (kiro-workflow tasks 9-11; also part of tools-test). HYPOTHESIS_PROFILE=explore hunts longer.
+.PHONY: pbt
+pbt: py-core
+	$(PYTEST) -q core/bindings/python/tests/test_properties.py firmware/host/pbt
+
 # --disable-sandbox: SwiftPM's manifest sandbox cannot start inside an already-sandboxed shell (agent, some CI).
 SWIFTPM := swift build --disable-sandbox --build-path build/swift
 

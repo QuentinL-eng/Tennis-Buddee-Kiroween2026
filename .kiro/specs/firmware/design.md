@@ -111,7 +111,8 @@ Test: `firmware/host/pbt/test_sampling_props.py::test_indices_increase`
 *For any* such sequence, `gap_samples` equals the number of indices skipped between pushed samples, and pushed +
 gaps = last index + 1.
 **Validates: Requirements FW-8, FW-9**
-Test: `firmware/host/pbt/test_sampling_props.py::test_gaps_equal_missing`
+Test: `firmware/host/pbt/test_sampling_props.py::test_gaps_equal_missing`, `::test_indices_match_true_slots`;
+after a FIFO overrun it FAILS (`::test_indices_match_true_slots_after_overrun`, xfail): docs/kiro/pbt-findings.md #1.
 
 ### Property 3: the ring buffer is a FIFO that never invents or loses an accepted item
 *For any* interleaving of push and pop, popped items are exactly the accepted pushes, in order; a push to a full ring

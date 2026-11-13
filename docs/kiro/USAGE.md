@@ -105,6 +105,17 @@ spaced around the refractory length; now 64% of examples have two or more impact
 ours, not the code's: `SHOT_FLAT_SPIN_RADS` (62.8 rad/s) is above the gyro's full scale because it is ball spin from
 brush speed, not racket rotation. The rule now names ball rates explicitly.
 
+Firmware (task 10): `firmware/host/pbt/` compiles the real `ringbuf.c`, `sampling.c`, `backlog.c`, `link_sm.c`
+(unchanged) plus a small C shim into a test-only cffi extension. The sampling property drives `sampling.c` with a
+model of the real IMU FIFO: 511 words, at most 96 words per read, any word order, read stalls, OVR_LATCHED. Each
+word carries its true slot number, so every pushed index is checked against the truth.
+Moment: the first run found a real bug in under 3 seconds, which the Phase 1 unit tests had passed. After a FIFO
+overrun with a full FIFO, `sampling_feed` places the 96 words it read as the newest samples, though they are the
+oldest. Every later index, and every timestamp, then jumps about 139 ms ahead and stays there. Shrunk
+counterexample: 175 ms of samples and one 167 ms stall. The unit test for overruns feeds the whole FIFO in one read,
+the only case where the estimate is right. Recorded as open in `docs/kiro/pbt-findings.md` (firmware code is frozen
+for this workstream); the property is `xfail(strict=True)`, so the fix will be noticed.
+
 ## Powers
 _Task 12._
 
