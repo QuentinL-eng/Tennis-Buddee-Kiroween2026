@@ -1,0 +1,35 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "golden-intent-from-prompt",
+      "description": "KW-10: a prompt that says 'update goldens' allows golden edits for this turn; any other prompt clears it.",
+      "trigger": "UserPromptSubmit",
+      "action": { "type": "command", "command": "python3 tools/kiro/golden_guard.py intent" },
+      "timeout": 10
+    },
+    {
+      "name": "golden-intent-from-task",
+      "description": "KW-10: a spec task whose text says 'update goldens' also allows them (never clears the prompt's intent).",
+      "trigger": "PreTaskExec",
+      "action": { "type": "command", "command": "python3 tools/kiro/golden_guard.py intent --set-only" },
+      "timeout": 10
+    },
+    {
+      "name": "golden-guard",
+      "description": "KW-10: block a write or shell call that would change a *.golden.txt file without that intent (exit 2).",
+      "trigger": "PreToolUse",
+      "matcher": "write|str_replace|strReplace|append|edit|bash|pwsh|shell",
+      "action": { "type": "command", "command": "python3 tools/kiro/golden_guard.py check" },
+      "timeout": 10
+    },
+    {
+      "name": "golden-saved-backstop",
+      "description": "KW-10: some IDE builds send PreToolUse with an empty tool_input; catch the save itself and ask for a restore.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.golden\\.txt$",
+      "action": { "type": "command", "command": "python3 tools/kiro/golden_guard.py saved {{filePath}}" },
+      "timeout": 10
+    }
+  ]
+}

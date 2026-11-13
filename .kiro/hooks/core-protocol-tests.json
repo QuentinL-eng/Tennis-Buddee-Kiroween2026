@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "core-tests-on-save",
+      "description": "Converted from the IDE 0.x hook (which IDE 1.x never ran). A saved core/ file runs core tests and the golden replay.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)core/.*\\.(c|h|txt|py)$",
+      "action": { "type": "command", "command": "python3 tools/kiro/run_module_tests.py --only core {{filePath}}" },
+      "timeout": 600
+    },
+    {
+      "name": "protocol-tests-on-save",
+      "description": "Converted from the IDE 0.x hook. A saved protocol/ file runs make protocol-check (the schema itself is handled by protocol-schema-drift).",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)protocol/.*\\.(py|yaml|json)$",
+      "action": { "type": "command", "command": "python3 tools/kiro/run_module_tests.py --only protocol {{filePath}}" },
+      "timeout": 300
+    }
+  ]
+}

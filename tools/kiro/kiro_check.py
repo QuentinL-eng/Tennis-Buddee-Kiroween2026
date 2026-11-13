@@ -11,6 +11,7 @@ Exit 0 when clean; otherwise one line per problem and exit 1.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -23,6 +24,12 @@ REPO = Path(__file__).resolve().parents[2]
 
 INCLUSION = {"always", "fileMatch", "manual", "auto"}
 REF = re.compile(r"#\[\[(file|folder):([^\]:]+)(?::(\d+)(?:-(\d+))?)?\]\]")
+# v1 triggers and which take no matcher (kiro.dev/docs/ide/whats-new-v1/hooks, read 2026-11-12)
+HOOK_TRIGGERS = {"SessionStart", "Stop", "UserPromptSubmit", "PreTaskExec", "PostTaskExec", "PreToolUse",
+                 "PostToolUse", "PostFileCreate", "PostFileSave", "PostFileDelete", "SessionEnd", "PreCompact",
+                 "PostCompact"}
+NO_MATCHER = {"SessionStart", "Stop", "PreTaskExec", "PostTaskExec", "SessionEnd", "PreCompact", "PostCompact"}
+SCRIPT = re.compile(r"\b(tools/[\w/.-]+\.(?:py|sh))\b")
 SPEC_FILES = ({"requirements.md", "design.md", "tasks.md"}, {"bugfix.md", "design.md", "tasks.md"})
 
 
@@ -98,6 +105,64 @@ def check_refs(path: Path, rel: str, repo: Path, tracked: set[str] | None) -> li
     return out
 
 
+def check_hooks(repo: Path) -> list[Problem]:
+    """Standalone hook files, v1 schema (docs: IDE 1.0 'What's new: Hooks' and the Hooks reference)."""
+    out: list[Problem] = []
+    root = repo / ".kiro" / "hooks"
+    if not root.is_dir():
+        return out
+    for legacy in sorted(root.glob("*.kiro.hook")):
+        out.append(Problem(str(legacy.relative_to(repo)), "IDE 0.x .kiro.hook format: IDE 1.x never runs it; "
+                                                           "convert to .kiro/hooks/<name>.json (v1)"))
+    names: dict[str, str] = {}
+    for path in sorted(root.glob("*.json")):
+        rel = str(path.relative_to(repo))
+        try:
+            doc = json.loads(path.read_text())
+        except json.JSONDecodeError as e:
+            out.append(Problem(rel, f"not JSON: {e}"))
+            continue
+        if doc.get("version") != "v1":
+            out.append(Problem(rel, 'version must be "v1"'))
+        hooks = doc.get("hooks")
+        if not isinstance(hooks, list) or not hooks:
+            out.append(Problem(rel, "hooks must be a non-empty array"))
+            continue
+        for i, h in enumerate(hooks):
+            where = f"{rel}[{i}]"
+            name = h.get("name")
+            if not name:
+                out.append(Problem(where, "name is required"))
+            elif name in names:
+                out.append(Problem(where, f"name {name!r} also used in {names[name]}"))
+            else:
+                names[name] = rel
+            trig = h.get("trigger")
+            if trig not in HOOK_TRIGGERS:
+                out.append(Problem(where, f"trigger {trig!r} is not one of {sorted(HOOK_TRIGGERS)}"))
+            if "matcher" in h:
+                if trig in NO_MATCHER:
+                    out.append(Problem(where, f"{trig} takes no matcher"))
+                try:
+                    re.compile(h["matcher"])
+                except (re.error, TypeError) as e:
+                    out.append(Problem(where, f"matcher is not a regex: {e}"))
+            action = h.get("action") or {}
+            kind = action.get("type")
+            if kind not in ("command", "agent"):
+                out.append(Problem(where, 'action.type must be "command" or "agent"'))
+            elif not isinstance(action.get(kind if kind == "command" else "prompt"), str):
+                out.append(Problem(where, f"a {kind} action needs action.{'command' if kind == 'command' else 'prompt'}"))
+            if kind == "command":
+                for script in SCRIPT.findall(action.get("command", "")):
+                    if not (repo / script).is_file():
+                        out.append(Problem(where, f"command runs {script}, which does not exist"))
+            t = h.get("timeout")
+            if t is not None and (not isinstance(t, int) or t < 0):
+                out.append(Problem(where, "timeout must be a whole number of seconds >= 0"))
+    return out
+
+
 def check_specs(repo: Path) -> list[Problem]:
     out = []
     root = repo / ".kiro" / "specs"
@@ -118,6 +183,7 @@ def check_repo(repo: Path = REPO, tracked: bool = False) -> list[Problem]:
         out += check_steering_file(path, rel)
         out += check_refs(path, rel, repo, files)
     out += check_specs(repo)
+    out += check_hooks(repo)
     return out
 
 

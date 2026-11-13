@@ -27,7 +27,22 @@ while 5,535 bytes of package rules now load only when their files are in play (m
 working tree).
 
 ## Hooks
-_Tasks 3-5._
+Set up: v1 JSON hooks in `.kiro/hooks/` with PascalCase triggers. Every deterministic step is a `command` action
+that runs a script in `tools/kiro/` (unit-tested in `tools/kiro/tests/`); `agent` actions only where judgement is
+needed. `kiro_check.py` validates every hook file against the v1 schema (trigger names, matcher regex, action fields,
+that each script it runs exists).
+- `golden-guard.json`: `UserPromptSubmit` / `PreTaskExec` record whether the prompt or task says "update goldens";
+  `PreToolUse` on write and shell tools exits 2 (Kiro blocks the call, the reason goes to the agent) when a call
+  would change a `*.golden.txt`; a `PostFileSave` backstop catches IDE builds that send an empty `tool_input`.
+- `core-protocol-tests.json`, `protocol-schema-drift.json`, `new-file-dependency-check.json`: the Phase 0 hooks,
+  converted. Saves under `core/` or `protocol/` run that module's tests as commands, not as a request to the agent.
+Why: golden replay logs are the C/Python/Swift/WASM contract. An agent that "fixes" a failing replay by
+regenerating the golden hides the bug it should find.
+Moment: the first run of `kiro_check.py` failed on all three Phase 0 hooks: they were `.kiro.hook` files in the
+IDE 0.x format, which IDE 1.x loads as inert legacy files (measured in the
+[AWS Labs hook payload reference](https://awslabs.github.io/aidlc-workflows/reference/kiro-ide-hook-payload/)).
+So "tests run on save" through Phase 1 had in fact been tests run by hand. The checker now fails CI on any
+`.kiro.hook` file.
 
 ## Custom agents
 _Task 6._
