@@ -8,7 +8,7 @@ Each task: proof passes, commit only its files, push to `origin kiro-workflow`. 
   inclusion modes, every `#[[file:...]]` resolves) + its tests incl. Property 3; wired into `make ci`.
 - [x] 3. Hooks: convert the three IDE 0.x hooks; add golden guard + intent. _KW-6, KW-10._ Proof: pytest of
   `golden_guard.py` incl. Property 1; `kiro_check.py` validates every hook JSON against the v1 schema.
-- [ ] 4. Hooks: Stop (test, commit staged, push) and firmware save. _KW-7, KW-8._ Proof: pytest of `stop_hook.py`
+- [x] 4. Hooks: Stop (test, commit staged, push) and firmware save. _KW-7, KW-8._ Proof: pytest of `stop_hook.py`
   on a temp git repo with a bare remote (module mapping, failing test blocks commit, nothing staged = no commit,
   Property 2); task 5 onward are committed by this hook.
 - [ ] 5. Bench run (manual steering `bench-run.md`). _KW-9._ Proof: `kiro_check.py` passes; dry walk recorded.

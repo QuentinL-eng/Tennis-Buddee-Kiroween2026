@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "firmware-host-tests-on-save",
+      "description": "KW-8: a saved file under firmware/ runs that module's tests (firmware host tests; bench and pbt files run their own suites).",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)firmware/",
+      "action": { "type": "command", "command": "python3 tools/kiro/run_module_tests.py --only firmware {{filePath}}" },
+      "timeout": 600
+    }
+  ]
+}
