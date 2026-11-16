@@ -16,6 +16,6 @@ dev = ["pytest", "hypothesis"]
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["tools/tests", "protocol/gen/tests", "protocol/tests", "core/tools/tests", "core/bindings/python/tests",
+testpaths = ["tools/tests", "tools/kiro/tests", "firmware/host/pbt", "protocol/gen/tests", "protocol/tests", "core/tools/tests", "core/bindings/python/tests",
              "replay/tests", "firmware/bench/tests"]
 pythonpath = [".", "protocol/gen", "protocol/generated/python", "protocol/tests", "core/tools", "core/bindings/python"]

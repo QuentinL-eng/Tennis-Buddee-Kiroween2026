@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "protocol-regenerate-on-schema-save",
+      "description": "Converted from the IDE 0.x hook. Saving the schema regenerates every binding; run_module_tests maps the schema to make protocol + make protocol-check, so drift fails here.",
+      "trigger": "PostFileSave",
+      "matcher": "racket\\.proto\\.yaml$",
+      "action": { "type": "command", "command": "python3 tools/kiro/run_module_tests.py --only protocol {{filePath}}" },
+      "timeout": 300
+    },
+    {
+      "name": "protocol-commit-together",
+      "description": "Judgement the command cannot make: regenerated files go in the same commit as the schema.",
+      "trigger": "PostFileSave",
+      "matcher": "racket\\.proto\\.yaml$",
+      "action": {
+        "type": "agent",
+        "prompt": "protocol/racket.proto.yaml changed and the bindings were regenerated. Stage the schema together with every changed file under protocol/generated/ for the same commit. Never hand-edit generated files."
+      }
+    }
+  ]
+}

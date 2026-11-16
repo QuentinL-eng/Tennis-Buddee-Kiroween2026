@@ -71,3 +71,24 @@ Dedup: app ignores a shot_id it already acked; this gives exactly-once delivery 
 cases by schema name, floats as float32 values). `protocol/tests/make_vectors.py` builds it; `make protocol-check`
 fails if it is stale. `protocol/tests/conformance.py` turns it into C, Swift and TS test programs.
 `protocol/tests` is its own package in `structure.md` because it needs both the generator model and the bindings.
+
+## Correctness properties
+The rest of the protocol (P-1, P-2, P-6, P-8, P-9, P-11) is checked by the generator, the drift check and examples.
+
+### Property 1: encode then decode is the identity
+*For any* message value in range, decode(encode(m)) equals m within half a count of each scaled field, and decoded
+values are fixed points of a second round trip.
+**Validates: Requirements P-3, P-10**
+Test: `protocol/gen/tests/test_gen_py.py::test_shot_roundtrip`, `::test_chunk_roundtrip_by_bytes`
+
+### Property 2: junk never crashes the decoder
+*For any* byte string, the decoder either raises its typed error or returns a message that re-encodes to the same
+bytes.
+**Validates: Requirements P-4, P-10**
+Test: `protocol/gen/tests/test_gen_py.py::test_decode_never_crashes_on_junk`
+
+### Property 3: invalid schemas are refused
+*For any* schema with a duplicate id, a physical field without a unit, overlapping offsets or a message over the MTU
+payload, loading fails with that reason.
+**Validates: Requirements P-12**
+Test: not yet a property test (example-based in `protocol/gen/tests`).

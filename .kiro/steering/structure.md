@@ -50,11 +50,7 @@ backticked package paths, or `none`. Module names and restricted headers live in
 
 **Nothing depends on `apple/App` or `rig`.** A package may always import itself.
 
-## Firmware-internal rules
-- `drivers/*` depend only on ESP-IDF HAL. Only drivers touch registers, I2C, I2S or ADC.
-- `sampling` depends on drivers + ring buffer. `pipeline` depends on `core/` + ring buffer. Neither knows BLE.
-- `link` is the only module that includes BLE headers. `backlog` talks to flash only through a storage interface.
-- Modules talk through typed events on queues defined in `firmware/components/events`. No cross-module globals.
+Firmware-internal module rules load with `firmware.md` (file match on `firmware/**`).
 
 ## App-internal rules
 Views -> stores -> services -> hardware/disk. No view imports BLE or SwiftData. No store imports a view.

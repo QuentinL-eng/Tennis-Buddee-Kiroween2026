@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "stop-test-commit-push",
+      "description": "KW-7: when the agent stops, test the modules changed this turn (and anything staged); if they pass, commit only the staged files and push the branch (never main/master).",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "python3 tools/kiro/stop_hook.py" },
+      "timeout": 900
+    }
+  ]
+}

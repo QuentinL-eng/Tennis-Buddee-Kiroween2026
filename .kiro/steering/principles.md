@@ -24,8 +24,8 @@ inclusion: always
 - If the prompt or a spec is ambiguous or looks wrong, ask. Do not build on a guess.
 - Do not remove or weaken a test to make a task pass.
 
-## Firmware-specific
-No `volatile` flags as messaging. Each task documents priority, core, stack, worst-case time. A module's header is its whole interface. Features that cannot work (e.g. OTA) are not shipped half-built; they are absent until complete.
+## Package rules
+Firmware, core and protocol rules load only when their files are in play: `firmware.md`, `core.md`, `protocol.md`.
 
 ## Honest data
 Never invent data (e.g. battery voltage with no divider fitted: report "not fitted"). Assumed values are labelled assumed until a calibration fits them.

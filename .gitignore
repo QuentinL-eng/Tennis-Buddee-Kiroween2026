@@ -21,8 +21,15 @@ __pycache__/
 node_modules/
 *.wasm
 DerivedData/
-# cffi build output for core's Python binding (make py-core)
+# cffi build output for core's Python binding (make py-core); cffi drops object files under an absolute-path tree
 /core/bindings/python/tb_core/_native*
+/core/bindings/python/Users/
+# test-only cffi build of firmware host modules (make pbt)
+/firmware/host/pbt/_fw*
+/firmware/host/pbt/Users/
+
+# Kiro hook state (golden-update intent marker, commit message)
+/.kiro/state/
 
 # Model weights are downloaded on first use, never committed
 *.gguf

@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "deps-check-on-new-file",
+      "description": "Converted from the IDE 0.x hook. A new source file runs the machine-checked dependency rules from structure.md.",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|/)(core|firmware|apple|web|agent|ml|rig|backend|protocol|replay|tools)/",
+      "action": { "type": "command", "command": "uv run --frozen python tools/deps_check.py" },
+      "timeout": 120
+    },
+    {
+      "name": "new-file-review",
+      "description": "What deps_check cannot judge.",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|/)(core|firmware|apple|web|agent|ml|rig|backend|protocol)/",
+      "action": {
+        "type": "agent",
+        "prompt": "A new source file was created. Check what tools/deps_check.py cannot: will it pass ~300 lines without a reason comment at the top, is it a hand-written packet struct outside protocol/generated/, does it re-implement maths that belongs in core/? Fix it or say why not."
+      }
+    }
+  ]
+}
