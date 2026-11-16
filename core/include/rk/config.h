@@ -60,6 +60,42 @@
 #define RK_IMPACT_REFRACTORY_SAMPLES 100 /* samples | assumed | 100 ms: one ball contact plus string ring-down */
 #define RK_MIC_CONFIRM_JUMP_MPS2 (3 * RK_STANDARD_GRAVITY) /* m/s2 | assumed | smaller high-g step that confirms a mic trigger (blocks, soft volleys) */
 #define RK_MIC_CONFIRM_SAMPLES 20 /* samples | assumed | mic trigger and confirming jump within 20 ms of each other */
+#define RK_MIC_SWING_GATE_RADS 2.0f /* rad/s | assumed | a mic hit needs some racket movement, so a tap on a still racket is not a hit (old firmware impact.cpp MIC_SWING_RADS) */
+#define RK_MIC_SWING_LOOKBACK_SAMPLES 300 /* samples | assumed | that movement within the 300 ms before the jump (old firmware impact.cpp MIC_SWING_LOOKBACK) */
+
+/* --- shot analysis (rk_shot) ---------------------------------------------------------------------------------
+ * Ported once from the old project's ShotAnalyzer.swift (old-repo HEAD fa3f063, read as reference, no code copied).
+ * Every value below is the old app's tuning, never re-measured here: the stroke rules were fitted on ONE labelled
+ * indoor session (22 light hits, so any score on it is in-sample); the ball speed has no ground truth at all
+ * (the wall-speed test was never recorded); the swing radius was never fitted. They stay "assumed" until a
+ * calibration or a held-out session replaces them. */
+#define RK_SHOT_VOLLEY_MAX_SWING_DEG 45.0f /* deg | assumed | volley = racket turned less than this in the 350 ms before contact (old ShotAnalyzer.volleyMaxSwingDeg; fitted on the room session) */
+#define RK_SHOT_SWING_SPAN_SAMPLES 350 /* samples | assumed | span of that turn, 350 ms at 1 kHz (old ShotAnalyzer.swingSpan); must fit the window's 384 pre-impact samples */
+#define RK_SHOT_SERVE_MIN_TIP_UP 0.6f /* ratio | assumed | serve = racket long axis within this of vertical at contact (old serveMinTipUp) */
+#define RK_SHOT_SERVE_MIN_OMEGA_RADS 4.0f /* rad/s | assumed | and turning at least this fast (old analyze(): omega greater than 4) */
+#define RK_SHOT_SERVE_MAX_VERTICAL -0.1f /* ratio | assumed | with a taught forehand sign, a forehand-face hit that turns the backhand way past this is a serve (old serveMaxVertical) */
+#define RK_SHOT_LATERAL_GAIN_CM 1.65f /* cm | assumed | across-face offset per unit roll ratio (old ImpactModel.lateralGain) */
+#define RK_SHOT_LONGITUDINAL_GAIN_CM 10.0f /* cm | assumed | tip/throat offset per unit normalised frame ringing (old ImpactModel.longitudinalGain) */
+#define RK_SHOT_JOLT_DEADBAND 0.02f /* ratio | assumed | handle kick below this counts as centred, no tip/throat sign (old joltDeadband) */
+#define RK_SHOT_ACOR_CENTER 0.42f /* ratio | assumed | apparent coefficient of restitution at the sweet spot (old acorCenter) */
+#define RK_SHOT_SPIN_GAIN 0.7f /* ratio | assumed | share of the brushing speed that becomes ball surface speed (old spinGain) */
+#define RK_SHOT_BALL_RADIUS_M 0.0335f /* m | assumed | tennis ball radius for the spin estimate (old analyze(): 0.0335) */
+#define RK_SHOT_FLAT_SPIN_RADS 62.83185f /* rad/s | assumed | below this (600 rpm) the spin is called flat (old analyze(): spinRPM less than 600) */
+
+/* --- handle taps (rk_tap) ------------------------------------------------------------------------------------
+ * Ported once from the old firmware's tapStep (main.cpp) and single-jolt detector (tap.cpp), reference only. Tap
+ * LOCATION (wide/narrow side, along the handle) is a separate, later feature and is not part of this. All values are
+ * the old tuning, never fitted on labelled gesture recordings (none exist): "assumed" until a labelled session does. */
+#define RK_TAP_TRIGGER_MG 400 /* mg | assumed | jolt of the low-g vector from its resting baseline that opens a tap (old TAP_TRIG_MG) */
+#define RK_TAP_MAX_LEN_SAMPLES 25 /* samples | assumed | a tap's jolt may last this long, 25 ms at 1 kHz (old TAP_MAX_LEN) */
+#define RK_TAP_REFRACTORY_MS 100 /* ms | assumed | ignore a new tap this soon after one ended (old TAP_REFRACTORY_MS) */
+#define RK_TAP_BASELINE_SHIFT 7 /* shift | assumed | running resting baseline follows the vector with weight 1/128 (old cfg_base_shift) */
+#define RK_TAP_GAP_MS 450 /* ms | assumed | a tap this soon after the previous one joins its gesture (old TAP_GAP_MS) */
+#define RK_TAP_MAX_JOLT_MG 12000 /* mg | assumed | a jolt this big, near the 16 g rail, is a ball impact not a tap (old TAP_MAX_JOLT_MG) */
+#define RK_TAP_MAX_GYRO_RADS 2.618f /* rad/s | assumed | rotation this fast on any axis, 150 dps, means a swing is under way (old TAP_MAX_GYRO_DPS) */
+#define RK_TAP_SWING_HOLD_MS 300 /* ms | assumed | taps are ignored until it has been calm this long after a swing (old TAP_SWING_HOLD_MS) */
+#define RK_TAP_RALLY_HOLD_MS 2500 /* ms | assumed | no taps this soon after a ball hit: a rally is still going (old TAP_RALLY_HOLD_MS) */
+#define RK_TAP_MAX_GESTURE 3 /* taps | defined | single, double, triple are the protocol gestures; more taps are refused, not truncated (old firmware allowed 5) */
 
 /* --- window history (rk_window) --------------------------------------------------------------------------- */
 #define RK_HISTORY_SAMPLES 512 /* samples | assumed | ring size: the 448-sample window plus 64 samples of pipeline latency */

@@ -1,0 +1,17 @@
+shot s 1713 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.5456 path=1.5456 along=0.04662 across=-0.00000 | turn=0.00 vert=0.0000 tip=-0.0020 missing=0
+shot s 3348 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.4940 path=1.4940 along=0.12607 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0543 missing=0
+shot s 4494 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.4922 path=1.4922 along=0.09112 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0254 missing=0
+shot s 5641 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.4836 path=1.4836 along=0.06982 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0166 missing=0
+shot s 7519 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.4012 path=1.4012 along=0.00459 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0226 missing=0
+shot s 8663 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.3343 path=1.3343 along=0.00632 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0044 missing=0
+shot s 10052 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.3356 path=1.3356 along=0.00573 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0005 missing=0
+shot s 11445 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.3350 path=1.3350 along=0.00666 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0172 missing=0
+shot s 12833 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.3213 path=1.3213 along=0.00221 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0341 missing=0
+shot s 14225 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.4191 path=1.4191 along=0.00339 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0000 missing=0
+shot s 18395 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.4934 path=1.4934 along=0.00338 across=-0.00000 | turn=0.00 vert=0.0000 tip=-0.0559 missing=0
+shot s 19536 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.5458 path=1.5458 along=0.11995 across=-0.00000 | turn=0.00 vert=0.0000 tip=-0.0191 missing=0
+shot s 21171 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.5290 path=1.5290 along=0.05306 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0277 missing=0
+shot s 22559 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.4913 path=1.4913 along=0.08136 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0683 missing=0
+shot s 23705 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.4913 path=1.4913 along=0.13855 across=-0.00000 | turn=0.00 vert=0.0000 tip=0.0683 missing=0
+shot s 28364 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.4987 path=1.4987 along=0.00462 across=-0.00000 | turn=0.00 vert=0.0000 tip=-0.0213 missing=0
+shot s 30656 VO flat swing=0.0000 ball=0.0000 spin=0.00 face=1.4695 path=1.4695 along=0.00912 across=-0.00000 | turn=0.00 vert=0.0000 tip=-0.0977 missing=0

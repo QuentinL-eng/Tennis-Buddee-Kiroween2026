@@ -81,10 +81,11 @@ typedef struct {
 lsm_status_t lsm_init(lsm_t *imu, const imu_bus_t *bus);
 
 /* FW-8: read up to `max` FIFO words (gyro, low-g and high-g are batched at the ODR, continuous mode).
- * *n = words read; *overrun = the FIFO overwrote unread words since the last call (FIFO_OVR_LATCHED, cleared by
- * this read). One burst from FIFO_DATA_OUT_TAG: assumes the address wraps 0x7E -> 0x78 (bench check: every
+ * *n = words read (the oldest ones); *level = words the FIFO held before this read (>= *n; the rest stay for the
+ * next call); *overrun = the FIFO overwrote unread words since the last call (FIFO_OVR_LATCHED, cleared by this
+ * read). One burst from FIFO_DATA_OUT_TAG: assumes the address wraps 0x7E -> 0x78 (bench check: every
  * word's tag is a batched sensor). */
-lsm_status_t lsm_fifo_read(lsm_t *imu, lsm_fifo_word_t *words, size_t max, size_t *n, bool *overrun);
+lsm_status_t lsm_fifo_read(lsm_t *imu, lsm_fifo_word_t *words, size_t max, size_t *n, size_t *level, bool *overrun);
 
 /* One sample (gyro, low-g, high-g) from the output registers, converted to SI with the read-back scales.
  * Diag and bench only: streaming goes through the FIFO. */

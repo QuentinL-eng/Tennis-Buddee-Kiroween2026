@@ -51,6 +51,7 @@ static void feed(uint32_t idx, const tb_sample9_t *s, const rk_scales_t *sc)
                (unsigned)pipe.window.saturation);
     }
     if (ev.window_dropped) printf("dropped %u\n", (unsigned)idx);
+    if (ev.tap) printf("tap %u %u\n", (unsigned)ev.tap_event.last_tap_index, (unsigned)ev.tap_event.count);
     if (idx % 64u == 0u) {
         printf("q %u %08x %08x %08x %08x\n", (unsigned)idx, (unsigned)bits(pipe.orient.q.w),
                (unsigned)bits(pipe.orient.q.x), (unsigned)bits(pipe.orient.q.y), (unsigned)bits(pipe.orient.q.z));

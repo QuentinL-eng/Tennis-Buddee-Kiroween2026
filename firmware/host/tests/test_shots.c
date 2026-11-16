@@ -18,7 +18,7 @@ static pipe_window_info_t info(void)
 {
     pipe_window_info_t w = { .impact = { .sample_index = 1000, .detector = RK_DETECTOR_HIGHG_JUMP, .jump_mps2 = 150.0f },
                              .first_index = 1000 - RK_WINDOW_PRE_SAMPLES, .missing = 0,
-                             .saturation = RK_SAT_GYRO, .slot = 0 };
+                             .saturation = RK_SAT_GYRO, .slot = 0, .shot_status = RK_ERR_NO_DATA };
     return w;
 }
 
@@ -109,6 +109,36 @@ static void test_mic_detector_gap_and_clipping_flags(void)
     TEST_ASSERT_TRUE(s.mic_clipped);
 }
 
+static void test_core_analysis_goes_into_the_summary_and_a_failed_one_stays_not_available(void)
+{
+    pipe_window_info_t w = info();
+    w.shot_status = RK_OK;
+    w.shot = (rk_shot_t){ .stroke = RK_STROKE_BACKHAND, .spin = RK_SPIN_TOPSPIN, .swing_speed_mps = 21.34f,
+                          .ball_speed_mps = 30.0f, .ball_spin_rads = 250.5f, .face_angle_rad = -0.1234f,
+                          .swing_path_rad = 0.25f, .impact_along_m = 0.031f, .impact_across_m = -0.012f,
+                          .along_valid = true };
+    const shots_ctx_t ctx = { .shot_id = 9 };
+    tb_shot_summary_t s;
+    shots_make_summary(&w, &ctx, NULL, &s);
+    TEST_ASSERT_EQUAL_INT(TB_SHOT_SUMMARY_ANALYSIS_AVAILABLE, s.analysis.tag);
+    TEST_ASSERT_EQUAL_INT(TB_STROKE_TYPE_BACKHAND, s.analysis.as.available.stroke);
+    TEST_ASSERT_EQUAL_INT(TB_SPIN_TYPE_TOPSPIN, s.analysis.as.available.spin_type);
+    TEST_ASSERT_FLOAT_WITHIN(0.005f, 21.34f, tb_shot_summary_analysis_available_swing_speed_si(&s));
+    TEST_ASSERT_FLOAT_WITHIN(0.05f, 250.5f, tb_shot_summary_analysis_available_ball_spin_si(&s));
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, -0.1234f, tb_shot_summary_analysis_available_face_angle_si(&s));
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.031f, tb_shot_summary_analysis_available_impact_along_si(&s));
+    w.shot.along_valid = false; /* a gap hid the along-racket samples: 0, not a guess */
+    shots_make_summary(&w, &ctx, NULL, &s);
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, tb_shot_summary_analysis_available_impact_along_si(&s));
+    w.shot.ball_speed_mps = 400.0f; /* does not fit the field: the whole analysis is withheld, never clipped */
+    shots_make_summary(&w, &ctx, NULL, &s);
+    TEST_ASSERT_EQUAL_INT(TB_SHOT_SUMMARY_ANALYSIS_NOT_AVAILABLE, s.analysis.tag);
+    w.shot_status = RK_ERR_NO_DATA;
+    w.shot.ball_speed_mps = 30.0f;
+    shots_make_summary(&w, &ctx, NULL, &s);
+    TEST_ASSERT_EQUAL_INT(TB_SHOT_SUMMARY_ANALYSIS_NOT_AVAILABLE, s.analysis.tag);
+}
+
 static void test_window_without_counts_is_not_packed(void)
 {
     pipe_window_info_t w = info();
@@ -126,6 +156,7 @@ int main(void)
     RUN_TEST(test_counts_and_scales_travel_unchanged);
     RUN_TEST(test_wall_clock_after_set_time_also_for_earlier_hits);
     RUN_TEST(test_mic_detector_gap_and_clipping_flags);
+    RUN_TEST(test_core_analysis_goes_into_the_summary_and_a_failed_one_stays_not_available);
     RUN_TEST(test_window_without_counts_is_not_packed);
     return UNITY_END();
 }

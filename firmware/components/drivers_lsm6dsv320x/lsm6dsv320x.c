@@ -134,9 +134,10 @@ lsm_status_t lsm_read_sample(lsm_t *imu, rk_sample_t *out)
     return LSM_OK;
 }
 
-lsm_status_t lsm_fifo_read(lsm_t *imu, lsm_fifo_word_t *words, size_t max, size_t *n, bool *overrun)
+lsm_status_t lsm_fifo_read(lsm_t *imu, lsm_fifo_word_t *words, size_t max, size_t *n, size_t *level, bool *overrun)
 {
     *n = 0;
+    *level = 0;
     *overrun = false;
     if (!imu->streaming) return LSM_ERR_READBACK;
     uint8_t st[2];
@@ -144,6 +145,7 @@ lsm_status_t lsm_fifo_read(lsm_t *imu, lsm_fifo_word_t *words, size_t max, size_
     *overrun = (st[1] & FIFO_STATUS2_OVR_LATCHED) != 0;
     size_t avail = (size_t)st[0] | ((size_t)(st[1] & FIFO_STATUS2_DIFF8) << 8);
     size_t take = avail < max ? avail : max;
+    *level = avail;
     if (take == 0) return LSM_OK;
     _Static_assert(sizeof(lsm_fifo_word_t) == LSM_FIFO_WORD_BYTES, "FIFO word is tag + 6 bytes, unpadded");
     if (imu->bus.read(imu->bus.ctx, LSM_REG_FIFO_TAG, (uint8_t *)words, take * LSM_FIFO_WORD_BYTES) != 0) {

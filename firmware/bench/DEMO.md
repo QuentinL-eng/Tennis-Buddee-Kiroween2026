@@ -5,14 +5,17 @@ the demo passes when every line is ticked and `make ci` is green.
 
 ## 0. Gates
 - [ ] `make ci` exits 0 (host tests, golden replay, firmware build).
-- [ ] `uv run --group bench python tools/check_task_doc.py --port /dev/cu.usbmodem11401` prints `task stacks ok`
+- [ ] `uv run --group bench python tools/check_task_doc.py --port /dev/cu.usbmodem*` prints `task stacks ok`
+      (the port number changes between USB sockets: `ls /dev/cu.usbmodem*`)
       (or use `~/.local/share/uv/tools/platformio/bin/python`, which has pyserial).
 
 ## 1. Hits live
 - [ ] `uv run --group bench python firmware/bench/cli.py --seconds 60`
 - [ ] First lines: `firmware 2.0.0, protocol 2.0 ... imu ok True, mic ok True`.
 - [ ] Swing into your palm 5 times: five `HIT` lines, each with a wall-clock time, a peak in g that matches how hard
-      you hit, `analysis: not_available` (the analyzer is not built; the racket never invents numbers).
+      you hit, and the racket's analysis (stroke, spin, swing km/h, ball ~km/h marked est.) or
+      `analysis: not_available` when a field does not fit (the racket never clips or invents numbers).
+- [ ] Hold the racket still and tap it once, twice, three times: `TAP x1`, `TAP x2`, `TAP x3`, and no `HIT`.
 - [ ] Last line: pose about 30 Hz, `SetTime -> ok`.
 
 ## 2. Mic
@@ -33,8 +36,8 @@ the demo passes when every line is ticked and `make ci` is green.
 ## 5. Honesty and diagnostics
 - [ ] Console `reset-reason` prints the boot count and `crash log: empty` (no crash during the demo).
 - [ ] Console `status` shows `gaps 0 ... overruns 0` after the whole demo.
-- [ ] Nothing in the demo showed a made-up number: battery `not_fitted`, analysis `not_available`.
+- [ ] Nothing in the demo showed a made-up number: battery `not_fitted`; ball speed marked `est.`.
 
-Known gaps, stated rather than hidden: tap gestures (task 14, needs the old tap code), shot analysis (task 13), the
-fast-spin reboot proof (task 23, needs the rig), forced panic/watchdog test (task 19, HW), and the GitHub CI workflow
-(foundations task 6).
+Known gaps, stated rather than hidden: the stroke and ball-speed rules are the old app's tuning, never re-measured
+(ball speed has no ground truth); the fast-spin proof on the robot rig (task 23); forced panic/watchdog test
+(task 19, HW); tap location (a later feature); and the GitHub CI workflow (foundations task 6).

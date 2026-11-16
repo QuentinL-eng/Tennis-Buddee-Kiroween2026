@@ -274,9 +274,8 @@ def deliveries(fw, n_shots, flip):
         rk.free()
 
 
-@pytest.mark.xfail(strict=True, reason="docs/kiro/pbt-findings.md #2 and #3 (open): the record header is outside the "
-                                       "CRC; a flipped magic/version/flag bit drops the record uncounted, a flipped "
-                                       "shot_id bit blocks every later shot")
+# docs/kiro/pbt-findings.md #2 and #3 (fixed): the CRC covers the header's seq, shot id and length; every slot that
+# is not blank is delivered or counted; link_sm drops a record whose two shot ids differ.
 @given(n_shots=st.integers(1, 5), off=st.integers(0, 8 * 8192 - 1), bit=st.integers(0, 7))
 def test_corrupt_record_skipped(fw, n_shots, off, bit):
     clean, _ = deliveries(fw, n_shots, None)

@@ -176,12 +176,18 @@ public struct PipelineEvents: Sendable {
     public let windowReady: Bool
     public let windowDropped: Bool
     public let orientRestarted: Bool
+    /// Taps in a tap gesture completed at this step (1 single, 2 double, 3 triple), nil if none.
+    public let tapCount: Int?
+    /// Sample index where that gesture's last tap ended.
+    public let tapIndex: UInt32
 
     init(_ e: rk_pipeline_events_t) {
         impact = e.impact ? Impact(e.impact_event) : nil
         windowReady = e.window_ready
         windowDropped = e.window_dropped
         orientRestarted = e.orient_restarted
+        tapCount = e.tap ? Int(e.tap_event.count) : nil
+        tapIndex = e.tap_event.last_tap_index
     }
 }
 

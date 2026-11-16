@@ -43,6 +43,9 @@ class Session:
     def on_shots(self, data: bytes) -> list[bytes]:
         """Returns control messages to send (acks, chunk requests)."""
         msg = P.decode_any(bytes(data))
+        if isinstance(msg, P.TapEvent):
+            print(f"TAP x{int(msg.gesture)}  ({msg.gesture.name.lower()}, id {msg.tap_id})", flush=True)
+            return []
         if isinstance(msg, P.ShotSummary):
             if msg.shot_id in self.done:
                 self.resends += 1
@@ -81,13 +84,22 @@ class Session:
                if f]
         print(f"HIT {s.shot_id >> 16}.{s.shot_id & 0xFFFF}  {when}  {s.detector.name.lower()}  peak {peak_g:.0f} g"
               f"  saturated: {', '.join(sat) or 'none'}  gap: {s.window_gap}"
-              f"  analysis: {s.analysis.CASE}", flush=True)
+              f"  {self.describe(s.analysis)}", flush=True)
         if self.out:
             with self.out.open("a") as f:
                 f.write(json.dumps({"shot_id": s.shot_id, "time": vars(s.time), "detector": s.detector.name,
                                     "units": "SI sensor frame: m/s2, rad/s, m/s2 (high-g)",
                                     "samples": [[x.ax, x.ay, x.az, x.gx, x.gy, x.gz, x.hx, x.hy, x.hz] for x in samples],
                                     "scales": [c0.accel_scale, c0.gyro_scale, c0.highg_scale]}) + "\n")
+
+    @staticmethod
+    def describe(a) -> str:
+        """The racket's own shot analysis; ball numbers and location are estimates with no ground truth."""
+        if not isinstance(a, P.ShotSummaryAnalysisAvailable):
+            return "analysis: not_available"
+        return (f"{a.stroke.name.lower()} {a.spin_type.name.lower()}  swing {a.swing_speed * 3.6:.0f} km/h"
+                f"  ball ~{a.ball_speed * 3.6:.0f} km/h (est.)  face {a.face_angle * 57.2958:+.0f}°"
+                f"  path {a.swing_path * 57.2958:+.0f}°")
 
     def requests(self) -> list[bytes]:
         """Chunk requests for shots that stalled with chunks missing."""

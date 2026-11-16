@@ -42,6 +42,24 @@
         }
       }
     },
+    "labels": {
+      "description": "Hand labels, one per hit, for fixtures that have them (stroke type FH BH SV VO). at_sample is the running sample index of the hit's high-g peak in this fixture.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["at_sample", "label"],
+        "properties": {
+          "at_sample": { "type": "integer", "minimum": 0 },
+          "label": { "type": "string", "enum": ["FH", "BH", "SV", "VO"] }
+        }
+      }
+    },
+    "tap_pattern": {
+      "description": "For synthetic tap layouts: the tap count of each gesture as laid out, in order.",
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1, "maximum": 5 }
+    },
     "device": { "type": "string" },
     "app_version": { "type": "string" },
     "notes": { "type": "string" },

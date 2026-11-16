@@ -67,7 +67,8 @@ void pbt_sampler_free(pbt_sampler *p)
     free(p);
 }
 
-void pbt_sampler_feed(pbt_sampler *p, const uint8_t *words, size_t n, bool overrun, uint32_t now_index)
+void pbt_sampler_feed(pbt_sampler *p, const uint8_t *words, size_t n, size_t level, bool overrun,
+                      uint32_t now_index)
 {
     lsm_fifo_word_t *w = calloc(n ? n : 1u, sizeof *w);
     if (w == NULL) return;
@@ -75,9 +76,11 @@ void pbt_sampler_feed(pbt_sampler *p, const uint8_t *words, size_t n, bool overr
         w[i].tag = words[7 * i];
         memcpy(w[i].d, &words[7 * i + 1], 6);
     }
-    sampling_feed(&p->s, w, n, overrun, now_index);
+    sampling_feed(&p->s, w, n, level, overrun, now_index);
     free(w);
 }
+
+void pbt_sampler_restart(pbt_sampler *p) { sampling_restart(&p->s); }
 
 size_t pbt_sampler_drain(pbt_sampler *p, uint32_t *index, int32_t *ax, int32_t *gx, int32_t *hx, size_t max)
 {

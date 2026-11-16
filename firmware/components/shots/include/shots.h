@@ -1,7 +1,8 @@
 /* A finished impact window -> ShotSummary + backlog record (FW-10, FW-11, FW-15). Pure, host-tested.
- * The summary states only what the racket knows: the shot analysis is `not_available` until the analyzer lands
- * (firmware task 13, Q-FW1) and the sweet-spot result is `not_available` until the audio model lands. Time is wall
- * clock once the app has sent SetTime, boot-relative before. */
+ * The summary states only what the racket knows: the shot analysis (firmware task 13) is `available` only when
+ * core's rk_shot_analyze accepted the window and every value fits its field, otherwise `not_available`; ball speed,
+ * spin and impact location are estimates (see rk/shot.h). The sweet-spot result is `not_available` until the audio
+ * model lands. Time is wall clock once the app has sent SetTime, boot-relative before. */
 #ifndef SHOTS_H
 #define SHOTS_H
 

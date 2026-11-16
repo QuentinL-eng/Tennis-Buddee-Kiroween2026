@@ -50,6 +50,8 @@ def replay(path: Path) -> list[str]:
                 out.append(f"ready {w.first_index} {w.missing} {w.saturation}")
             if ev.window_dropped:
                 out.append(f"dropped {idx}")
+            if ev.tap:
+                out.append(f"tap {ev.tap.last_tap_index} {ev.tap.count}")
             if idx % 64 == 0:
                 out.append("q " + str(idx) + " " + " ".join(hexf(v) for v in pipe.q))
     return out

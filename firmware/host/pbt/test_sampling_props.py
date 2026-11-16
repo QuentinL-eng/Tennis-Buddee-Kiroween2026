@@ -42,9 +42,9 @@ def test_ring_fifo(fw, cap_log2, ops):
 
 
 # ---- FIFO model -----------------------------------------------------------------------------------------------------
-def word(sensor_tag: int, slot: int) -> bytes:
+def word(sensor_tag: int, slot: int, cnt: int) -> bytes:
     v = (slot & 0x7FFF).to_bytes(2, "little")
-    return bytes([(sensor_tag << 3) | ((slot & 3) << 1)]) + v * 3
+    return bytes([(sensor_tag << 3) | ((cnt & 3) << 1)]) + v * 3
 
 
 class Fifo:
@@ -53,6 +53,7 @@ class Fifo:
         self.latch = False
         self.newest = -1
         self.seed = order_seed
+        self.cnt_base = 0  # TAG_CNT counts slots since the IMU was last initialised
 
     def produce(self, slot: int, drop: set[int]):
         order = sorted(TAGS, key=lambda t: hash((self.seed, slot, t)))  # any order within a slot
@@ -62,34 +63,51 @@ class Fifo:
             if len(self.q) == FIFO_WORDS:
                 self.q.popleft()
                 self.latch = True
-            self.q.append(word(t, slot))
+            self.q.append(word(t, slot, slot - self.cnt_base))
         self.newest = slot
 
+    def reinit(self, next_slot: int):
+        """lsm_init: the FIFO is emptied, the overrun latch cleared, and the slot counter starts again."""
+        self.q.clear()
+        self.latch = False
+        self.cnt_base = next_slot
+
     def read(self):
+        """One lsm_fifo_read: (words, n, level before the read, overrun)."""
         overrun, self.latch = self.latch, False
-        take = min(len(self.q), MAX_READ)
-        return b"".join(self.q.popleft() for _ in range(take)), take, overrun
+        level = len(self.q)
+        take = min(level, MAX_READ)
+        return b"".join(self.q.popleft() for _ in range(take)), take, level, overrun
 
 
-def run_stream(fw, n_slots, stalls, drop, order_seed, ring_cap=4096):
-    """Feed sampling.c the FIFO reads of n_slots ms. Returns (pushed [(index, ax, gx, hx)], stats)."""
+def run_stream(fw, n_slots, stalls, drop, order_seed, restarts=None, ring_cap=4096):
+    """Feed sampling.c the FIFO reads of n_slots ms. Returns (pushed [(index, ax, gx, hx)], stats).
+    `restarts` {slot: dead ms}: the IMU stops after that slot, produces nothing for that long, and is then
+    re-initialised (FW-5 recovery); the reader keeps reading (empty reads) meanwhile."""
     ffi, lib = fw
     s = lib.pbt_sampler_new(ring_cap)
     fifo, pushed, t = Fifo(order_seed), [], 0
     idx, ax, gx, hx = (ffi.new(f"{ty}[{ring_cap}]") for ty in ("uint32_t", "int32_t", "int32_t", "int32_t"))
     next_read = 4
+    dead_until = -1
     for slot in range(n_slots):
-        fifo.produce(slot, drop)
+        if slot > dead_until:
+            fifo.produce(slot, drop)
+        elif slot == dead_until:
+            fifo.reinit(slot + 1)
+            lib.pbt_sampler_restart(s)
+        if restarts and slot in restarts and slot > dead_until:
+            dead_until = slot + restarts[slot]
         t += 1
         if t >= next_read:
-            data, n, overrun = fifo.read()
-            lib.pbt_sampler_feed(s, data, n, overrun, max(fifo.newest, 0))
+            data, n, level, overrun = fifo.read()
+            lib.pbt_sampler_feed(s, data, n, level, overrun, max(fifo.newest, 0))
             k = lib.pbt_sampler_drain(s, idx, ax, gx, hx, ring_cap)
             pushed += [(idx[i], ax[i], gx[i], hx[i]) for i in range(k)]
             next_read = t + 4 + stalls.get(slot, 0)
     while fifo.q:  # the reader catches up at the end
-        data, n, overrun = fifo.read()
-        lib.pbt_sampler_feed(s, data, n, overrun, max(fifo.newest, 0))
+        data, n, level, overrun = fifo.read()
+        lib.pbt_sampler_feed(s, data, n, level, overrun, max(fifo.newest, 0))
         k = lib.pbt_sampler_drain(s, idx, ax, gx, hx, ring_cap)
         pushed += [(idx[i], ax[i], gx[i], hx[i]) for i in range(k)]
     st_ = ffi.new("uint32_t[7]")
@@ -158,10 +176,35 @@ def test_indices_match_true_slots(fw, case):
     check_true_slots(fw, case)
 
 
-@pytest.mark.xfail(strict=True, reason="docs/kiro/pbt-findings.md #1 (open): after an overrun, sampling_feed places "
-                                       "the n words it read as the newest, but a read takes the oldest 96 of up to "
-                                       "511, so every later index jumps ahead by (fifo level - n) / 3")
 @given(overflow)
 def test_indices_match_true_slots_after_overrun(fw, case):
+    """The same after a FIFO overrun (docs/kiro/pbt-findings.md #1, fixed): the batch is placed by the FIFO level,
+    not by the 96 words one read returns."""
     describe(case)
     check_true_slots(fw, case)
+
+
+# ---- the IMU is re-initialised mid-stream (FW-5): the hole is a counted gap, later indices are still true slots ----
+restarted = st.fixed_dictionaries({
+    "n_slots": st.integers(200, 1500),
+    "stalls": st.dictionaries(st.integers(0, 1500), st.integers(1, 60), max_size=4),
+    "drop": st.just(set()),  # with no slot-counter phase after a restart, placement is as good as the FIFO level
+    "order_seed": st.integers(0, 2**16),
+    "restarts": st.dictionaries(st.integers(20, 1400), st.integers(1, 300), min_size=1, max_size=3),
+})
+
+
+@given(restarted)
+def test_indices_match_true_slots_after_imu_restart(fw, case):
+    pushed, st_ = run_stream(fw, **case)
+    event(f"restarts that left samples after them: {sum(1 for r in case['restarts'] if any(p[1] > r for p in pushed))}")
+    assert st_["overruns"] == 0, "a restart is not a FIFO overrun"
+    if not pushed:
+        return
+    offset = pushed[0][0] - pushed[0][1]
+    wrong = [(i, a) for i, a, _, _ in pushed if i - a != offset]
+    assert not wrong, f"{len(wrong)} samples with the wrong index, first (index, true slot) = {wrong[0]}; stats {st_}"
+    true_missing = (pushed[-1][1] - pushed[0][1] + 1) - len(pushed)
+    assert st_["gaps"] - pushed[0][0] >= true_missing, "the hole must be counted"
+    ids = [p[0] for p in pushed]
+    assert all(b > a for a, b in zip(ids, ids[1:]))

@@ -128,20 +128,23 @@ static void test_fifo_read_takes_what_is_there_up_to_max(void)
 {
     TEST_ASSERT_EQUAL_INT(LSM_OK, lsm_init(&imu, &BUS));
     lsm_fifo_word_t w[8];
-    size_t n = 99;
+    size_t n = 99, level = 99;
     bool ovr = true;
-    TEST_ASSERT_EQUAL_INT(LSM_OK, lsm_fifo_read(&imu, w, 8, &n, &ovr)); /* empty */
+    TEST_ASSERT_EQUAL_INT(LSM_OK, lsm_fifo_read(&imu, w, 8, &n, &level, &ovr)); /* empty */
     TEST_ASSERT_EQUAL(0, n);
+    TEST_ASSERT_EQUAL(0, level);
     TEST_ASSERT_FALSE(ovr);
     for (int i = 0; i < 12; i++) fifo_push((uint8_t)((LSM_TAG_GYRO << 3) | ((i & 3) << 1)), (uint8_t)i);
     fk.fifo_ovr = true;
-    TEST_ASSERT_EQUAL_INT(LSM_OK, lsm_fifo_read(&imu, w, 8, &n, &ovr));
+    TEST_ASSERT_EQUAL_INT(LSM_OK, lsm_fifo_read(&imu, w, 8, &n, &level, &ovr));
     TEST_ASSERT_EQUAL(8, n);
+    TEST_ASSERT_EQUAL(12, level); /* what the FIFO held, not what fitted in the buffer (pbt-findings #1) */
     TEST_ASSERT_TRUE(ovr);
     TEST_ASSERT_EQUAL_HEX8((LSM_TAG_GYRO << 3) | (3 << 1), w[3].tag);
     TEST_ASSERT_EQUAL_HEX8(7, w[7].d[5]);
-    TEST_ASSERT_EQUAL_INT(LSM_OK, lsm_fifo_read(&imu, w, 8, &n, &ovr));
+    TEST_ASSERT_EQUAL_INT(LSM_OK, lsm_fifo_read(&imu, w, 8, &n, &level, &ovr));
     TEST_ASSERT_EQUAL(4, n);
+    TEST_ASSERT_EQUAL(4, level);
     TEST_ASSERT_FALSE(ovr); /* latched flag cleared by the previous status read */
     TEST_ASSERT_EQUAL_HEX8(11, w[3].d[0]);
 }
@@ -151,21 +154,22 @@ static void test_fifo_count_uses_the_ninth_bit(void)
     TEST_ASSERT_EQUAL_INT(LSM_OK, lsm_init(&imu, &BUS));
     for (int i = 0; i < 300; i++) fifo_push(LSM_TAG_ACCEL << 3, 0);
     static lsm_fifo_word_t w[LSM_FIFO_MAX_WORDS];
-    size_t n;
+    size_t n, level;
     bool ovr;
-    TEST_ASSERT_EQUAL_INT(LSM_OK, lsm_fifo_read(&imu, w, LSM_FIFO_MAX_WORDS, &n, &ovr));
+    TEST_ASSERT_EQUAL_INT(LSM_OK, lsm_fifo_read(&imu, w, LSM_FIFO_MAX_WORDS, &n, &level, &ovr));
     TEST_ASSERT_EQUAL(300, n);
+    TEST_ASSERT_EQUAL(300, level);
 }
 
 static void test_fifo_refused_when_not_streaming_or_bus_fails(void)
 {
     lsm_fifo_word_t w[4];
-    size_t n;
+    size_t n, level;
     bool ovr;
-    TEST_ASSERT_EQUAL_INT(LSM_ERR_READBACK, lsm_fifo_read(&imu, w, 4, &n, &ovr));
+    TEST_ASSERT_EQUAL_INT(LSM_ERR_READBACK, lsm_fifo_read(&imu, w, 4, &n, &level, &ovr));
     TEST_ASSERT_EQUAL_INT(LSM_OK, lsm_init(&imu, &BUS));
     fk.fail_bus = 1;
-    TEST_ASSERT_EQUAL_INT(LSM_ERR_BUS, lsm_fifo_read(&imu, w, 4, &n, &ovr));
+    TEST_ASSERT_EQUAL_INT(LSM_ERR_BUS, lsm_fifo_read(&imu, w, 4, &n, &level, &ovr));
     TEST_ASSERT_EQUAL(0, n);
 }
 

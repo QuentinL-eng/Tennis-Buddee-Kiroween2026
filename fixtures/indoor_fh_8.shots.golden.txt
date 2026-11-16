@@ -1,0 +1,8 @@
+shot w0 384 FH flat swing=15.7320 ball=21.4525 spin=26.43 face=0.3303 path=0.4054 along=0.03020 across=0.02365 | turn=108.15 vert=0.5785 tip=0.3355 missing=0
+shot w1 384 FH flat swing=15.6664 ball=20.2234 spin=6.65 face=0.4838 path=0.5040 along=-0.08776 across=-0.00381 | turn=106.48 vert=0.7081 tip=0.0697 missing=0
+shot w2 384 FH flat swing=12.5893 ball=17.4079 spin=19.70 face=0.4616 path=0.5308 along=0.01293 across=-0.02179 | turn=119.63 vert=0.5576 tip=0.3363 missing=0
+shot w3 384 FH slice swing=9.4642 ball=13.2244 spin=64.11 face=0.9647 path=0.6489 along=0.01507 across=-0.00335 | turn=96.23 vert=0.6743 tip=0.1978 missing=0
+shot w4 384 FH flat swing=14.2803 ball=18.8148 spin=14.49 face=0.1790 path=0.2269 along=-0.06626 across=-0.02163 | turn=115.68 vert=0.8696 tip=0.1719 missing=0
+shot w5 384 FH slice swing=12.4489 ball=15.3245 spin=67.51 face=0.6081 path=0.3482 along=-0.14000 across=0.02122 | turn=97.28 vert=0.6900 tip=0.1240 missing=0
+shot w6 384 FH slice swing=13.1782 ball=17.0023 spin=73.05 face=0.6786 path=0.4113 along=-0.08826 across=0.00309 | turn=92.08 vert=0.9034 tip=0.0805 missing=0
+shot w7 384 FH flat swing=12.7382 ball=15.6807 spin=18.69 face=0.6238 path=0.5536 along=-0.14000 across=-0.00239 | turn=104.25 vert=0.6897 tip=0.0539 missing=0

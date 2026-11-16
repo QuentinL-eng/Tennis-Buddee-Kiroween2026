@@ -19,7 +19,7 @@ void setUp(void) { active = false; }
 void tearDown(void) {}
 
 static const char *const FIXTURES[] = { "indoor_fh_8", "court_20261104_210141", "robot_air_forehand_fast_026",
-                                        "robot_static_074" };
+                                        "robot_static_074", "room_labeled_22", "taps_real_jolts" };
 
 typedef struct {
     uint32_t out_depth;
@@ -31,6 +31,7 @@ typedef struct {
     char *log;
     size_t len, cap;
     uint32_t windows_checked;
+    uint32_t shots_analysed, forehands; /* windows core's shot analysis accepted; of those, typed forehand */
     pipe_stats_t total;
     uint32_t held_slots_at_end; /* slots inside events still queued when the run ended (no-drain runs) */
     uint32_t free_at_end;
@@ -89,6 +90,10 @@ static void check_window(result_t *r, const pipe_window_info_t *w)
     }
     TEST_ASSERT_EQUAL_UINT32(0, w->clamped);
     r->windows_checked++;
+    if (w->shot_status == RK_OK) {
+        r->shots_analysed++;
+        if (w->shot.stroke == RK_STROKE_FOREHAND) r->forehands++;
+    }
 }
 
 static void drain(result_t *r, const opts_t *o)
@@ -112,6 +117,9 @@ static void drain(result_t *r, const opts_t *o)
             }
             break;
         case PIPE_EV_DROPPED: out(r, "dropped %u\n", (unsigned)ev.index); break;
+        case PIPE_EV_TAP:
+            out(r, "tap %u %u\n", (unsigned)ev.u.tap.last_tap_index, (unsigned)ev.u.tap.count);
+            break;
         case PIPE_EV_POSE:
             out(r, "q %u %08x %08x %08x %08x\n", (unsigned)ev.index, (unsigned)bits(ev.u.q.w),
                 (unsigned)bits(ev.u.q.x), (unsigned)bits(ev.u.q.y), (unsigned)bits(ev.u.q.z));
@@ -281,6 +289,10 @@ static void test_indoor_has_eight_windows_with_counts(void)
     const opts_t o = { .out_depth = 512, .release_slots = true, .drain = true };
     result_t r = run("indoor_fh_8", &o);
     TEST_ASSERT_EQUAL_UINT32(8, r.windows_checked);
+    /* firmware task 13: core analyses every window on the racket path; the user labelled all 8 as forehands
+     * (held out: the old rules were tuned on a different session) */
+    TEST_ASSERT_EQUAL_UINT32(8, r.shots_analysed);
+    TEST_ASSERT_EQUAL_UINT32(8, r.forehands);
     free(r.log);
 }
 
@@ -325,7 +337,9 @@ static evq_t micq;
 static uint32_t mic_store[8];
 
 /* a still racket with one 4 g high-g step at `jump_at`; returns the impact events seen */
-static uint32_t run_still(uint32_t jump_at, int mic_at, rk_impact_t *got)
+#define BLOCK_RADS 3.0f /* a block: above the 2 rad/s mic swing gate, below the 290 dps high-g gate */
+
+static uint32_t run_mic(uint32_t jump_at, int mic_at, float gz, rk_impact_t *got)
 {
     const rk_scales_t sc = { 0.001f, 0.001f, 0.01f };
     const opts_t o = { .out_depth = 512, .release_slots = true, .drain = false };
@@ -334,7 +348,7 @@ static uint32_t run_still(uint32_t jump_at, int mic_at, rk_impact_t *got)
     pipe.cfg.mic_in = &micq;
     uint32_t impacts = 0;
     for (uint32_t i = 0; i < 1000; i++) {
-        pipe_sample_t s = { .index = i, .s = { 0, 0, 9.80665f, 0, 0, 0, 0, 0, 9.80665f } };
+        pipe_sample_t s = { .index = i, .s = { 0, 0, 9.80665f, 0, 0, gz, 0, 0, 9.80665f } };
         if (i >= jump_at) s.s.hz += 4.0f * 9.80665f; /* a step: one jump of 4 g, below the 10 g detector */
         TEST_ASSERT_TRUE(ringbuf_push(&ring, &s));
         if (mic_at >= 0 && i == (uint32_t)mic_at + 8u) { /* the audio task reports ~8 ms late */
@@ -355,7 +369,7 @@ static uint32_t run_still(uint32_t jump_at, int mic_at, rk_impact_t *got)
 static void test_mic_trigger_confirmed_by_a_small_jump(void)
 {
     rk_impact_t got[4];
-    TEST_ASSERT_EQUAL_UINT32(1, run_still(500, 503, got));
+    TEST_ASSERT_EQUAL_UINT32(1, run_mic(500, 503, BLOCK_RADS, got));
     TEST_ASSERT_EQUAL_INT(RK_DETECTOR_MIC_CONFIRMED, got[0].detector);
     TEST_ASSERT_EQUAL_UINT32(500, got[0].sample_index); /* the jump's sample, not the mic's */
     TEST_ASSERT_EQUAL_UINT32(1, pipe_stats(&pipe).mic_triggers);
@@ -364,9 +378,16 @@ static void test_mic_trigger_confirmed_by_a_small_jump(void)
 static void test_small_jump_or_mic_alone_is_no_hit(void)
 {
     rk_impact_t got[4];
-    TEST_ASSERT_EQUAL_UINT32(0, run_still(500, -1, got));  /* jump, no sound */
-    TEST_ASSERT_EQUAL_UINT32(0, run_still(2000, 500, got)); /* sound (a shout), no jump */
-    TEST_ASSERT_EQUAL_UINT32(0, run_still(500, 500 + RK_MIC_CONFIRM_SAMPLES + 5, got)); /* too far apart */
+    TEST_ASSERT_EQUAL_UINT32(0, run_mic(500, -1, BLOCK_RADS, got));  /* jump, no sound */
+    TEST_ASSERT_EQUAL_UINT32(0, run_mic(2000, 500, BLOCK_RADS, got)); /* sound (a shout), no jump */
+    TEST_ASSERT_EQUAL_UINT32(0, run_mic(500, 500 + RK_MIC_CONFIRM_SAMPLES + 5, BLOCK_RADS, got)); /* too far apart */
+}
+
+/* Bench 2026-11-12: single taps on a still racket (click + 4-8 g jolt) came back as hits. */
+static void test_tap_on_still_racket_is_no_hit(void)
+{
+    rk_impact_t got[4];
+    TEST_ASSERT_EQUAL_UINT32(0, run_mic(500, 503, 0.0f, got));
 }
 
 static void test_init_rejects_missing_parts(void)
@@ -392,6 +413,7 @@ int main(void)
     RUN_TEST(test_repeated_index_is_refused_and_counted);
     RUN_TEST(test_mic_trigger_confirmed_by_a_small_jump);
     RUN_TEST(test_small_jump_or_mic_alone_is_no_hit);
+    RUN_TEST(test_tap_on_still_racket_is_no_hit);
     RUN_TEST(test_init_rejects_missing_parts);
     free(raw);
     return UNITY_END();

@@ -1,4 +1,4 @@
-"""GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 9308ff12da1985fbbcc46a064d40d9c1b6523b97777d6952d44d9bf4ce5228ae).
+"""GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 15b2f78da3e42d0017d3ad859ad11c3b8a6f43be07c5a6ecac8c4e2959817946).
 Regenerate with `make core-config`."""
 
 from typing import NamedTuple
@@ -39,6 +39,30 @@ IMPACT_GYRO_GATE_RADS = 5.061454772949219  # rad/s, assumed
 IMPACT_REFRACTORY_SAMPLES = 100  # samples, assumed
 MIC_CONFIRM_JUMP_MPS2 = 29.419950485229492  # m/s2, assumed
 MIC_CONFIRM_SAMPLES = 20  # samples, assumed
+MIC_SWING_GATE_RADS = 2.0  # rad/s, assumed
+MIC_SWING_LOOKBACK_SAMPLES = 300  # samples, assumed
+SHOT_VOLLEY_MAX_SWING_DEG = 45.0  # deg, assumed
+SHOT_SWING_SPAN_SAMPLES = 350  # samples, assumed
+SHOT_SERVE_MIN_TIP_UP = 0.6000000238418579  # ratio, assumed
+SHOT_SERVE_MIN_OMEGA_RADS = 4.0  # rad/s, assumed
+SHOT_SERVE_MAX_VERTICAL = -0.10000000149011612  # ratio, assumed
+SHOT_LATERAL_GAIN_CM = 1.649999976158142  # cm, assumed
+SHOT_LONGITUDINAL_GAIN_CM = 10.0  # cm, assumed
+SHOT_JOLT_DEADBAND = 0.019999999552965164  # ratio, assumed
+SHOT_ACOR_CENTER = 0.41999998688697815  # ratio, assumed
+SHOT_SPIN_GAIN = 0.699999988079071  # ratio, assumed
+SHOT_BALL_RADIUS_M = 0.03350000083446503  # m, assumed
+SHOT_FLAT_SPIN_RADS = 62.83184814453125  # rad/s, assumed
+TAP_TRIGGER_MG = 400  # mg, assumed
+TAP_MAX_LEN_SAMPLES = 25  # samples, assumed
+TAP_REFRACTORY_MS = 100  # ms, assumed
+TAP_BASELINE_SHIFT = 7  # shift, assumed
+TAP_GAP_MS = 450  # ms, assumed
+TAP_MAX_JOLT_MG = 12000  # mg, assumed
+TAP_MAX_GYRO_RADS = 2.618000030517578  # rad/s, assumed
+TAP_SWING_HOLD_MS = 300  # ms, assumed
+TAP_RALLY_HOLD_MS = 2500  # ms, assumed
+TAP_MAX_GESTURE = 3  # taps, defined
 HISTORY_SAMPLES = 512  # samples, assumed
 SATURATION_FRACTION = 0.9800000190734863  # ratio, assumed
 FLASH_SECTOR_BYTES = 4096  # bytes, datasheet
@@ -102,6 +126,30 @@ PROVENANCE = {
     'IMPACT_REFRACTORY_SAMPLES': Provenance('samples', 'assumed', '100 ms: one ball contact plus string ring-down'),
     'MIC_CONFIRM_JUMP_MPS2': Provenance('m/s2', 'assumed', 'smaller high-g step that confirms a mic trigger (blocks, soft volleys)'),
     'MIC_CONFIRM_SAMPLES': Provenance('samples', 'assumed', 'mic trigger and confirming jump within 20 ms of each other'),
+    'MIC_SWING_GATE_RADS': Provenance('rad/s', 'assumed', 'a mic hit needs some racket movement, so a tap on a still racket is not a hit (old firmware impact.cpp MIC_SWING_RADS)'),
+    'MIC_SWING_LOOKBACK_SAMPLES': Provenance('samples', 'assumed', 'that movement within the 300 ms before the jump (old firmware impact.cpp MIC_SWING_LOOKBACK)'),
+    'SHOT_VOLLEY_MAX_SWING_DEG': Provenance('deg', 'assumed', 'volley = racket turned less than this in the 350 ms before contact (old ShotAnalyzer.volleyMaxSwingDeg; fitted on the room session)'),
+    'SHOT_SWING_SPAN_SAMPLES': Provenance('samples', 'assumed', "span of that turn, 350 ms at 1 kHz (old ShotAnalyzer.swingSpan); must fit the window's 384 pre-impact samples"),
+    'SHOT_SERVE_MIN_TIP_UP': Provenance('ratio', 'assumed', 'serve = racket long axis within this of vertical at contact (old serveMinTipUp)'),
+    'SHOT_SERVE_MIN_OMEGA_RADS': Provenance('rad/s', 'assumed', 'and turning at least this fast (old analyze(): omega greater than 4)'),
+    'SHOT_SERVE_MAX_VERTICAL': Provenance('ratio', 'assumed', 'with a taught forehand sign, a forehand-face hit that turns the backhand way past this is a serve (old serveMaxVertical)'),
+    'SHOT_LATERAL_GAIN_CM': Provenance('cm', 'assumed', 'across-face offset per unit roll ratio (old ImpactModel.lateralGain)'),
+    'SHOT_LONGITUDINAL_GAIN_CM': Provenance('cm', 'assumed', 'tip/throat offset per unit normalised frame ringing (old ImpactModel.longitudinalGain)'),
+    'SHOT_JOLT_DEADBAND': Provenance('ratio', 'assumed', 'handle kick below this counts as centred, no tip/throat sign (old joltDeadband)'),
+    'SHOT_ACOR_CENTER': Provenance('ratio', 'assumed', 'apparent coefficient of restitution at the sweet spot (old acorCenter)'),
+    'SHOT_SPIN_GAIN': Provenance('ratio', 'assumed', 'share of the brushing speed that becomes ball surface speed (old spinGain)'),
+    'SHOT_BALL_RADIUS_M': Provenance('m', 'assumed', 'tennis ball radius for the spin estimate (old analyze(): 0.0335)'),
+    'SHOT_FLAT_SPIN_RADS': Provenance('rad/s', 'assumed', 'below this (600 rpm) the spin is called flat (old analyze(): spinRPM less than 600)'),
+    'TAP_TRIGGER_MG': Provenance('mg', 'assumed', 'jolt of the low-g vector from its resting baseline that opens a tap (old TAP_TRIG_MG)'),
+    'TAP_MAX_LEN_SAMPLES': Provenance('samples', 'assumed', "a tap's jolt may last this long, 25 ms at 1 kHz (old TAP_MAX_LEN)"),
+    'TAP_REFRACTORY_MS': Provenance('ms', 'assumed', 'ignore a new tap this soon after one ended (old TAP_REFRACTORY_MS)'),
+    'TAP_BASELINE_SHIFT': Provenance('shift', 'assumed', 'running resting baseline follows the vector with weight 1/128 (old cfg_base_shift)'),
+    'TAP_GAP_MS': Provenance('ms', 'assumed', 'a tap this soon after the previous one joins its gesture (old TAP_GAP_MS)'),
+    'TAP_MAX_JOLT_MG': Provenance('mg', 'assumed', 'a jolt this big, near the 16 g rail, is a ball impact not a tap (old TAP_MAX_JOLT_MG)'),
+    'TAP_MAX_GYRO_RADS': Provenance('rad/s', 'assumed', 'rotation this fast on any axis, 150 dps, means a swing is under way (old TAP_MAX_GYRO_DPS)'),
+    'TAP_SWING_HOLD_MS': Provenance('ms', 'assumed', 'taps are ignored until it has been calm this long after a swing (old TAP_SWING_HOLD_MS)'),
+    'TAP_RALLY_HOLD_MS': Provenance('ms', 'assumed', 'no taps this soon after a ball hit: a rally is still going (old TAP_RALLY_HOLD_MS)'),
+    'TAP_MAX_GESTURE': Provenance('taps', 'defined', 'single, double, triple are the protocol gestures; more taps are refused, not truncated (old firmware allowed 5)'),
     'HISTORY_SAMPLES': Provenance('samples', 'assumed', 'ring size: the 448-sample window plus 64 samples of pipeline latency'),
     'SATURATION_FRACTION': Provenance('ratio', 'assumed', 'a channel counts as saturated at 98% of its real clip point'),
     'FLASH_SECTOR_BYTES': Provenance('bytes', 'datasheet', 'ESP32-C3 SPI flash erase unit'),

@@ -1,0 +1,3538 @@
+{
+ "manifest_version": 1,
+ "name": "room_labeled_22",
+ "data_file": "room_labeled_22.bin",
+ "data_sha256": "d1c1b53eea3f416c633daae17ff9dfc8c0d5e7512b941a4934967b66d4f87af6",
+ "firmware_version": "1.5 (legacy)",
+ "protocol_version": 2,
+ "sample_rate_hz": 1000,
+ "scales": {
+  "accel_range_g": 16,
+  "gyro_range_dps": 2000,
+  "highg_range_g": 320
+ },
+ "sensor_to_racket": [
+  [
+   0,
+   -1,
+   0
+  ],
+  [
+   -1,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   -1
+  ]
+ ],
+ "gaps": [
+  {
+   "at_sample": 17,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 81,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 97,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 137,
+   "missing_samples": 72
+  },
+  {
+   "at_sample": 217,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 257,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 289,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 337,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 377,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 409,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 441,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 457,
+   "missing_samples": 48
+  },
+  {
+   "at_sample": 529,
+   "missing_samples": 96
+  },
+  {
+   "at_sample": 649,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 681,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 737,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 753,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 857,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 881,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 905,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 945,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 961,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 1009,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1041,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1065,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1089,
+   "missing_samples": 80
+  },
+  {
+   "at_sample": 1217,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1249,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1281,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1305,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1337,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1369,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1401,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1457,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1473,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 1521,
+   "missing_samples": 64
+  },
+  {
+   "at_sample": 1609,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1641,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 1697,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 6732,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 6764,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 6820,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 6844,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 6868,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 6940,
+   "missing_samples": 72
+  },
+  {
+   "at_sample": 7036,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 7092,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 7180,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 7212,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 7244,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 7292,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 7332,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 7364,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 7380,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 7420,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 7444,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 7484,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 7540,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 7572,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 7604,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 7628,
+   "missing_samples": 104
+  },
+  {
+   "at_sample": 7764,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 7812,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 7828,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 7852,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 7900,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 7924,
+   "missing_samples": 72
+  },
+  {
+   "at_sample": 8020,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 8052,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 8084,
+   "missing_samples": 64
+  },
+  {
+   "at_sample": 8164,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 8204,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 8252,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 8292,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 8324,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 8380,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 8397,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 13453,
+   "missing_samples": 48
+  },
+  {
+   "at_sample": 13509,
+   "missing_samples": 48
+  },
+  {
+   "at_sample": 13613,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 13645,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 13669,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 13701,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 13717,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 13765,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 13805,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 13845,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 13941,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 13973,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14005,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 14045,
+   "missing_samples": 56
+  },
+  {
+   "at_sample": 14109,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 14181,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 14245,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14301,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14317,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 14365,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14405,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 14453,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14485,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14501,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 14541,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14573,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14605,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14621,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 14661,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 14709,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 14765,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 14813,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14837,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 14901,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14917,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 14965,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 14997,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 15037,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 15097,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 20111,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 20151,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 20199,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 20231,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 20255,
+   "missing_samples": 48
+  },
+  {
+   "at_sample": 20311,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 20343,
+   "missing_samples": 48
+  },
+  {
+   "at_sample": 20399,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 20447,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 20479,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 20535,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 20567,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 20631,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 20687,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 20719,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 20735,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 20807,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 20839,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 20879,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 20927,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 20959,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21015,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21047,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21079,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 21135,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21167,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21183,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 21255,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21287,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21319,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21343,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 21407,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21439,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21455,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 21479,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 21511,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 21559,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 21599,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 21647,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21679,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21727,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 21767,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 21783,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 26788,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 26876,
+   "missing_samples": 88
+  },
+  {
+   "at_sample": 26980,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 26996,
+   "missing_samples": 144
+  },
+  {
+   "at_sample": 27164,
+   "missing_samples": 64
+  },
+  {
+   "at_sample": 27252,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 27284,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 27332,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 27372,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 27388,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 27444,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 27492,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 27556,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 27612,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 27644,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 27684,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 27716,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 27764,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 27844,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 27884,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 27916,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 27948,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 27988,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 28044,
+   "missing_samples": 88
+  },
+  {
+   "at_sample": 28156,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 28212,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 28284,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 28316,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 28364,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 28396,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 28452,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 28483,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 33511,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 33567,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 33599,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 33639,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 33695,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 33751,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 33783,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 33839,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 33855,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 33919,
+   "missing_samples": 48
+  },
+  {
+   "at_sample": 33991,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 34047,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 34079,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 34143,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 34199,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 34239,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 34279,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 34351,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 34407,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 34423,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 34479,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 34527,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 34543,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 34567,
+   "missing_samples": 56
+  },
+  {
+   "at_sample": 34647,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 34711,
+   "missing_samples": 64
+  },
+  {
+   "at_sample": 34799,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 34815,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 34839,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 34919,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 34951,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 34991,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 35039,
+   "missing_samples": 128
+  },
+  {
+   "at_sample": 35184,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 40268,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 40300,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 40332,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 40388,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 40460,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 40532,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 40588,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 40628,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 40652,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 40716,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 40748,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 40764,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 40812,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 40868,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 40900,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 40924,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 40956,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 40988,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 41020,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 41060,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 41100,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 41196,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 41228,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 41252,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 41316,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 41348,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 41364,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 41436,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 41500,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 41556,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 41580,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 41620,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 41660,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 41700,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 41796,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 41828,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 41860,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 41885,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 46922,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 46954,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 46986,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47042,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47074,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47106,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47146,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 47186,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 47226,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47282,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47314,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47346,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47402,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47434,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47450,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 47474,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 47522,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47554,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47578,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 47634,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 47674,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47698,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 47746,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 47818,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 47882,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47914,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47946,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 47970,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 48026,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 48050,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 48082,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 48106,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 48154,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 48178,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 48210,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 48242,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 48274,
+   "missing_samples": 64
+  },
+  {
+   "at_sample": 48346,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 48386,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 48410,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 48482,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 48506,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 48546,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 48586,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 53606,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 53638,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 53694,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 53710,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 53750,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 53830,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 53862,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 53934,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 53966,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 53998,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54014,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 54086,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54118,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54150,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54190,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 54238,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54254,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 54310,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 54350,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 54374,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 54414,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54446,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54478,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54510,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54526,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 54566,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54598,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54614,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 54686,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54718,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54750,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54806,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54838,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 54854,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 54910,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 54990,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 55046,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 55078,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 55110,
+   "missing_samples": 120
+  },
+  {
+   "at_sample": 55286,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 60368,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 60400,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 60456,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 60488,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 60520,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 60536,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 60608,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 60640,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 60680,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 60728,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 60744,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 60816,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 60832,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 60936,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 60952,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 61000,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61056,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61072,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 61112,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 61176,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61208,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61232,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 61272,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 61328,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61344,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 61392,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61448,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61480,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61528,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 61568,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61600,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61616,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 61656,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61688,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 61776,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 61808,
+   "missing_samples": 128
+  },
+  {
+   "at_sample": 61986,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 66992,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 67016,
+   "missing_samples": 48
+  },
+  {
+   "at_sample": 67088,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 67112,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 67152,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 67168,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 67240,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 67256,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 67288,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 67360,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 67392,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 67448,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 67464,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 67528,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 67560,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 67592,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 67688,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 67720,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 67736,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 67792,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 67840,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 67856,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 67888,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 67960,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 67992,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 68008,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 68048,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 68080,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 68104,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 68152,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 68192,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 68288,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 68304,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 68352,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 68408,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 68440,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 68456,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 68488,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 68560,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 68592,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 68632,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 68680,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 73709,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 73725,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 73765,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 73829,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 73861,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 73885,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 73949,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 73981,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 74005,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 74021,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 74061,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 74149,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 74189,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 74245,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 74309,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 74325,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 74365,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 74429,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 74445,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 74485,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 74549,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 74605,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 74621,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 74661,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 74725,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 74741,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 74813,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 74853,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 74909,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 74925,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 74965,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 74997,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 75029,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 75061,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 75085,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 75149,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 75181,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 75205,
+   "missing_samples": 136
+  },
+  {
+   "at_sample": 75381,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 80385,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 80417,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 80457,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 80497,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 80569,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 80609,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 80657,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 80689,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 80745,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 80761,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 80801,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 80865,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 80889,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 80945,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 80985,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81017,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81057,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 81097,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 81169,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81225,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81257,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81289,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81345,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81361,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 81401,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81441,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 81497,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81529,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81569,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 81617,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81633,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 81657,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 81697,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 81769,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81825,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81857,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 81889,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 81937,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 81961,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 82001,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 82065,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 82082,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 87118,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87134,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 87174,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 87238,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87270,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87302,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87358,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87390,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87430,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 87470,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 87542,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87598,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87630,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87654,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 87718,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87734,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 87774,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87814,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 87870,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87902,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87958,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 87990,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 88030,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 88070,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 88134,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 88174,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 88198,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 88230,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 88262,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 88318,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 88350,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 88430,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 88470,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 88558,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 88590,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 88646,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 88710,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 88742,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 88783,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 93814,
+   "missing_samples": 56
+  },
+  {
+   "at_sample": 93886,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 93950,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 93982,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 93998,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 94070,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 94102,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 94134,
+   "missing_samples": 96
+  },
+  {
+   "at_sample": 94246,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 94278,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 94342,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 94366,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 94406,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 94462,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 94494,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 94550,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 94582,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 94630,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 94670,
+   "missing_samples": 136
+  },
+  {
+   "at_sample": 95190,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 95246,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 95270,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 95302,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 95358,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 95390,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 95414,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 95446,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 95484,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 100486,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 100534,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 100550,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 100606,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 100654,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 100686,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 100702,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 100742,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 100766,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 100806,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 100830,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 100846,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 100926,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 100958,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 101014,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 101038,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 101078,
+   "missing_samples": 136
+  },
+  {
+   "at_sample": 101454,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 101494,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 101526,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 101582,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 101614,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 101630,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 101702,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 101734,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 101750,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 101774,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 101846,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 101886,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 101902,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 101942,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 101974,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 102006,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 102046,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 102094,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 102126,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 102158,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 107165,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107197,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107229,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 107285,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107309,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 107373,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107405,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107429,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 107461,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107477,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 107525,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107541,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 107613,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107645,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107677,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107733,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107765,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107797,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 107837,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 107877,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 107917,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 107973,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108005,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108029,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 108093,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108125,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108141,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 108213,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108245,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108277,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108333,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 108397,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 108437,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 108517,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108573,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108605,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108637,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108693,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108725,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108741,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 108813,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108845,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 108858,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 113923,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 113955,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 113987,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114043,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114067,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 114091,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 114123,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 114163,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114195,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114219,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 114243,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 114275,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 114315,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114347,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114387,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 114435,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114467,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114507,
+   "missing_samples": 56
+  },
+  {
+   "at_sample": 114571,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 114643,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114675,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114691,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 114763,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114795,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114843,
+   "missing_samples": 48
+  },
+  {
+   "at_sample": 114915,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 114931,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 114987,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 115067,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 115107,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 115155,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 115171,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 115243,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 115275,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 115291,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 115363,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 115395,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 115427,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 115443,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 115483,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 115547,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 115559,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 120572,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 120612,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 120692,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 120748,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 120780,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 120804,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 120868,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 120900,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 120916,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 120988,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121012,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 121052,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121100,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 121140,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121172,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121188,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 121212,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 121260,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121316,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121348,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121380,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121404,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 121468,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121500,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121516,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 121556,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121588,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121620,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121652,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121708,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121740,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121772,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121812,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 121860,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121892,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121948,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 121980,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 122004,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 122068,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 122084,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 122116,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 122188,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 122220,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 122252,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 127260,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 127284,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 127332,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 127380,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 127436,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 127468,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 127556,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 127588,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 127644,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 127660,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 127708,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 127740,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 127796,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 127828,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 127860,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 127900,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 127948,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 127980,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 127996,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 128036,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128068,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128100,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128156,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128188,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128204,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 128276,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 128324,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 128396,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128428,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128460,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128500,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 128604,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128636,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128668,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128700,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128756,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 128788,
+   "missing_samples": 112
+  },
+  {
+   "at_sample": 128953,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 133987,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134019,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134043,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134075,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134107,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134139,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134179,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 134259,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134315,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134347,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134379,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134403,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134435,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 134483,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 134587,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134619,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134675,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134707,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134739,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134763,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134779,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 134859,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134915,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134947,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 134979,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 135035,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 135083,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 135155,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 135187,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 135219,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 135275,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 135307,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 135339,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 135379,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 135459,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 135491,
+   "missing_samples": 120
+  },
+  {
+   "at_sample": 135653,
+   "missing_samples": 5000
+  },
+  {
+   "at_sample": 140691,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 140723,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 140739,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 140811,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 140843,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 140867,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 140931,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 140963,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 140995,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 141035,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 141075,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 141147,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 141195,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 141227,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 141283,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 141323,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 141339,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 141443,
+   "missing_samples": 40
+  },
+  {
+   "at_sample": 141531,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 141563,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 141595,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 141635,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 141715,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 141747,
+   "missing_samples": 32
+  },
+  {
+   "at_sample": 141787,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 141835,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 141891,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 141915,
+   "missing_samples": 16
+  },
+  {
+   "at_sample": 141939,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 142011,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 142043,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 142075,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 142115,
+   "missing_samples": 24
+  },
+  {
+   "at_sample": 142163,
+   "missing_samples": 8
+  },
+  {
+   "at_sample": 142179,
+   "missing_samples": 120
+  }
+ ],
+ "device": "XIAO ESP32-C3 + LSM6DSV320X racket",
+ "app_version": "legacy app (version not recorded)",
+ "notes": "Indoor session, light hits, 22 hand-labelled strokes in order FH x4, SV x4, VO x3, BH x4, FH x4, VO x3 (labels.txt). IN-SAMPLE for the old shot-type rules (tuned on it): a regression check, not accuracy. The raw stream lost about 40% of the samples to BLE packet loss; those holes are real and kept.",
+ "derived_from": {
+  "source": "room-2026-10-29/session-2026-10-29T064954-racket.csv",
+  "source_sha256": "e9dc9cd41bf60ed35f839419b30289339ead9b96e726f055833cb79896d4b425",
+  "scale_proof": "robot kinematics: IMU gyro / arm rate = 2.001 before the x0.5 fix (room-2026-10-29/results/alignment.csv); firmware 1.5 read the gyro 2x high",
+  "corrections": [
+   "gyro x0.5 (firmware 1.5 read the gyro 2x high; same scale proof as the robot runs)",
+   "trimmed to 1.5 s before and 0.2 s after each of the 22 hits, segments 5000 samples apart",
+   "re-quantised to v2 sensor sensitivities (ADR 0004), <= 0.5 count error",
+   "clamped 26 low-g accel values (max 15.998 g) to the real clip point 15.990 g: the legacy app stored saturated readings at the nominal range"
+  ],
+  "clamped_values": 26
+ },
+ "labels": [
+  {
+   "at_sample": 1500,
+   "label": "FH"
+  },
+  {
+   "at_sample": 8197,
+   "label": "FH"
+  },
+  {
+   "at_sample": 14897,
+   "label": "FH"
+  },
+  {
+   "at_sample": 21597,
+   "label": "FH"
+  },
+  {
+   "at_sample": 28283,
+   "label": "SV"
+  },
+  {
+   "at_sample": 34983,
+   "label": "SV"
+  },
+  {
+   "at_sample": 41684,
+   "label": "SV"
+  },
+  {
+   "at_sample": 48385,
+   "label": "SV"
+  },
+  {
+   "at_sample": 55086,
+   "label": "VO"
+  },
+  {
+   "at_sample": 61786,
+   "label": "VO"
+  },
+  {
+   "at_sample": 68486,
+   "label": "VO"
+  },
+  {
+   "at_sample": 75180,
+   "label": "BH"
+  },
+  {
+   "at_sample": 81881,
+   "label": "BH"
+  },
+  {
+   "at_sample": 88582,
+   "label": "BH"
+  },
+  {
+   "at_sample": 95283,
+   "label": "BH"
+  },
+  {
+   "at_sample": 101984,
+   "label": "FH"
+  },
+  {
+   "at_sample": 108658,
+   "label": "FH"
+  },
+  {
+   "at_sample": 115358,
+   "label": "FH"
+  },
+  {
+   "at_sample": 122059,
+   "label": "FH"
+  },
+  {
+   "at_sample": 128752,
+   "label": "VO"
+  },
+  {
+   "at_sample": 135453,
+   "label": "VO"
+  },
+  {
+   "at_sample": 142153,
+   "label": "VO"
+  }
+ ]
+}

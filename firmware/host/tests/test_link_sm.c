@@ -270,6 +270,36 @@ static void test_full_ble_queue_only_slows_delivery(void)
     expect_all_once();
 }
 
+/* pbt-findings.md #3: a record stored under an id that is not the one in its ShotSummary can never be completed
+ * or acked by the app. It must be dropped and counted, and the shots behind it must still arrive. */
+static void test_record_with_a_wrong_id_does_not_block_the_shots_behind_it(void)
+{
+    tb_shot_summary_t sum;
+    memset(&sum, 0, sizeof sum);
+    sum.shot_id = 0x00070001u;
+    sum.window_samples = RK_WINDOW_SAMPLES;
+    sum.impact_index = RK_WINDOW_PRE_SAMPLES;
+    sum.window_chunks = LINK_CHUNKS;
+    sum.analysis.tag = TB_SHOT_SUMMARY_ANALYSIS_NOT_AVAILABLE;
+    rk_scales_t sc = { 0.0047858f, 0.0012217f, 0.1021555f };
+    int n = link_pack_shot(&sum, (const int16_t(*)[9])counts[0], &sc, payload, sizeof payload);
+    TEST_ASSERT_TRUE(n > 0);
+    /* the oldest record: summary id 0x00070001 stored under 0x00070003 (one flipped bit) */
+    TEST_ASSERT_EQUAL_INT(BACKLOG_OK, backlog_put(&backlog, 0x00070003u, payload, (uint32_t)n));
+    /* the next: a payload that is not a packed shot at all */
+    memset(payload, 0xA5, 100);
+    TEST_ASSERT_EQUAL_INT(BACKLOG_OK, backlog_put(&backlog, 0x00070004u, payload, 100));
+    for (int i = 0; i < 400; i++) backlog_service(&backlog, false, false);
+    make_shots(1);
+    link_sm_connected(&link, true, now_ms);
+    run(1000);
+    expect_all_once();
+    TEST_ASSERT_EQUAL_INT(0, duplicates);
+    TEST_ASSERT_EQUAL_UINT32(2, link.rejected);
+    TEST_ASSERT_EQUAL_UINT32(2, backlog_stats(&backlog).crc_errors);
+    TEST_ASSERT_EQUAL_UINT32(0, link.resends);
+}
+
 static void test_unknown_shots_and_bad_chunks_are_refused(void)
 {
     make_shots(1);
@@ -290,6 +320,7 @@ int main(void)
     RUN_TEST(test_hits_with_no_phone_survive_a_reboot);
     RUN_TEST(test_racket_reboot_mid_delivery);
     RUN_TEST(test_full_ble_queue_only_slows_delivery);
+    RUN_TEST(test_record_with_a_wrong_id_does_not_block_the_shots_behind_it);
     RUN_TEST(test_unknown_shots_and_bad_chunks_are_refused);
     return UNITY_END();
 }

@@ -154,6 +154,99 @@ static void test_corrupt_record_is_skipped_and_counted_after_reboot(void)
     TEST_ASSERT_EQUAL_UINT32(0, s.flash);
 }
 
+/* pbt-findings.md #2 and #3: one flipped bit anywhere in the 20 header bytes of a stored record. Whatever happens,
+ * the record is delivered intact under its own shot id or it is counted; it never vanishes, and it never comes back
+ * with another id, sequence or length. The other two records are untouched. */
+static void test_any_flipped_header_bit_is_delivered_intact_or_counted(void)
+{
+    static uint8_t clean[RK_BACKLOG_SLOT_BYTES];
+    put(1);
+    put(2);
+    put(3);
+    drain_spills(false);
+    for (int i = 0; i < 100 && backlog_stats(&b).ram > 0; i++) backlog_service(&b, false, false);
+    TEST_ASSERT_EQUAL_UINT32(3, backlog_stats(&b).flash);
+    memcpy(clean, mem, sizeof clean); /* slot 0 holds shot 1 */
+    uint32_t survived = 0, counted = 0;
+    for (uint32_t bit = 0; bit < 20u * 8u; bit++) {
+        memcpy(mem, clean, sizeof clean);
+        mem[bit / 8u] ^= (uint8_t)(1u << (bit % 8u));
+        TEST_ASSERT_EQUAL_INT(BACKLOG_OK, backlog_init(&b, &f.storage));
+        const backlog_stats_t s = backlog_stats(&b);
+        bool seen[4] = { false };
+        backlog_entry_t e;
+        while (backlog_oldest(&b, &e)) {
+            TEST_ASSERT_TRUE_MESSAGE(e.shot_id >= 1 && e.shot_id <= 3 && !seen[e.shot_id], "a record with a wrong id");
+            seen[e.shot_id] = true;
+            expect_payload(e.seq, e.shot_id);
+            b.slots[e.shot_id - 1u].state = SLOT_ERASABLE; /* take it off the list without writing to flash */
+        }
+        TEST_ASSERT_TRUE(seen[2] && seen[3]);
+        if (seen[1]) {
+            survived++;
+        } else {
+            TEST_ASSERT_TRUE_MESSAGE(s.crc_errors + s.torn >= 1, "a record vanished without being counted");
+            counted++;
+        }
+    }
+    TEST_ASSERT_EQUAL_UINT32(160, survived + counted);
+    TEST_ASSERT_EQUAL_UINT32(7, survived); /* 7 of the 8 flags bits: the CRC still vouches for the record */
+}
+
+static void test_one_flipped_flag_bit_never_acks_a_record(void)
+{
+    put(1);
+    for (int i = 0; i < 100 && backlog_stats(&b).ram > 0; i++) backlog_service(&b, false, false);
+    const uint8_t complete = mem[3];
+    for (int bit = 0; bit < 8; bit++) {
+        mem[3] = (uint8_t)(complete ^ (1u << bit));
+        TEST_ASSERT_EQUAL_INT(BACKLOG_OK, backlog_init(&b, &f.storage));
+        const backlog_stats_t s = backlog_stats(&b);
+        TEST_ASSERT_EQUAL_UINT32(1, s.flash + s.torn + s.crc_errors);
+    }
+    mem[3] = complete;
+}
+
+static void test_acked_record_stays_acked_after_reboot(void)
+{
+    put(1);
+    for (int i = 0; i < 100 && backlog_stats(&b).ram > 0; i++) backlog_service(&b, false, false);
+    backlog_entry_t e;
+    TEST_ASSERT_TRUE(backlog_oldest(&b, &e));
+    TEST_ASSERT_EQUAL_INT(BACKLOG_OK, backlog_ack(&b, e.seq));
+    TEST_ASSERT_EQUAL_INT(BACKLOG_OK, backlog_init(&b, &f.storage));
+    const backlog_stats_t s = backlog_stats(&b);
+    TEST_ASSERT_EQUAL_UINT32(0, s.flash);
+    TEST_ASSERT_EQUAL_UINT32(0, s.crc_errors + s.torn); /* an acked record is not an error */
+    TEST_ASSERT_EQUAL_UINT32(e.seq + 1u, b.next_seq);
+}
+
+static void test_record_of_another_format_version_is_counted(void)
+{
+    put(1);
+    for (int i = 0; i < 100 && backlog_stats(&b).ram > 0; i++) backlog_service(&b, false, false);
+    mem[2] = 1; /* written by firmware with format version 1 (bits only clear: 2 -> 0 here would also do) */
+    TEST_ASSERT_EQUAL_INT(BACKLOG_OK, backlog_init(&b, &f.storage));
+    TEST_ASSERT_EQUAL_UINT32(0, backlog_stats(&b).flash);
+    TEST_ASSERT_EQUAL_UINT32(1, backlog_stats(&b).crc_errors);
+    for (int i = 0; i < 10; i++) backlog_service(&b, true, true); /* and its slot is reclaimed */
+    TEST_ASSERT_EQUAL_UINT32(FLASH_BYTES / RK_BACKLOG_SLOT_BYTES, backlog_stats(&b).flash_free);
+}
+
+static void test_reject_drops_and_counts(void)
+{
+    put(1);
+    put(2);
+    backlog_entry_t e;
+    TEST_ASSERT_TRUE(backlog_oldest(&b, &e));
+    TEST_ASSERT_EQUAL_INT(BACKLOG_OK, backlog_reject(&b, e.seq));
+    TEST_ASSERT_EQUAL_UINT32(1, backlog_stats(&b).crc_errors);
+    TEST_ASSERT_TRUE(backlog_oldest(&b, &e));
+    TEST_ASSERT_EQUAL_UINT32(2, e.shot_id);
+    TEST_ASSERT_EQUAL_INT(BACKLOG_ERR_UNKNOWN, backlog_reject(&b, 999));
+    TEST_ASSERT_EQUAL_UINT32(1, backlog_stats(&b).crc_errors);
+}
+
 static void test_with_no_link_every_record_spills(void)
 {
     put(1); /* a single hit with no phone around */
@@ -201,6 +294,11 @@ int main(void)
     RUN_TEST(test_erase_happens_only_when_idle);
     RUN_TEST(test_fills_all_128_slots_then_counts_drops);
     RUN_TEST(test_corrupt_record_is_skipped_and_counted_after_reboot);
+    RUN_TEST(test_any_flipped_header_bit_is_delivered_intact_or_counted);
+    RUN_TEST(test_one_flipped_flag_bit_never_acks_a_record);
+    RUN_TEST(test_acked_record_stays_acked_after_reboot);
+    RUN_TEST(test_record_of_another_format_version_is_counted);
+    RUN_TEST(test_reject_drops_and_counts);
     RUN_TEST(test_with_no_link_every_record_spills);
     RUN_TEST(test_reboot_recovers_unacked_flash_records_in_order);
     return UNITY_END();

@@ -1,0 +1,73 @@
+{
+ "manifest_version": 1,
+ "name": "taps_real_jolts",
+ "data_file": "taps_real_jolts.bin",
+ "data_sha256": "e797973ad3d127a40a96812f12b781546dbc40bc9ad3b0a09267f6bedc92cbe4",
+ "firmware_version": "tapprobe (legacy) (legacy)",
+ "protocol_version": 2,
+ "sample_rate_hz": 1000,
+ "scales": {
+  "accel_range_g": 16,
+  "gyro_range_dps": 2000,
+  "highg_range_g": 320
+ },
+ "sensor_to_racket": [
+  [
+   0,
+   -1,
+   0
+  ],
+  [
+   -1,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   -1
+  ]
+ ],
+ "gaps": [],
+ "device": "XIAO ESP32-C3 + LSM6DSV320X racket",
+ "app_version": "legacy app (version not recorded)",
+ "notes": "Real handle-tap jolts from the old tapprobe firmware (taps/), labelled by site, not gesture. The gesture pattern is SYNTHETIC; only the jolt shapes are real. tap_pattern lists the gesture each group was laid out as. It checks that real jolts survive 1 kHz and group right; it is not a labelled gesture session.",
+ "derived_from": {
+  "source": "taps",
+  "source_sha256": "071a5f66b0acc52b627a541fb4aa7d8a5c12a494628230387ddf7676040ba688",
+  "scale_proof": "no gyro in the captures: gyro set to 0 (low-g only, the tap detector's input)",
+  "corrections": [
+   "kept the 45 of 69 captures that hold a jolt between 400 mg and 12 g at full rate (21 hold none, 2 are scratch tests, 1 is over 12 g)",
+   "resampled from ~5.8 kHz to 1 kHz by the nearest sample to each ms",
+   "laid out as single/double/triple gestures with synthetic rest padding (each capture's own first-20-sample mean), 200 ms between taps of a gesture and 800 ms between gestures",
+   "gyro set to 0 and high-g copied from low-g: neither channel was captured",
+   "re-quantised to v2 sensor sensitivities (ADR 0004), <= 0.5 count error"
+  ],
+  "clamped_values": 0
+ },
+ "tap_pattern": [
+  1,
+  2,
+  3,
+  1,
+  2,
+  3,
+  1,
+  2,
+  3,
+  1,
+  2,
+  3,
+  1,
+  2,
+  3,
+  1,
+  2,
+  3,
+  1,
+  2,
+  3,
+  1,
+  1
+ ]
+}

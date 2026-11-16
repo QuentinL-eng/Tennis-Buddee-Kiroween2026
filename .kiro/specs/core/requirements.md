@@ -24,7 +24,7 @@ THE SYSTEM SHALL apply a sensor-to-racket matrix (3x3, orthonormal, det +1) give
 WHEN the high-g channel jumps by more than the configured threshold during a swing whose gyro magnitude exceeds the configured gate, THE SYSTEM SHALL emit one impact event with sample index and detector = highg_jump, and SHALL ignore further triggers within the configured refractory time.
 
 **C-8 Impact detection (mic-confirmed)**
-WHEN a mic trigger is signalled and a smaller high-g jump (configured threshold) occurs within the configured confirmation time, THE SYSTEM SHALL emit an impact event with detector = mic_confirmed. WHEN no confirming jump occurs, THE SYSTEM SHALL emit nothing.
+WHEN a mic trigger is signalled and a smaller high-g jump (configured threshold) occurs within the configured confirmation time, and the gyro magnitude exceeded the configured mic swing gate on some sample within the configured lookback before the jump, THE SYSTEM SHALL emit an impact event with detector = mic_confirmed. WHEN no confirming jump occurs, or the racket did not move (a tap on a still racket), THE SYSTEM SHALL emit nothing. (The gate was in the old firmware's impact.cpp and was missed in the first port; bench 2026-11-12 showed single taps reported as hits.)
 
 **C-9 Saturation flags**
 WHEN any sample of an impact window reaches the configured fraction of a channel's real clip point (sensitivity × 32767), THE SYSTEM SHALL set that channel's saturation flag on the window. (Flags live on the window, not the detector event, because the post-impact samples do not exist yet when the detector fires.)

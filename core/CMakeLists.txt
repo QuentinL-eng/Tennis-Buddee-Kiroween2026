@@ -30,6 +30,8 @@ set(TB_CORE_SOURCES
   src/impact.c
   src/window.c
   src/pipeline.c
+  src/shot.c
+  src/tap.c
   src/fmath.c
   src/crc32.c
 )
@@ -68,6 +70,8 @@ if(TB_BUILD_TESTS)
   tb_core_test(test_window)
   tb_core_test(test_pipeline)
   tb_core_test(test_fmath)
+  tb_core_test(test_shot)
+  tb_core_test(test_tap)
   tb_core_test(test_crc32)
 
   # C-1: no heap and no mutable globals in the compiled library.

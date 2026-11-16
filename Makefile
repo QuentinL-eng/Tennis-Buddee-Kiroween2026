@@ -7,7 +7,7 @@ PYTEST := uv run --frozen pytest
 
 # Ordered by phase: Phase 0 steps first, then firmware (Phase 1).
 CI_STEPS := versions-check skeleton-check tools-test fixtures-check deps-check protocol-check \
-            core-test py-test swift-test golden wasm firmware-build firmware-test
+            core-test py-test swift-test golden shots wasm firmware-build firmware-test
 
 .PHONY: ci $(CI_STEPS) protocol
 
@@ -79,6 +79,18 @@ replay-c:
 
 replay-swift:
 	$(SWIFTPM) --product tb-replay
+
+# firmware task 13: shot analysis per fixture (C only for now; Swift/Python/WASM bindings follow with Phase 2)
+replay-shots:
+	mkdir -p build/replay
+	cc $(C_FLAGS) -I core/include -I protocol/generated/c/include core/src/*.c \
+	   protocol/generated/c/src/tb_proto.c replay/c/shots.c -lm -o build/replay/shots
+
+shots: replay-shots
+	$(PY) replay/check_shots.py
+
+shots-update: replay-shots
+	$(PY) replay/check_shots.py --update
 
 golden: py-core replay-c replay-swift
 	$(REPLAY_PY) --c build/replay/replay --swift "$$($(SWIFTPM) --show-bin-path)/tb-replay"

@@ -37,6 +37,7 @@ bool pipe_init(pipe_t *p, const pipe_cfg_t *cfg)
     }
     memset(p, 0, sizeof *p);
     p->cfg = *cfg;
+    if (p->cfg.profile.effective_radius_m == 0.0f) rk_shot_profile_default(&p->cfg.profile); /* left unset */
     if (!pipe_restart(p, &cfg->scales)) return false;
     for (uint8_t s = 0; s < PIPE_WINDOW_SLOTS; s++) {
         if (!evq_send(cfg->free_slots, &s, 0)) return false; /* free-slot queue too small or not empty */
@@ -55,6 +56,10 @@ static void window_ready(pipe_t *p, uint32_t index)
         .saturation = w->saturation,
         .slot = PIPE_NO_SLOT,
     };
+    /* FW-10: the shot analysis is core's, on the window core just built and the orientation it kept */
+    ev.u.window.shot_status = p->core.window_have_q
+        ? rk_shot_analyze(w, &p->core.frame, &p->core.window_q, &p->cfg.profile, &ev.u.window.shot)
+        : RK_ERR_NO_DATA;
     uint8_t slot;
     if (evq_receive(p->cfg.free_slots, &slot, 0) && slot < PIPE_WINDOW_SLOTS) {
         ev.u.window.slot = slot;
@@ -77,6 +82,12 @@ static void handle(pipe_t *p, const rk_pipeline_events_t *ev, uint32_t index)
     }
     if (ev->window_ready) window_ready(p, index);
     if (ev->window_dropped) emit(p, &(pipe_event_t){ .kind = PIPE_EV_DROPPED, .index = index });
+    if (ev->tap) {
+        pipe_event_t e = { .kind = PIPE_EV_TAP, .index = index };
+        e.u.tap = ev->tap_event;
+        p->stats.taps++;
+        emit(p, &e);
+    }
 }
 
 static void feed_one(pipe_t *p, const pipe_sample_t *in)

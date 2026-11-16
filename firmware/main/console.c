@@ -7,6 +7,8 @@
 
 #include "audio_task.h"
 #include "driver/usb_serial_jtag_vfs.h"
+#include "esp_timer.h"
+#include "storage_esp.h"
 #include "bench_gyro_fs.h"
 #include "diag.h"
 #include "driver/usb_serial_jtag.h"
@@ -51,6 +53,10 @@ static void cmd_status(const diag_request_t *req, diag_print_t print, void *ctx)
     printf_out(print, ctx, "samples %lu  gaps %lu (partial %lu, overruns %lu, ring full %lu)  worst read %lu us\n",
                (unsigned long)s.samples, (unsigned long)s.gap_samples, (unsigned long)s.partial,
                (unsigned long)s.overruns, (unsigned long)s.ring_full, (unsigned long)s.worst_read_us);
+    const storage_esp_erase_stats_t e = storage_esp_erase_stats();
+    printf_out(print, ctx, "uptime %lu ms  last loss at %lu ms  flash erases %lu, last at %lu ms, worst %lu us\n",
+               (unsigned long)(esp_timer_get_time() / 1000), (unsigned long)sampling_task_last_loss_ms(),
+               (unsigned long)e.count, (unsigned long)e.last_ms, (unsigned long)e.worst_us);
     printf_out(print, ctx, "pipeline %lu samples, %lu refused, %lu hits, %lu events lost, %lu windows lost\n",
                (unsigned long)p.samples, (unsigned long)p.refused, (unsigned long)link_task_hits(),
                (unsigned long)p.events_lost, (unsigned long)p.windows_lost);

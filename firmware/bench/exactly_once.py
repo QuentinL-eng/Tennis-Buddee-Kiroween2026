@@ -41,6 +41,13 @@ class Recorder(cli.Session):
             self.copies.setdefault(shot_id, []).append(hashlib.sha256(s.encode() + raw).hexdigest())
         return super().maybe_complete(shot_id)
 
+    def print_hit(self, s, c0, samples) -> None:
+        n = len(self.copies.get(s.shot_id, []))
+        if n > 1:  # an expected re-send of an unacknowledged shot, not a new hit
+            print(f"    re-sent {s.shot_id >> 16}.{s.shot_id & 0xFFFF} (copy {n}, not acked yet: expected)", flush=True)
+            return
+        super().print_hit(s, c0, samples)
+
     def on_shots(self, data: bytes) -> list[bytes]:
         msg = P.decode_any(bytes(data))
         if isinstance(msg, P.ShotSummary) and msg.shot_id in self.done:
@@ -58,7 +65,11 @@ async def phase(client_cls, dev, sess: Recorder, seconds: float, reboot: bool) -
         await cl.start_notify(CHAR["status"], lambda _c, d: sess.on_status(d))
         await cl.start_notify(CHAR["shots"], lambda _c, d: [outq.put_nowait(m) for m in sess.on_shots(d)])
         end = time.monotonic() + seconds
+        next_tick = time.monotonic() + 5
         while time.monotonic() < end:
+            if time.monotonic() >= next_tick:  # show it is alive, so nobody stops it early
+                print(f"    ... {end - time.monotonic():.0f} s left in this step", flush=True)
+                next_tick += 5
             for m in sess.requests():
                 outq.put_nowait(m)
             while not outq.empty():

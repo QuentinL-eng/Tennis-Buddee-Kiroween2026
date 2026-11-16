@@ -20,6 +20,7 @@
 #include "storage_esp.h"
 
 #define PERIOD_MS 5u
+#define ERASE_GAP_MS 100u /* at most one flash sector erase per 100 ms: the IMU FIFO empties in between */
 #define STATUS_EVERY_MS 1000u
 
 static const char *TAG = "link";
@@ -27,6 +28,7 @@ static link_task_cfg_t s_cfg;
 static storage_t s_flash;
 static backlog_t s_backlog;
 static link_sm_t s_link;
+static uint32_t s_last_erase_ms; /* link task only */
 static shots_clock_t s_clock;
 static cmd_ctx_t s_cmd;
 static evq_t s_cmdq;
@@ -35,6 +37,7 @@ static uint8_t s_payload[BACKLOG_MAX_PAYLOAD];
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
 static uint32_t s_hits, s_shots_this_boot, s_last_compute_us;
 static uint16_t s_pose_seq;
+static uint32_t s_tap_id;
 static backlog_stats_t s_bl_snap; /* guarded by s_mux, like the two below */
 static tb_mode_t s_mode_snap;
 static bool s_time_set_snap;
@@ -161,6 +164,17 @@ static void on_event(const pipe_event_t *ev)
         if (tb_pose_encode(&p, buf, sizeof buf, &n) == TB_OK) (void)link_ble_send(TB_CHAR_POSE, buf, n); /* lossy */
         break;
     }
+    case PIPE_EV_TAP: {
+        /* FW-12: a handle tap gesture. Lossy (no backlog): a tap only means something while the app is listening */
+        tb_tap_event_t te = { .tap_id = s_tap_id++, .gesture = (tb_tap_gesture_t)ev->u.tap.count };
+        (void)sampling_task_uptime_ms_of(ev->u.tap.last_tap_index, &te.uptime_ms);
+        uint8_t buf[TB_TAP_EVENT_MAX_SIZE];
+        size_t n = 0;
+        const bool sent = tb_tap_event_encode(&te, buf, sizeof buf, &n) == TB_OK &&
+                          link_ble_send(TB_CHAR_SHOTS, buf, n) == LINK_BLE_SENT;
+        ESP_LOGI("tap", "TAP x%u%s", (unsigned)ev->u.tap.count, sent ? "" : " (no app listening)");
+        break;
+    }
     case PIPE_EV_RESTART: break;
     }
 }
@@ -205,10 +219,15 @@ static void link_main(void *arg)
             was_up = up;
         }
         link_sm_poll(&s_link, t);
-        /* one step per loop: a sector erase stalls every task running from flash for ~45 ms (cache off); the
-         * 5 ms between steps lets sampling drain the IMU FIFO (~70 ms deep). First boot on a partition full of
-         * old data showed 45 overruns with 4 steps per loop. */
-        backlog_service(&s_backlog, !s_link.in_flight, up);
+        /* one step per loop: a sector erase stalls every task running from flash (cache off, up to ~45 ms). The
+         * 5 ms between steps was not enough: back-to-back erases (36 after acking a spilled backlog) left
+         * sampling, which catches up at most 32 samples per drain, falling behind until the FIFO overran
+         * (bench 2026-11-12: 224 gap samples, last loss 37 ms after the last erase). Erases are now spaced
+         * ERASE_GAP_MS apart so the FIFO empties between them; page writes are not paced. */
+        const uint32_t erases = storage_esp_erase_stats().count;
+        const bool may_erase = t - s_last_erase_ms >= ERASE_GAP_MS;
+        backlog_service(&s_backlog, !s_link.in_flight && may_erase, up);
+        if (storage_esp_erase_stats().count != erases) s_last_erase_ms = t;
         snapshot();
         if (t - last_status >= STATUS_EVERY_MS && link_ble_subscribed(TB_CHAR_STATUS)) {
             uint8_t buf[TB_STATUS_MAX_SIZE];

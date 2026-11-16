@@ -42,7 +42,14 @@ static void slot(uint32_t k, uint8_t which)
 
 static void feed(bool overrun, uint32_t now)
 {
-    sampling_feed(&smp, w, nw, overrun, now);
+    sampling_feed(&smp, w, nw, nw, overrun, now); /* the read emptied the FIFO */
+    nw = 0;
+}
+
+/* a read that left words behind: the FIFO held `level` words, the read returned the oldest nw */
+static void feed_level(size_t level, bool overrun, uint32_t now)
+{
+    sampling_feed(&smp, w, nw, level, overrun, now);
     nw = 0;
 }
 
@@ -154,6 +161,166 @@ static void test_overrun_places_the_batch_by_the_clock(void)
     TEST_ASSERT_EQUAL_UINT32(14, smp.stats.gap_samples); /* index 5 (partial) + 6..18 */
 }
 
+/* pbt-findings.md #1: a read returns the OLDEST words of a FIFO that holds more. Slots 0..4 are read, the reader
+ * stalls, and the FIFO (here 30 words deep = 10 slots) overflows: at clock index 59 it holds slots 50..59. Reads of
+ * 4 slots at a time must give 50..53, then 54..57, not "the newest 4" (56..59, the old placement by n). */
+static void test_overrun_with_words_left_in_the_fifo_places_by_level(void)
+{
+    for (uint32_t k = 0; k < 5; k++) slot(k, 7);
+    feed(false, 4);
+    for (uint32_t k = 50; k < 54; k++) slot(k, 7);
+    feed_level(30, true, 59);
+    for (uint32_t k = 54; k < 58; k++) slot(k, 7);
+    feed_level(18, false, 0); /* no overrun: placed by the slot counter alone */
+    slot(58, 7);
+    slot(59, 7);
+    feed(false, 0);
+    for (uint32_t k = 0; k < 5; k++) expect(k, k);
+    for (uint32_t k = 50; k < 60; k++) expect(k, k);
+    TEST_ASSERT_EQUAL_UINT32(1, smp.stats.overruns);
+    TEST_ASSERT_EQUAL_UINT32(45, smp.stats.gap_samples); /* 5..49, exactly the slots that were lost */
+}
+
+/* The FIFO's oldest slot is usually cut in half by the overrun: 511 words = 1 word of slot 30, then 170 slots. */
+static void test_overrun_with_a_half_slot_at_the_fifo_head(void)
+{
+    for (uint32_t k = 0; k < 5; k++) slot(k, 7);
+    feed(false, 4);
+    slot(30, 4); /* only the high-g word of slot 30 survived */
+    for (uint32_t k = 31; k < 35; k++) slot(k, 7);
+    feed_level(511, true, 200);
+    for (uint32_t k = 0; k < 5; k++) expect(k, k);
+    for (uint32_t k = 31; k < 35; k++) expect(k, k);
+    TEST_ASSERT_EQUAL_UINT32(1, smp.stats.partial);
+    TEST_ASSERT_EQUAL_UINT32(26, smp.stats.gap_samples); /* 5..30 */
+}
+
+/* The clock is an estimate. When it is one slot early or late, the slot counter of the first word puts it right. */
+static void test_overrun_clock_one_slot_off_is_corrected_by_the_slot_counter(void)
+{
+    for (int late = -1; late <= 1; late++) {
+        setUp();
+        for (uint32_t k = 0; k < 5; k++) slot(k, 7);
+        feed(false, 4);
+        for (uint32_t k = 50; k < 54; k++) slot(k, 7);
+        feed_level(12, true, (uint32_t)(53 + late));
+        for (uint32_t k = 0; k < 5; k++) expect(k, k);
+        for (uint32_t k = 50; k < 54; k++) expect(k, k);
+        TEST_ASSERT_EQUAL_UINT32(45, smp.stats.gap_samples);
+        TEST_ASSERT_EQUAL_UINT32(54, sampling_next_index(&smp));
+    }
+}
+
+/* FW-5 / FW-8: the IMU lost its settings and was re-initialised. Its FIFO starts empty and its slot counter starts
+ * at 0 again, so only the clock knows how long the hole was. It must be a counted gap, not an overrun. */
+static void test_imu_restart_is_a_gap_placed_by_the_clock(void)
+{
+    for (uint32_t k = 0; k < 6; k++) slot(k, 7);
+    feed(false, 5);
+    slot(6, 3); /* a slot the IMU never finished */
+    feed(false, 6);
+    sampling_restart(&smp);
+    feed(false, 400); /* empty reads while the IMU starts up place nothing */
+    feed(false, 800);
+    TEST_ASSERT_EQUAL_UINT32(7, sampling_next_index(&smp));
+    /* the first words after the restart: slots 1000..1002, their counters starting over at 0 */
+    add(LSM_TAG_GYRO, 0, 3, 4, -5), add(LSM_TAG_ACCEL, 0, 0, 1, -2), add(LSM_TAG_HIGHG, 0, 6, 7, -8);
+    add(LSM_TAG_GYRO, 1, 13, 14, -15), add(LSM_TAG_ACCEL, 1, 10, 11, -12), add(LSM_TAG_HIGHG, 1, 16, 17, -18);
+    add(LSM_TAG_GYRO, 2, 23, 24, -25), add(LSM_TAG_ACCEL, 2, 20, 21, -22), add(LSM_TAG_HIGHG, 2, 26, 27, -28);
+    feed(false, 1002);
+    for (uint32_t k = 0; k < 6; k++) expect(k, k);
+    expect(1000, 0);
+    expect(1001, 1);
+    expect(1002, 2);
+    TEST_ASSERT_EQUAL_UINT32(0, smp.stats.overruns);
+    TEST_ASSERT_EQUAL_UINT32(1, smp.stats.partial);
+    TEST_ASSERT_EQUAL_UINT32(994, smp.stats.gap_samples); /* 6 (partial) .. 999 */
+    /* and the stream carries on by the slot counter */
+    slot(3, 7);
+    feed(false, 0);
+    expect(1003, 3);
+}
+
+static void test_imu_restart_with_words_left_in_the_fifo(void)
+{
+    for (uint32_t k = 0; k < 4; k++) slot(k, 7);
+    feed(false, 3);
+    sampling_restart(&smp);
+    for (uint32_t k = 0; k < 4; k++) slot(k, 7); /* the oldest 4 of 10 slots, the newest at clock 509 */
+    feed_level(30, false, 509);
+    for (uint32_t k = 0; k < 4; k++) expect(k, k);
+    for (uint32_t k = 0; k < 4; k++) expect(500 + k, k);
+    TEST_ASSERT_EQUAL_UINT32(496, smp.stats.gap_samples);
+}
+
+/* ---- the sample clock ------------------------------------------------------------------------------------------ */
+static void test_clock_is_invalid_before_the_first_sample(void)
+{
+    sampling_clock_t c = { 0 };
+    uint32_t v = 77;
+    sampling_clock_anchor(&c, 5000, 0, 3, 0); /* words read but no whole sample yet */
+    TEST_ASSERT_FALSE(c.valid);
+    TEST_ASSERT_EQUAL_UINT32(0, sampling_clock_now(&c, 123456));
+    TEST_ASSERT_FALSE(sampling_clock_index_at(&c, 123456, &v));
+    TEST_ASSERT_FALSE(sampling_clock_uptime_ms_of(&c, 0, &v));
+    TEST_ASSERT_EQUAL_UINT32(77, v);
+}
+
+static void test_clock_converts_both_ways_around_the_anchor(void)
+{
+    sampling_clock_t c = { 0 };
+    sampling_clock_anchor(&c, 2000000, 1001, 12, 0); /* sample 1000 is the newest at t = 2.000 s */
+    TEST_ASSERT_EQUAL_UINT32(1000, sampling_clock_now(&c, 2000000));
+    TEST_ASSERT_EQUAL_UINT32(1004, sampling_clock_now(&c, 2004999));
+    TEST_ASSERT_EQUAL_UINT32(1000, sampling_clock_now(&c, 1990000)); /* never before the anchor */
+    uint32_t v;
+    TEST_ASSERT_TRUE(sampling_clock_index_at(&c, 1997000, &v)); /* a mic event 3 ms before the anchor */
+    TEST_ASSERT_EQUAL_UINT32(997, v);
+    TEST_ASSERT_TRUE(sampling_clock_index_at(&c, 2010000, &v));
+    TEST_ASSERT_EQUAL_UINT32(1010, v);
+    TEST_ASSERT_TRUE(sampling_clock_index_at(&c, 1000000, &v)); /* exactly sample 0 */
+    TEST_ASSERT_EQUAL_UINT32(0, v);
+    TEST_ASSERT_FALSE(sampling_clock_index_at(&c, 999000, &v)); /* before sample 0 */
+    TEST_ASSERT_TRUE(sampling_clock_uptime_ms_of(&c, 1000, &v));
+    TEST_ASSERT_EQUAL_UINT32(2000, v);
+    TEST_ASSERT_TRUE(sampling_clock_uptime_ms_of(&c, 776, &v)); /* an impact 224 samples ago */
+    TEST_ASSERT_EQUAL_UINT32(1776, v);
+    TEST_ASSERT_TRUE(sampling_clock_uptime_ms_of(&c, 1005, &v));
+    TEST_ASSERT_EQUAL_UINT32(2005, v);
+}
+
+/* While the reader catches up after a stall, a read returns 32 slots and leaves the newer ones in the FIFO. The
+ * clock must point at the newest sample the IMU has produced, not the newest one read, or a mic event would be
+ * matched to an IMU sample that many ms too old. */
+static void test_clock_counts_the_words_left_in_the_fifo(void)
+{
+    sampling_clock_t c = { 0 };
+    sampling_clock_anchor(&c, 3000000, 133, 96, 415); /* read up to sample 132; 138 more slots wait in the FIFO */
+    TEST_ASSERT_EQUAL_UINT32(270, sampling_clock_now(&c, 3000000));
+    uint32_t v;
+    TEST_ASSERT_TRUE(sampling_clock_index_at(&c, 2999000, &v));
+    TEST_ASSERT_EQUAL_UINT32(269, v);
+}
+
+static void test_clock_keeps_running_through_empty_reads(void)
+{
+    sampling_clock_t c = { 0 };
+    sampling_clock_anchor(&c, 1000000, 501, 12, 0);
+    sampling_clock_anchor(&c, 1004000, 501, 0, 0); /* the IMU has stopped: empty reads must not hold the clock back */
+    sampling_clock_anchor(&c, 1500000, 501, 0, 0);
+    TEST_ASSERT_EQUAL_UINT32(1000, sampling_clock_now(&c, 1500000));
+}
+
+/* Wrap: indices are uint32 and the racket is not expected to run 49 days, but the arithmetic must not break. */
+static void test_clock_survives_index_wrap(void)
+{
+    sampling_clock_t c = { 0 };
+    sampling_clock_anchor(&c, 9000000, 3, 12, 0); /* newest index 2, just after the wrap */
+    uint32_t v;
+    TEST_ASSERT_TRUE(sampling_clock_uptime_ms_of(&c, 0xFFFFFFFEu, &v)); /* 4 samples before the anchor */
+    TEST_ASSERT_EQUAL_UINT32(8996, v);
+}
+
 static void test_overrun_never_moves_indices_backwards(void)
 {
     for (uint32_t k = 0; k < 8; k++) slot(k, 7);
@@ -196,6 +363,16 @@ int main(void)
     RUN_TEST(test_repeated_counter_means_four_slots_on);
     RUN_TEST(test_other_words_are_ignored_and_counted);
     RUN_TEST(test_overrun_places_the_batch_by_the_clock);
+    RUN_TEST(test_overrun_with_words_left_in_the_fifo_places_by_level);
+    RUN_TEST(test_overrun_with_a_half_slot_at_the_fifo_head);
+    RUN_TEST(test_overrun_clock_one_slot_off_is_corrected_by_the_slot_counter);
+    RUN_TEST(test_imu_restart_is_a_gap_placed_by_the_clock);
+    RUN_TEST(test_imu_restart_with_words_left_in_the_fifo);
+    RUN_TEST(test_clock_is_invalid_before_the_first_sample);
+    RUN_TEST(test_clock_converts_both_ways_around_the_anchor);
+    RUN_TEST(test_clock_counts_the_words_left_in_the_fifo);
+    RUN_TEST(test_clock_keeps_running_through_empty_reads);
+    RUN_TEST(test_clock_survives_index_wrap);
     RUN_TEST(test_overrun_never_moves_indices_backwards);
     RUN_TEST(test_full_ring_counts_and_leaves_an_index_gap);
     return UNITY_END();

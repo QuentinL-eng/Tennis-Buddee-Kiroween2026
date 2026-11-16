@@ -60,7 +60,8 @@ private func trace(rate: Float, hit: UInt32, stepG: Float, _ i: UInt32) -> Sampl
 
 @Test func impactLateMicLikeC() {
     var d = ImpactDetector()
-    for i in UInt32(1)..<512 { #expect(d.feed(index: i, sample: trace(rate: 1, hit: 500, stepG: 5, i)) == nil) }
+    // 3 rad/s: a block, above the mic swing gate
+    for i in UInt32(1)..<512 { #expect(d.feed(index: i, sample: trace(rate: 3, hit: 500, stepG: 5, i)) == nil) }
     let ev = d.mic(index: 512)
     #expect(ev?.sampleIndex == 500 && ev?.detector == .micConfirmed)
 }

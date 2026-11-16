@@ -25,4 +25,7 @@ bool sampling_task_uptime_ms_of(uint32_t index, uint32_t *uptime_ms);
 /* A consistent copy of the counters, safe from any task (Status, diag). */
 sampling_stats_t sampling_task_stats(void);
 
+/* Diag: uptime (ms) of the last drain that saw a FIFO overrun or a gap, 0 if none yet. */
+uint32_t sampling_task_last_loss_ms(void);
+
 #endif /* SAMPLING_TASK_H */

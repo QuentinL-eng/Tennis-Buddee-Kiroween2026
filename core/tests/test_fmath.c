@@ -40,11 +40,29 @@ static void test_exact_points(void)
     TEST_ASSERT_EQUAL_FLOAT(1.0f, c);
 }
 
+static void test_asinf_accuracy_and_edges(void)
+{
+    double worst = 0.0;
+    for (int i = -200000; i <= 200000; i++) {
+        const float x = (float)i / 200000.0f;
+        const double e = fabs((double)rk_asinf(x) - asin((double)x));
+        if (e > worst) worst = e;
+    }
+    TEST_ASSERT_TRUE_MESSAGE(worst < 3e-7, "asin error");
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, rk_asinf(0.0f));
+    TEST_ASSERT_FLOAT_WITHIN(3e-7f, 1.57079633f, rk_asinf(1.0f));
+    TEST_ASSERT_FLOAT_WITHIN(3e-7f, -1.57079633f, rk_asinf(-1.0f));
+    TEST_ASSERT_FLOAT_WITHIN(3e-7f, 1.57079633f, rk_asinf(1.0000001f)); /* rounding error past 1 is clamped */
+    TEST_ASSERT_FLOAT_WITHIN(3e-7f, -1.57079633f, rk_asinf(-3.0f));
+    TEST_ASSERT_TRUE(rk_asinf(NAN) != rk_asinf(NAN)); /* NaN stays NaN */
+}
+
 int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_accuracy_over_minus_pi_to_pi);
     RUN_TEST(test_large_arguments_are_reduced);
     RUN_TEST(test_exact_points);
+    RUN_TEST(test_asinf_accuracy_and_edges);
     return UNITY_END();
 }

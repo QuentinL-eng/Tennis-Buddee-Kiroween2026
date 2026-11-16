@@ -5,6 +5,8 @@
  * Flash slot (RK_BACKLOG_SLOT_BYTES), written only by clearing bits, in this order:
  *   1. header with flags = WRITING   2. payload, one page per backlog_service() call   3. CRC   4. flags = COMPLETE
  *   later: flags = ACKED (erasable). Erase happens only when idle, one sector per call, the header sector last.
+ * The CRC covers seq, shot id, len and the payload. At boot every slot that is not blank is either recovered or
+ * counted (FW-22): a record cut short is `torn`; a bad magic, version, length or CRC is `crc_errors`.
  * Not thread-safe: one task owns the backlog. */
 #ifndef BACKLOG_H
 #define BACKLOG_H
@@ -18,7 +20,7 @@
 #define BACKLOG_HEADER_BYTES 32u
 #define BACKLOG_MAX_PAYLOAD (RK_BACKLOG_SLOT_BYTES - BACKLOG_HEADER_BYTES)
 #define BACKLOG_MAX_FLASH_SLOTS 256u /* up to a 2 MB partition */
-#define BACKLOG_FORMAT_VERSION 1u
+#define BACKLOG_FORMAT_VERSION 2u /* 2: the CRC covers header bytes 4..15; ACKED is 0xF0 (was 0xF8) */
 
 typedef enum {
     BACKLOG_OK = 0,
@@ -41,7 +43,7 @@ typedef struct {
     uint32_t flash_free;   /* erased slots ready for a spill */
     uint32_t flash_slots;
     uint32_t dropped;      /* records lost because RAM and flash were full */
-    uint32_t crc_errors;   /* complete records whose CRC failed at boot */
+    uint32_t crc_errors;   /* records skipped as corrupt: bad magic, version, length or CRC at boot, or rejected */
     uint32_t torn;         /* records cut short by a power loss */
 } backlog_stats_t;
 
@@ -87,6 +89,10 @@ int backlog_read(backlog_t *b, uint32_t seq, void *buf, uint32_t cap);
 
 /* The app acknowledged the record: free it (RAM) or mark it erasable (flash: one small write). */
 int backlog_ack(backlog_t *b, uint32_t seq);
+
+/* The owner found the record unusable (e.g. its payload does not hold the shot id it was stored under): drop it
+ * like an ack, and count it in crc_errors so the loss is visible in Status (FW-22). */
+int backlog_reject(backlog_t *b, uint32_t seq);
 
 /* One bounded step: write at most one flash page of a spill, or (only when `idle`) erase one sector.
  * While `link_up`, records spill only once more than RK_BACKLOG_SPILL_ABOVE wait in RAM (they usually go out first);

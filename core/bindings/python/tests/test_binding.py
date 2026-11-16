@@ -76,8 +76,8 @@ def test_impact_highg_like_c():
 
 def test_impact_late_mic_like_c():
     d = core.ImpactDetector()
-    for i in range(1, 512):
-        assert d.feed(i, trace(1.0, 500, 5.0, i)) is None
+    for i in range(1, 512):  # 3 rad/s: a block, above the mic swing gate
+        assert d.feed(i, trace(3.0, 500, 5.0, i)) is None
     ev = d.mic(512)
     assert ev == core.Impact(500, "mic_confirmed", pytest.approx(5 * G, rel=1e-5))
 

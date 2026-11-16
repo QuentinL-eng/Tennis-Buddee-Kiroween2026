@@ -1,4 +1,4 @@
-// GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 9308ff12da1985fbbcc46a064d40d9c1b6523b97777d6952d44d9bf4ce5228ae).
+// GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 15b2f78da3e42d0017d3ad859ad11c3b8a6f43be07c5a6ecac8c4e2959817946).
 // Regenerate with `make core-config`.
 
 public enum CoreConfig {
@@ -62,6 +62,54 @@ public enum CoreConfig {
     public static let micConfirmJumpMps2: Float = 29.419950485229492
     /// samples, assumed. mic trigger and confirming jump within 20 ms of each other
     public static let micConfirmSamples: Int = 20
+    /// rad/s, assumed. a mic hit needs some racket movement, so a tap on a still racket is not a hit (old firmware impact.cpp MIC_SWING_RADS)
+    public static let micSwingGateRads: Float = 2.0
+    /// samples, assumed. that movement within the 300 ms before the jump (old firmware impact.cpp MIC_SWING_LOOKBACK)
+    public static let micSwingLookbackSamples: Int = 300
+    /// deg, assumed. volley = racket turned less than this in the 350 ms before contact (old ShotAnalyzer.volleyMaxSwingDeg; fitted on the room session)
+    public static let shotVolleyMaxSwingDeg: Float = 45.0
+    /// samples, assumed. span of that turn, 350 ms at 1 kHz (old ShotAnalyzer.swingSpan); must fit the window's 384 pre-impact samples
+    public static let shotSwingSpanSamples: Int = 350
+    /// ratio, assumed. serve = racket long axis within this of vertical at contact (old serveMinTipUp)
+    public static let shotServeMinTipUp: Float = 0.6000000238418579
+    /// rad/s, assumed. and turning at least this fast (old analyze(): omega greater than 4)
+    public static let shotServeMinOmegaRads: Float = 4.0
+    /// ratio, assumed. with a taught forehand sign, a forehand-face hit that turns the backhand way past this is a serve (old serveMaxVertical)
+    public static let shotServeMaxVertical: Float = -0.10000000149011612
+    /// cm, assumed. across-face offset per unit roll ratio (old ImpactModel.lateralGain)
+    public static let shotLateralGainCm: Float = 1.649999976158142
+    /// cm, assumed. tip/throat offset per unit normalised frame ringing (old ImpactModel.longitudinalGain)
+    public static let shotLongitudinalGainCm: Float = 10.0
+    /// ratio, assumed. handle kick below this counts as centred, no tip/throat sign (old joltDeadband)
+    public static let shotJoltDeadband: Float = 0.019999999552965164
+    /// ratio, assumed. apparent coefficient of restitution at the sweet spot (old acorCenter)
+    public static let shotAcorCenter: Float = 0.41999998688697815
+    /// ratio, assumed. share of the brushing speed that becomes ball surface speed (old spinGain)
+    public static let shotSpinGain: Float = 0.699999988079071
+    /// m, assumed. tennis ball radius for the spin estimate (old analyze(): 0.0335)
+    public static let shotBallRadiusM: Float = 0.03350000083446503
+    /// rad/s, assumed. below this (600 rpm) the spin is called flat (old analyze(): spinRPM less than 600)
+    public static let shotFlatSpinRads: Float = 62.83184814453125
+    /// mg, assumed. jolt of the low-g vector from its resting baseline that opens a tap (old TAP_TRIG_MG)
+    public static let tapTriggerMg: Int = 400
+    /// samples, assumed. a tap's jolt may last this long, 25 ms at 1 kHz (old TAP_MAX_LEN)
+    public static let tapMaxLenSamples: Int = 25
+    /// ms, assumed. ignore a new tap this soon after one ended (old TAP_REFRACTORY_MS)
+    public static let tapRefractoryMs: Int = 100
+    /// shift, assumed. running resting baseline follows the vector with weight 1/128 (old cfg_base_shift)
+    public static let tapBaselineShift: Int = 7
+    /// ms, assumed. a tap this soon after the previous one joins its gesture (old TAP_GAP_MS)
+    public static let tapGapMs: Int = 450
+    /// mg, assumed. a jolt this big, near the 16 g rail, is a ball impact not a tap (old TAP_MAX_JOLT_MG)
+    public static let tapMaxJoltMg: Int = 12000
+    /// rad/s, assumed. rotation this fast on any axis, 150 dps, means a swing is under way (old TAP_MAX_GYRO_DPS)
+    public static let tapMaxGyroRads: Float = 2.618000030517578
+    /// ms, assumed. taps are ignored until it has been calm this long after a swing (old TAP_SWING_HOLD_MS)
+    public static let tapSwingHoldMs: Int = 300
+    /// ms, assumed. no taps this soon after a ball hit: a rally is still going (old TAP_RALLY_HOLD_MS)
+    public static let tapRallyHoldMs: Int = 2500
+    /// taps, defined. single, double, triple are the protocol gestures; more taps are refused, not truncated (old firmware allowed 5)
+    public static let tapMaxGesture: Int = 3
     /// samples, assumed. ring size: the 448-sample window plus 64 samples of pipeline latency
     public static let historySamples: Int = 512
     /// ratio, assumed. a channel counts as saturated at 98% of its real clip point

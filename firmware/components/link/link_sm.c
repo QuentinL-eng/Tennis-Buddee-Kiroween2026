@@ -94,11 +94,30 @@ static bool send_packet(link_sm_t *l, uint32_t n)
     return l->tx.send(l->tx.ctx, buf, len) == 0;
 }
 
+/* A record can be delivered only if its payload is a whole packed shot whose ShotSummary carries the shot id the
+ * record is stored under: chunks, AckShot and RequestChunks all go by that id. With two different ids the app could
+ * never complete or ack the shot, and it would be re-sent for ever in front of every other shot (pbt-findings #3). */
+static bool record_is_sound(const link_sm_t *l, uint32_t len)
+{
+    if (len < 2u) return false;
+    const size_t slen = summary_len(l);
+    if (slen == 0 || slen > TB_SHOT_SUMMARY_MAX_SIZE || len != 2u + slen + SCALES_BYTES + WINDOW_BYTES) return false;
+    tb_shot_summary_t sum;
+    if (tb_shot_summary_decode(&sum, l->payload + 2, slen) != TB_OK) return false;
+    return sum.shot_id == l->rec.shot_id;
+}
+
 static bool load_next_record(link_sm_t *l, uint32_t now_ms)
 {
-    if (!backlog_oldest(l->backlog, &l->rec)) return false;
-    int n = backlog_read(l->backlog, l->rec.seq, l->payload, sizeof l->payload);
-    if (n < 0) return false;
+    int n;
+    for (;;) {
+        if (!backlog_oldest(l->backlog, &l->rec)) return false;
+        n = backlog_read(l->backlog, l->rec.seq, l->payload, sizeof l->payload);
+        if (n < 0) return false;
+        if (record_is_sound(l, (uint32_t)n)) break;
+        l->rejected++;
+        if (backlog_reject(l->backlog, l->rec.seq) == BACKLOG_ERR_UNKNOWN) return false; /* cannot happen; never loop */
+    }
     l->len = (uint32_t)n;
     l->in_flight = true;
     l->next = 0;

@@ -1,0 +1,22 @@
+shot s 1498 none analyze=-7 missing=183
+shot s 8191 SV flat swing=9.5271 ball=13.3585 spin=55.79 face=0.1086 path=-0.0333 along=0.00000 across=0.01213 | turn=59.90 vert=0.7390 tip=-0.8649 missing=234
+shot s 14895 FH flat swing=9.8862 ball=14.0099 spin=9.37 face=0.2147 path=0.1694 along=0.00000 across=-0.00196 | turn=63.42 vert=0.8795 tip=0.0637 missing=198
+shot s 21595 FH flat swing=8.3727 ball=11.5194 spin=32.43 face=0.3152 path=0.1288 along=0.00000 across=0.03005 | turn=62.10 vert=0.9910 tip=0.0212 missing=208
+shot s 28281 SV flat swing=9.0505 ball=11.2552 spin=60.31 face=0.6300 path=0.4506 along=0.00000 across=-0.12000 | turn=60.80 vert=0.2432 tip=0.7103 missing=248
+shot s 34984 none analyze=-7 missing=247
+shot s 41686 none analyze=-7 missing=184
+shot s 48383 SV slice swing=11.6590 ball=16.5424 spin=78.43 face=0.1653 path=0.0467 along=0.00000 across=-0.00078 | turn=72.22 vert=0.1428 tip=-0.9264 missing=251
+shot s 55087 VO flat swing=3.3318 ball=4.7174 spin=36.99 face=0.8762 path=0.3233 along=0.00000 across=-0.00283 | turn=32.37 vert=0.9258 tip=-0.1284 missing=136
+shot s 61787 VO flat swing=2.8435 ball=4.0356 spin=51.32 face=-0.6031 path=-1.3887 along=0.00000 across=-0.00051 | turn=32.36 vert=0.1810 tip=-0.1610 missing=162
+shot s 68484 VO flat swing=5.5608 ball=7.7965 spin=25.56 face=0.3869 path=0.1662 along=0.00000 across=-0.01221 | turn=37.25 vert=0.9314 tip=-0.0935 missing=152
+shot s 75178 BH slice swing=6.8746 ball=9.6364 spin=74.56 face=0.4947 path=-0.0465 along=0.00000 across=0.01243 | turn=51.35 vert=-0.9485 tip=-0.1233 missing=180
+shot s 81875 BH slice swing=7.7098 ball=10.6185 spin=77.84 face=0.6544 path=0.1519 along=0.00000 across=-0.02907 | turn=47.08 vert=-0.9884 tip=-0.0764 missing=161
+shot s 88586 BH slice swing=6.6730 ball=9.3504 spin=67.70 face=0.4547 path=-0.0517 along=0.00000 across=0.01277 | turn=60.29 vert=-0.9257 tip=-0.0461 missing=143
+shot s 95284 BH flat swing=4.3321 ball=5.4955 spin=59.23 face=0.3580 path=-0.3469 along=0.00000 across=-0.10303 | turn=59.14 vert=-0.3352 tip=-0.1490 missing=56
+shot s 101985 FH flat swing=7.3817 ball=10.3655 spin=26.13 face=0.3415 path=0.1715 along=0.00000 across=0.01074 | turn=61.04 vert=0.9826 tip=0.0462 missing=162
+shot s 108658 FH flat swing=8.8977 ball=12.2621 spin=14.92 face=0.1141 path=0.0337 along=0.00000 across=-0.02849 | turn=51.69 vert=0.9994 tip=-0.0136 missing=144
+shot s 115356 FH slice swing=6.6935 ball=9.4731 spin=82.93 face=0.5339 path=-0.1006 along=0.00000 across=0.00322 | turn=66.38 vert=0.7666 tip=-0.0227 missing=136
+shot s 122060 FH flat swing=9.4837 ball=13.3345 spin=47.08 face=0.2681 path=0.0286 along=0.00000 across=-0.00949 | turn=66.99 vert=0.9776 tip=-0.0550 missing=135
+shot s 128750 VO flat swing=4.6311 ball=6.5570 spin=26.09 face=0.6549 path=0.3864 along=0.00000 across=0.00281 | turn=41.66 vert=0.9093 tip=-0.1573 missing=113
+shot s 135454 VO flat swing=3.4323 ball=4.8074 spin=10.50 face=0.6558 path=0.5118 along=0.00000 across=-0.01318 | turn=36.71 vert=0.8677 tip=-0.1666 missing=135
+shot s 142151 VO flat swing=3.1884 ball=4.3895 spin=28.40 face=0.4291 path=0.0060 along=0.00000 across=-0.02944 | turn=31.73 vert=0.6935 tip=-0.2688 missing=183

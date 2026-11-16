@@ -8,8 +8,10 @@
 #define FLAG_ERASED 0xFFu
 #define FLAG_WRITING 0xFEu  /* bit 0 cleared */
 #define FLAG_COMPLETE 0xFCu /* bits 0-1 cleared */
-#define FLAG_ACKED 0xF8u    /* bits 0-2 cleared */
+#define FLAG_ACKED 0xF0u    /* bits 0-3 cleared: two bits from COMPLETE, so one flipped bit never "acks" a record */
 #define OFF_FLAGS 3u
+#define OFF_COVERED 4u      /* the CRC covers header bytes 4..15 (seq, shot id, len), then the payload */
+#define COVERED_BYTES 12u
 #define OFF_CRC 16u
 #define SECTORS_PER_SLOT (RK_BACKLOG_SLOT_BYTES / RK_FLASH_SECTOR_BYTES)
 
@@ -25,11 +27,12 @@ static uint32_t get_u32(const uint8_t *p)
 
 static uint32_t base(uint32_t slot) { return slot * RK_BACKLOG_SLOT_BYTES; }
 
-/* CRC of a flash payload, read in page-sized pieces (no 8 KB buffer on the stack). */
-static int flash_crc(const backlog_t *b, uint32_t slot, uint32_t len, uint32_t *out)
+/* CRC of a stored record: header bytes 4..15 as read (`covered`), then the flash payload in page-sized pieces
+ * (no 8 KB buffer on the stack). */
+static int flash_crc(const backlog_t *b, uint32_t slot, const uint8_t *covered, uint32_t len, uint32_t *out)
 {
     uint8_t buf[RK_FLASH_PAGE_BYTES];
-    uint32_t crc = 0;
+    uint32_t crc = rk_crc32_update(0, covered, COVERED_BYTES);
     for (uint32_t done = 0; done < len;) {
         uint32_t n = len - done < sizeof buf ? len - done : (uint32_t)sizeof buf;
         if (storage_read(b->flash, base(slot) + BACKLOG_HEADER_BYTES + done, buf, n) != STORAGE_OK) return -1;
@@ -53,21 +56,31 @@ static void scan_slot(backlog_t *b, uint32_t i, uint32_t *max_seq, bool *any)
         s->state = SLOT_FREE;
         return;
     }
-    if ((uint32_t)(h[0] | (h[1] << 8)) != MAGIC || h[2] != BACKLOG_FORMAT_VERSION) return; /* garbage */
-    s->e = (backlog_entry_t){ get_u32(h + 4), get_u32(h + 8), get_u32(h + 12), true };
+    /* FW-22: from here on the slot is not blank, so whatever it holds is either delivered or counted. */
     if (h[OFF_FLAGS] == FLAG_WRITING || h[OFF_FLAGS] == FLAG_ERASED) {
         b->torn++; /* power was lost before the record was complete; its seq may be half-written, ignore it */
         return;
     }
-    if (!*any || (int32_t)(s->e.seq - *max_seq) > 0) *max_seq = s->e.seq; /* complete or acked: seq is valid */
-    *any = true;
-    if (h[OFF_FLAGS] != FLAG_COMPLETE) return; /* acked: erasable */
-    uint32_t crc;
-    if (s->e.len > BACKLOG_MAX_PAYLOAD || flash_crc(b, i, s->e.len, &crc) != 0 || crc != get_u32(h + OFF_CRC)) {
-        b->crc_errors++;
+    if ((uint32_t)(h[0] | (h[1] << 8)) != MAGIC || h[2] != BACKLOG_FORMAT_VERSION) {
+        b->crc_errors++; /* a damaged header, or a record of another format version: skipped, never silently */
         return;
     }
-    s->state = SLOT_PENDING;
+    s->e = (backlog_entry_t){ get_u32(h + 4), get_u32(h + 8), get_u32(h + 12), true };
+    if (h[OFF_FLAGS] != FLAG_ACKED) {
+        /* COMPLETE, or a flags byte that is none of the four values (a flipped bit, or an ack cut short): the CRC
+         * decides. It covers seq, shot id and len as well as the payload, so a record that passes is delivered
+         * with the id it was stored with (pbt-findings.md #2, #3). An acked record offered again is harmless:
+         * the app de-duplicates by shot id. */
+        uint32_t crc;
+        if (s->e.len > BACKLOG_MAX_PAYLOAD || flash_crc(b, i, h + OFF_COVERED, s->e.len, &crc) != 0 ||
+            crc != get_u32(h + OFF_CRC)) {
+            b->crc_errors++;
+            return;
+        }
+        s->state = SLOT_PENDING;
+    }
+    if (!*any || (int32_t)(s->e.seq - *max_seq) > 0) *max_seq = s->e.seq; /* checked or acked: seq is valid */
+    *any = true;
 }
 
 int backlog_init(backlog_t *b, const storage_t *flash)
@@ -178,6 +191,13 @@ int backlog_ack(backlog_t *b, uint32_t seq)
     return BACKLOG_ERR_UNKNOWN;
 }
 
+int backlog_reject(backlog_t *b, uint32_t seq)
+{
+    int rc = backlog_ack(b, seq);
+    if (rc != BACKLOG_ERR_UNKNOWN) b->crc_errors++;
+    return rc;
+}
+
 static int spill_start(backlog_t *b)
 {
     uint32_t oldest = RK_BACKLOG_RAM_SLOTS;
@@ -225,8 +245,11 @@ static int spill_step(backlog_t *b)
         b->spill_done += n;
         if (b->spill_done == r->e.len) b->spill_phase = 1;
     } else if (b->spill_phase == 1) {
-        uint8_t crc[4];
-        put_u32(crc, rk_crc32(r->payload, r->e.len));
+        uint8_t crc[4], covered[COVERED_BYTES];
+        put_u32(covered, r->e.seq);
+        put_u32(covered + 4, r->e.shot_id);
+        put_u32(covered + 8, r->e.len);
+        put_u32(crc, rk_crc32_update(rk_crc32_update(0, covered, sizeof covered), r->payload, r->e.len));
         rc = storage_write(b->flash, at + OFF_CRC, crc, sizeof crc);
         b->spill_phase = 2;
     } else {

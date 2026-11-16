@@ -10,6 +10,7 @@ typedef enum {
     RK_ERR_DT = -4,           /* a time step was zero, negative or not finite */
     RK_ERR_NOT_READY = -5,    /* more samples are needed first */
     RK_ERR_TOO_OLD = -6,      /* the requested samples were already overwritten */
+    RK_ERR_NO_DATA = -7,      /* samples the analysis needs are missing (a gap): no result is better than a guess */
     RK_ORIENT_RESTARTED = 1   /* not an error: the orientation filter (re)started from gravity */
 } rk_status_t;
 

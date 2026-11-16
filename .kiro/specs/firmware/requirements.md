@@ -30,6 +30,8 @@ THE SYSTEM SHALL drain the IMU FIFO at 1 kHz into a lock-free ring with per-samp
 
 **FW-9 No missed reads**
 THE SYSTEM SHALL record the worst-case FIFO read latency and SHALL report overruns in status; hardware-in-the-loop test SHALL assert zero overruns over 10 minutes of swinging.
+IF the FIFO overruns, THEN THE SYSTEM SHALL count the lost samples as a gap and SHALL keep every later sample index equal to its true sample slot: the samples left in the FIFO are placed by the FIFO level and the clock, not by the size of one read.
+IF the IMU is re-initialised while streaming (FW-5 recovery, a bench routine), THEN THE SYSTEM SHALL count the samples missed meanwhile as a gap, and later sample indices SHALL again equal their true sample slots.
 
 **FW-10 Pipeline on core**
 THE SYSTEM SHALL compute orientation, impacts and shot summaries only by calling `core/`; firmware SHALL contain no signal-processing maths of its own.
@@ -52,6 +54,7 @@ WHEN a shot occurs, THE SYSTEM SHALL send the summary, then window chunks; WHEN 
 
 **FW-16 Exactly once**
 FOR a link drop mid-window or a racket reboot, THE SYSTEM SHALL deliver every unacked window to a reconnecting client, and the client SHALL see each shot id exactly once after dedup.
+IF a stored record cannot be delivered (its payload is not a whole shot, or its shot id differs from the id in its ShotSummary), THEN THE SYSTEM SHALL drop it, count it, and deliver the records behind it.
 
 **FW-17 Modes**
 THE SYSTEM SHALL support production and raw_debug modes only; raw_debug SHALL be left on reboot.
@@ -70,7 +73,8 @@ THE SYSTEM SHALL report the fields in protocol P-11 and SHALL update shot comput
 WHEN the link is slow, THE SYSTEM SHALL hold windows in RAM slots and spill the oldest to the flash backlog partition (capacity at least 117 windows) once more than RK_BACKLOG_SPILL_ABOVE wait; WHEN the link is absent, THE SYSTEM SHALL spill every window, so hits made with no phone survive a power-off; oldest sent first on reconnect.
 
 **FW-22 Record format**
-THE SYSTEM SHALL store backlog records with a version, shot id, length and CRC32; records with a bad CRC SHALL be skipped and counted.
+THE SYSTEM SHALL store backlog records with a version, shot id, length and CRC32; the CRC32 SHALL cover the sequence number, shot id, length and payload; records with a bad CRC SHALL be skipped and counted.
+WHEN the backlog is scanned at boot, every slot that is not blank SHALL be either recovered intact or counted (torn or corrupt); a bad magic, an unknown version and a bad length count as corrupt. No single flipped bit SHALL make a record disappear uncounted or mark it acknowledged.
 
 **FW-23 Flash discipline**
 THE SYSTEM SHALL erase flash only while idle (no swing in progress, no unacked live window) and write one page at a time.
@@ -119,8 +123,27 @@ THE SYSTEM SHALL provide a `bleak` bench script that connects, receives hits, dr
 **FW-37 CI**
 CI SHALL build the firmware image and run host tests, failing on any warning.
 
-## Open questions (need your answer)
-Q-FW1: Shot summary needs stroke/spin/speed/impact-location algorithms (the "shot analysis" in `core/`). The repo is empty. Do you have the old analyzer source (Swift/C++) and recordings to port into `core/` once? Without them these fields cannot be built and tested honestly.
-Q-FW2: Do you have the robot arm/rig and the fast-spin reboot reproduction notes? FW-28 cannot be proven without them.
-Q-FW3: Tap algorithm: do you have the old `tap.cpp`/`tap_classify.cpp` and tap recordings?
-Q-FW4: Flash size of your XIAO ESP32-C3 (4 MB assumed).
+## Open questions (answered 2026-11-12)
+Answers: `~/Projects/Hardware/Tennis-Buddee-reference/ANSWERS.md`. That folder (`old-repo/`, the handoff doc) and
+`~/Projects/Hardware/Smart Racket Data/` are REFERENCE ONLY: read for behaviour, constants and test data; no code is
+copied into this repo. Each algorithm is ported once into `core/` in C, with fixture tests and provenance in
+`config.h`.
+
+Q-FW1 (shot analysis): ANSWERED. Spec = old `ShotAnalyzer.swift` (+ `ShotMetrics`, `RacketEngine` gates; `shot.cpp`
+as a second reading). Ported as `core/src/shot.c`; constants `RK_SHOT_*` in config.h, all "assumed". Recordings:
+`room-2026-10-29` (22 labelled hits, IN-SAMPLE: the old rules were tuned on it, regression only) and
+`indoor_fh_8` (8 forehands, held out). Known gaps, stated in `rk/shot.h` and the summary: no ball-speed ground
+truth (the wall test was never recorded), the 1.15 m swing radius was never fitted, the lever-arm fit is
+inconclusive, stroke accuracy is proven in-sample only (held-out check still to run: Tennis Camera 10-29-26-1005).
+Q-FW2 (fast-spin reboot): ANSWERED, cause never confirmed. Prime suspect: a loose battery/supply wire in the handle
+browning out during a fast spin (old `main.cpp` IMU-watchdog comment, `robot/README.md`, handoff doc section 3
+item 6; two club recordings also reboot). The old firmware logged no reset reason. Plan (task 23): (1) hand-spin
+with the new crash log + reset reason (`firmware/bench/spin_test.py`): brown-out/power-on points at the supply,
+panic/watchdog at firmware; (2) inspect, resolder or strain-relieve the battery and power-button wires, foam-wrap
+the battery; (3) 10 min spin test, then a robot run as the final proof (arm access: ask Quentin).
+Q-FW3 (taps): ANSWERED. Gestures = old `main.cpp` `tapStep` + the jolt detector in `tap.cpp`; ported as
+`core/src/tap.c`, constants `RK_TAP_*` "assumed (old firmware)". Tap LOCATION (`tap.cpp` zones, `tap_classify`,
+`TapSides.swift`) is a separate, later feature and does not block FW-12. Recordings: `taps/` (69 captures,
+~5.8 kHz, low-g only, labelled by site; no gesture recordings exist). Acceptance still needs one labelled session
+on the new firmware (10 single, 10 double, 10 triple, plus swings).
+Q-FW4 (flash): ANSWERED. 4 MB: the racket backup is exactly 4,194,304 bytes; partition table (ADR 0008) fits it.

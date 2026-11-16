@@ -2,7 +2,9 @@
  *   high-g jump:   |h[n] - h[n-1]| > RK_IMPACT_JUMP_MPS2 while the racket was swinging (|gyro| of the sample
  *                  before the jump > RK_IMPACT_GYRO_GATE_RADS);
  *   mic confirmed: a mic trigger and a smaller jump (> RK_MIC_CONFIRM_JUMP_MPS2) within RK_MIC_CONFIRM_SAMPLES
- *                  of each other, in either order (no swing gate: blocks and soft volleys barely swing).
+ *                  of each other, in either order, and the racket moved (|gyro| > RK_MIC_SWING_GATE_RADS on some
+ *                  sample in the RK_MIC_SWING_LOOKBACK_SAMPLES before the jump). The gate is far below the
+ *                  high-g one, so blocks and soft volleys still count, but a tap on a still racket does not.
  * Sample indices are the sampler's running counter; a missing index is a gap and no jump is measured across it. */
 #ifndef RK_IMPACT_H
 #define RK_IMPACT_H
@@ -35,6 +37,9 @@ typedef struct {
     bool have_small_jump;
     uint32_t small_jump_index;
     float small_jump;
+    bool small_jump_moving;    /* the racket had moved (mic swing gate) before that small jump */
+    bool have_moving;
+    uint32_t last_moving_index; /* last sample with |gyro| > RK_MIC_SWING_GATE_RADS */
     bool mic_pending;
     uint32_t mic_until;        /* last index a jump may confirm the pending mic trigger */
 } rk_impact_det_t;

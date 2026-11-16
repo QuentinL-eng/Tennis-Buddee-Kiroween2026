@@ -44,7 +44,8 @@ static int run(rk_impact_det_t *d, const trace_t *t, uint32_t from, uint32_t to,
 }
 
 static const float FAST = 10.0f; /* rad/s, ~570 dps: well above the 290 dps gate */
-static const float SLOW = 1.0f;  /* rad/s, ~57 dps: racket barely moving */
+static const float SLOW = 1.0f;  /* rad/s, ~57 dps: racket barely moving, below the mic swing gate */
+static const float BLOCK = 3.0f; /* rad/s, ~170 dps: a block, above the 2 rad/s mic gate, below the 290 dps one */
 
 static void test_highg_jump_during_swing_fires_once(void)
 {
@@ -110,7 +111,7 @@ static void test_mic_then_small_jump_confirms(void)
 {
     rk_impact_det_t d;
     rk_impact_init(&d);
-    trace_t t = { SLOW, 510, 5.0f }; /* a block: barely swinging, small step */
+    trace_t t = { BLOCK, 510, 5.0f }; /* a block: barely swinging, small step */
     rk_impact_t ev;
     TEST_ASSERT_EQUAL_INT(0, run(&d, &t, 1, 500, &ev));
     TEST_ASSERT_FALSE(rk_impact_mic(&d, 500, &ev));
@@ -123,7 +124,7 @@ static void test_small_jump_then_late_mic_confirms(void)
 {
     rk_impact_det_t d;
     rk_impact_init(&d);
-    trace_t t = { SLOW, 500, 5.0f };
+    trace_t t = { BLOCK, 500, 5.0f };
     rk_impact_t ev;
     TEST_ASSERT_EQUAL_INT(0, run(&d, &t, 1, 512, &ev));
     TEST_ASSERT_TRUE(rk_impact_mic(&d, 512, &ev)); /* audio arrives 12 ms after the step */
@@ -158,9 +159,49 @@ static void test_mic_after_highg_hit_is_not_a_second_shot(void)
     TEST_ASSERT_EQUAL_INT(0, run(&d, &t, 505, 600, &ev));
 }
 
+/* Bench, 2026-11-12: single taps on a still racket made a click and a 4-8 g jolt and were reported as hits. */
+static void test_tap_on_still_racket_is_not_a_mic_hit(void)
+{
+    rk_impact_t ev;
+    rk_impact_det_t d;
+    rk_impact_init(&d);
+    trace_t t = { SLOW, 510, 6.0f };
+    TEST_ASSERT_EQUAL_INT(0, run(&d, &t, 1, 500, &ev));
+    TEST_ASSERT_FALSE(rk_impact_mic(&d, 500, &ev)); /* trigger first */
+    TEST_ASSERT_EQUAL_INT(0, run(&d, &t, 500, 600, &ev));
+
+    rk_impact_init(&d);
+    trace_t u = { SLOW, 500, 6.0f };
+    TEST_ASSERT_EQUAL_INT(0, run(&d, &u, 1, 512, &ev));
+    TEST_ASSERT_FALSE(rk_impact_mic(&d, 512, &ev)); /* jolt first, late trigger */
+}
+
+static void test_mic_gate_looks_back_300_samples(void)
+{
+    rk_impact_t ev;
+    rk_impact_det_t d;
+    rk_impact_init(&d);
+    trace_t moving = { BLOCK, 0, 0 };
+    run(&d, &moving, 1, 200, &ev); /* last movement at sample 199 */
+    trace_t still = { SLOW, 0, 0 };
+    run(&d, &still, 200, 490, &ev);
+    TEST_ASSERT_FALSE(rk_impact_mic(&d, 490, &ev));
+    trace_t in_time = { SLOW, 495, 5.0f }; /* 296 samples after the movement: counts */
+    TEST_ASSERT_EQUAL_INT(1, run(&d, &in_time, 490, 600, &ev));
+
+    rk_impact_init(&d);
+    run(&d, &moving, 1, 200, &ev);
+    run(&d, &still, 200, 495, &ev);
+    TEST_ASSERT_FALSE(rk_impact_mic(&d, 495, &ev));
+    trace_t too_late = { SLOW, 505, 5.0f }; /* 306 samples after: the racket was still */
+    TEST_ASSERT_EQUAL_INT(0, run(&d, &too_late, 495, 600, &ev));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
+    RUN_TEST(test_tap_on_still_racket_is_not_a_mic_hit);
+    RUN_TEST(test_mic_gate_looks_back_300_samples);
     RUN_TEST(test_highg_jump_during_swing_fires_once);
     RUN_TEST(test_same_jump_without_swing_does_not_fire);
     RUN_TEST(test_small_jump_alone_does_not_fire);

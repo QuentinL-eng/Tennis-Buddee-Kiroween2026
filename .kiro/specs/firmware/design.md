@@ -53,10 +53,21 @@ One record per 8 KB slot (2 sectors), little-endian 32-byte header, payload from
 ```
 | magic u16 0xB1C7 | ver u8 | flags u8 | seq u32 | shot_id u32 | len u32 | crc32 u32 | reserved 12 B | payload <= 8160 B |
 ```
-Flags only ever lose bits: 0xFF erased -> 0xFE WRITING -> 0xFC COMPLETE -> 0xF8 ACKED. Write order: header (WRITING),
-payload one page per service call, CRC, COMPLETE. Boot scan: COMPLETE + CRC ok = pending; WRITING = torn (counted);
-ACKED, bad CRC (counted) or garbage = erasable. Erase only when idle, last sector first, so a blank header means a
-blank slot. `seq` orders records across RAM and flash and continues after the highest complete record. Payload is
+Format version 2 (version 1 had the CRC over the payload only and ACKED = 0xF8; a version 1 record is counted as
+corrupt and erased). Flags only ever lose bits: 0xFF erased -> 0xFE WRITING -> 0xFC COMPLETE -> 0xF0 ACKED. ACKED is
+two bits from COMPLETE, so one flipped bit cannot acknowledge a record. The CRC covers header bytes 4-15 (seq,
+shot_id, len) and then the payload. Write order: header (WRITING), payload one page per service call, CRC, COMPLETE.
+Boot scan, in this order, for a slot whose first 20 bytes are not all 0xFF (FW-22: recovered or counted, nothing
+else):
+1. flags 0xFF or 0xFE: torn (counted).
+2. bad magic or version: corrupt (counted in `crc_errors`).
+3. flags ACKED: erasable, not counted.
+4. any other flags value (COMPLETE, a flipped bit, an ack cut short): the CRC decides. Good = pending; bad CRC or
+   bad length = corrupt (counted).
+An acked record that step 4 offers again is de-duplicated by the app. `link_sm` checks every record before sending
+it: the payload must be a whole packed shot whose ShotSummary has the record's shot id, otherwise the record is
+dropped through `backlog_reject` (counted in `crc_errors`) and the next one is sent (FW-16). Erase only when idle,
+last sector first, so a blank header means a blank slot. `seq` orders records across RAM and flash and continues after the highest complete record. Payload is
 opaque to the backlog (the link stores the encoded summary + packed window). CRC-32 is `rk_crc32` from core.
 
 ## Partition table (proposed, 4 MB flash)
@@ -98,8 +109,8 @@ Hypotheses to test, in order: brown-out from battery sag, stack overflow in pipe
 `pio test -e native` builds events, ringbuf, pipeline, backlog, fwconfig, link-logic (the packet/ack state machine, separate from the BLE calls), with fake storage and fixture replay.
 
 ## Correctness properties
-Tested with Hypothesis against a test-only cffi build of the host modules (`firmware/host/pbt/`), no firmware source
-changed. Hardware-only requirements (FW-1, FW-6, FW-9 on the racket, FW-26 to FW-28, FW-31) are bench tests.
+Tested with Hypothesis against a test-only cffi build of the host modules (`firmware/host/pbt/`). The test build
+changes no firmware source; the three bugs the properties found were then fixed in the firmware (tasks 25-27). Hardware-only requirements (FW-1, FW-6, FW-9 on the racket, FW-26 to FW-28, FW-31) are bench tests.
 
 ### Property 1: sample indices never go backwards
 *For any* sequence of FIFO reads (whole samples, partial samples, overruns, empty reads), the indices pushed to the
@@ -111,8 +122,15 @@ Test: `firmware/host/pbt/test_sampling_props.py::test_indices_increase`
 *For any* such sequence, `gap_samples` equals the number of indices skipped between pushed samples, and pushed +
 gaps = last index + 1.
 **Validates: Requirements FW-8, FW-9**
-Test: `firmware/host/pbt/test_sampling_props.py::test_gaps_equal_missing`, `::test_indices_match_true_slots`;
-after a FIFO overrun it FAILS (`::test_indices_match_true_slots_after_overrun`, xfail): docs/kiro/pbt-findings.md #1.
+Test: `firmware/host/pbt/test_sampling_props.py::test_gaps_equal_missing`, `::test_indices_match_true_slots`,
+and after a FIFO overrun `::test_indices_match_true_slots_after_overrun` (docs/kiro/pbt-findings.md #1, fixed:
+`lsm_fifo_read` returns the FIFO level, `sampling_feed` places the batch `(level + 2) / 3` slots before the clock, and
+the first word's slot counter corrects a clock that is one slot off).
+
+An IMU re-initialisation mid-stream (FW-5) is the same kind of hole with no overrun flag: `sampling_restart`, then the
+next words are placed by FIFO level and clock. Test: `::test_indices_match_true_slots_after_imu_restart`
+(docs/kiro/pbt-findings.md #4, fixed). The clock itself (`sampling_clock_t` in `sampling.c`: anchor at every
+non-empty read, counting the words a read left in the FIFO) is host-tested in `test_sampling`.
 
 ### Property 3: the ring buffer is a FIFO that never invents or loses an accepted item
 *For any* interleaving of push and pop, popped items are exactly the accepted pushes, in order; a push to a full ring
@@ -132,8 +150,8 @@ by design: records only in RAM at a sudden power cut, and RAM records at a plann
 *For any* bit flip in a stored backlog record, the scan after reboot skips that record and counts it; no corrupted
 record is sent.
 **Validates: Requirements FW-22**
-Test: `firmware/host/pbt/test_exactly_once.py::test_corrupt_record_skipped` FAILS (xfail): header bits are outside
-the CRC; docs/kiro/pbt-findings.md #2 and #3.
+Test: `firmware/host/pbt/test_exactly_once.py::test_corrupt_record_skipped` (docs/kiro/pbt-findings.md #2 and #3,
+fixed: see "Backlog record").
 
 ### Property 6: flash bits only clear between erases
 *For any* sequence of writes to the storage fake, a write can only change bits from 1 to 0; only erase sets them.

@@ -64,6 +64,7 @@ do {
                 out += "ready \(w.firstIndex) \(w.missing) \(w.saturation)\n"
             }
             if ev.windowDropped { out += "dropped \(idx)\n" }
+            if let n = ev.tapCount { out += "tap \(ev.tapIndex) \(n)\n" }
             if idx % 64 == 0 {
                 let q = p.q
                 out += "q \(idx) \(hex(q.w)) \(hex(q.x)) \(hex(q.y)) \(hex(q.z))\n"

@@ -1,9 +1,14 @@
-"""Counts for docs/kiro/USAGE.md (kiro-workflow task 13). Read-only over both repos."""
+"""Counts for docs/kiro/USAGE.md (kiro-workflow task 13). Read-only over both repos.
+
+Usage: python3 tools/kiro/compare_old_repo.py [path to the old repo]
+The baseline in USAGE.md is a clone of github.com/QuentinL-eng/Tennis-Buddy-Smart-Racket; with no argument the
+older local snapshot in Tennis-Buddee-reference/old-repo is counted.
+"""
 import re
 import sys
 from pathlib import Path
 
-OLD = Path.home() / "Projects/Hardware/Tennis-Buddee-reference/old-repo"
+OLD = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.home() / "Projects/Hardware/Tennis-Buddee-reference/old-repo"
 NEW = Path.home() / "Projects/Hardware/Tennis-Buddee"
 EXT = {".swift", ".py", ".js", ".ts", ".tsx", ".cpp", ".c", ".h", ".html"}
 SKIP = ("node_modules", ".venv", "/build/", ".pio", "/generated/", "_native.c", ".build", "__pycache__", "/runs/",
@@ -36,6 +41,8 @@ def grep(root, rx, tests=False):
     return sorted(out)
 
 
+if not OLD.is_dir():
+    sys.exit(f"old repo not found: {OLD}")
 for name, root in (("old", OLD), ("new", NEW)):
     src = [p for p in files(root) if not is_test(p)]
     big = [p for p in src if sum(1 for _ in p.open(errors="ignore")) > 300]

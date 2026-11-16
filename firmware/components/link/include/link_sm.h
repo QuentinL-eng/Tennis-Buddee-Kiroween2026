@@ -2,6 +2,8 @@
  * One shot is in flight at a time: ShotSummary, then the window as WindowChunks. The app re-requests missing chunks
  * (RequestChunks) and acknowledges the shot (AckShot); only an ack frees the backlog record. With no ack
  * RK_LINK_RESEND_MS after the last packet, the whole shot is sent again. A disconnect restarts the shot on reconnect.
+ * A record whose payload is not a whole packed shot with the record's own shot id is dropped and counted, never sent:
+ * one bad record must not hold up the shots behind it (FW-16, FW-22).
  * The BLE glue (link_ble.c, task 17) feeds connection state, commands and a transmit callback into this. */
 #ifndef LINK_SM_H
 #define LINK_SM_H
@@ -38,6 +40,7 @@ typedef struct {
     uint64_t resend;           /* chunks the app asked for again */
     uint32_t last_sent_ms;
     uint32_t resends;          /* full re-sends after a missing ack (Status / diag) */
+    uint32_t rejected;         /* records refused as unsound and dropped (also counted in backlog crc_errors) */
 } link_sm_t;
 
 /* Shot ids stay unique across reboots, so the app's de-duplication never discards a new shot. */

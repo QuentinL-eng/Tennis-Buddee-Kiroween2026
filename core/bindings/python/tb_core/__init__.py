@@ -181,11 +181,17 @@ def _window_py(w) -> Window:
     return Window(w.first_index, [_sample_py(w.s[k]) for k in range(config.WINDOW_SAMPLES)], w.missing, w.saturation)
 
 
+class Tap(NamedTuple):
+    count: int            # 1 single, 2 double, 3 triple
+    last_tap_index: int   # sample index where the gesture's last tap ended
+
+
 class Events(NamedTuple):
     impact: Impact | None
     window_ready: bool
     window_dropped: bool
     orient_restarted: bool
+    tap: Tap | None = None
 
 
 class Pipeline:
@@ -200,7 +206,8 @@ class Pipeline:
         e = self._ev
         imp = Impact(e.impact_event.sample_index, DETECTORS[e.impact_event.detector], e.impact_event.jump_mps2) \
             if e.impact else None
-        return Events(imp, bool(e.window_ready), bool(e.window_dropped), bool(e.orient_restarted))
+        tap = Tap(e.tap_event.count, e.tap_event.last_tap_index) if e.tap else None
+        return Events(imp, bool(e.window_ready), bool(e.window_dropped), bool(e.orient_restarted), tap)
 
     def feed(self, index: int, sample: Sequence[float]) -> Events:
         _check(lib.rk_pipeline_feed(self._c, index, _sample_c(sample), self._ev))

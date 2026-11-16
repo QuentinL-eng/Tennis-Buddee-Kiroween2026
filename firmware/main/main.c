@@ -69,6 +69,10 @@ void app_main(void)
         pipe_cfg_t cfg = { .in = &ring, .out = &outq, .free_slots = &freeq, .mic_in = &micq, .windows = windows,
                            .scales = imu.scales, .pose_every = 33 /* ~30 Hz pose stream (FW-14) */ };
         memcpy(cfg.matrix, shot_cfg.matrix, sizeof cfg.matrix);
+        /* the shot analysis profile comes from the stored shot config (defaults until the app sends one) */
+        rk_shot_profile_default(&cfg.profile);
+        cfg.profile.effective_radius_m = tb_set_shot_config_swing_radius_si(&shot_cfg.msg);
+        cfg.profile.right_handed = shot_cfg.msg.handedness == TB_HANDEDNESS_RIGHT;
         if (!pipeline_task_start(&cfg, PRIO_PIPELINE)) ESP_LOGE(TAG, "pipeline start failed");
         const link_task_cfg_t lc = { .events = &outq, .free_slots = &freeq, .windows = windows, .scales = imu.scales,
                                      .kv = &kv.kv, .config = &shot_cfg, .boot = boot, .imu = &imu };

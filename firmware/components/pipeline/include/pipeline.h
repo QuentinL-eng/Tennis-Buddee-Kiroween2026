@@ -17,6 +17,7 @@
 #include "events.h"
 #include "ringbuf.h"
 #include "rk/pipeline.h"
+#include "rk/shot.h"
 #include "sample_ring.h"
 
 #define PIPE_WINDOW_SLOTS 2u
@@ -30,7 +31,8 @@ typedef enum {
     PIPE_EV_IMPACT,  /* u.impact */
     PIPE_EV_WINDOW,  /* u.window: impact window complete */
     PIPE_EV_DROPPED, /* a gap destroyed the pending window */
-    PIPE_EV_POSE     /* u.q, every pose_every samples (BLE pose stream, FW-14) */
+    PIPE_EV_POSE,    /* u.q, every pose_every samples (BLE pose stream, FW-14) */
+    PIPE_EV_TAP      /* u.tap: a handle tap gesture (FW-12) */
 } pipe_ev_kind_t;
 
 typedef struct {
@@ -40,6 +42,8 @@ typedef struct {
     uint8_t saturation;   /* RK_SAT_* */
     uint8_t slot;         /* window slot holding the counts, or PIPE_NO_SLOT */
     uint32_t clamped;     /* values clamped to int16 while packing */
+    rk_status_t shot_status; /* RK_OK: `shot` holds core's analysis; otherwise the summary says not_available */
+    rk_shot_t shot;
 } pipe_window_info_t;
 
 typedef struct {
@@ -49,6 +53,7 @@ typedef struct {
         rk_impact_t impact;
         pipe_window_info_t window;
         rk_quat_t q;
+        rk_tap_event_t tap;
     } u;
 } pipe_event_t;
 
@@ -65,6 +70,7 @@ typedef struct {
     rk_scales_t scales;       /* sensitivities of the codes read back from the IMU */
     float matrix[9];          /* sensor-to-racket calibration */
     uint32_t pose_every;      /* 0 = no pose events */
+    rk_shot_profile_t profile; /* swing radius, handedness, forehand sign (from the shot config) */
 } pipe_cfg_t;
 
 typedef struct {
@@ -73,6 +79,7 @@ typedef struct {
     uint32_t events_lost;  /* output queue full */
     uint32_t windows_lost; /* window ready with no free slot */
     uint32_t mic_triggers; /* mic triggers handed to core (confirmed or not) */
+    uint32_t taps;         /* tap gestures reported */
 } pipe_stats_t;
 
 typedef struct {

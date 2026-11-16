@@ -21,8 +21,11 @@ uint32_t pbt_ring_dropped(pbt_ring *r);
 typedef struct pbt_sampler pbt_sampler;
 pbt_sampler *pbt_sampler_new(uint32_t ring_capacity);
 void pbt_sampler_free(pbt_sampler *s);
-/* `words` holds n FIFO words of 7 bytes: tag, then 6 data bytes */
-void pbt_sampler_feed(pbt_sampler *s, const uint8_t *words, size_t n, bool overrun, uint32_t now_index);
+/* `words` holds n FIFO words of 7 bytes: tag, then 6 data bytes; `level` = words in the FIFO before the read */
+void pbt_sampler_feed(pbt_sampler *s, const uint8_t *words, size_t n, size_t level, bool overrun,
+                      uint32_t now_index);
+/* the IMU was re-initialised (sampling_restart) */
+void pbt_sampler_restart(pbt_sampler *s);
 /* pop up to max samples: index[k], and the raw ax, gx, hx of each */
 size_t pbt_sampler_drain(pbt_sampler *s, uint32_t *index, int32_t *ax, int32_t *gx, int32_t *hx, size_t max);
 /* samples, gap_samples, partial, overruns, ring_full, other_words, next_index */

@@ -22,8 +22,17 @@ void rk_impact_init(rk_impact_det_t *d)
     d->have_small_jump = false;
     d->small_jump_index = 0;
     d->small_jump = 0.0f;
+    d->small_jump_moving = false;
+    d->have_moving = false;
+    d->last_moving_index = 0;
     d->mic_pending = false;
     d->mic_until = 0;
+}
+
+/* The mic swing gate: some sample before `index`, within the lookback, turned faster than the gate. */
+static bool moved_before(const rk_impact_det_t *d, uint32_t index)
+{
+    return d->have_moving && at_or_after(d->last_moving_index + RK_MIC_SWING_LOOKBACK_SAMPLES, index);
 }
 
 static bool refractory(const rk_impact_det_t *d, uint32_t index)
@@ -58,7 +67,8 @@ bool rk_impact_feed(rk_impact_det_t *d, uint32_t index, const rk_sample_t *s, rk
             emit(d, index, RK_DETECTOR_HIGHG_JUMP, jump, out);
             fired = true;
         } else if (jump > RK_MIC_CONFIRM_JUMP_MPS2) {
-            if (d->mic_pending) {
+            const bool moving = moved_before(d, index);
+            if (d->mic_pending && moving) {
                 emit(d, index, RK_DETECTOR_MIC_CONFIRMED, jump, out);
                 fired = true;
             } else if (!d->have_small_jump ||
@@ -68,8 +78,13 @@ bool rk_impact_feed(rk_impact_det_t *d, uint32_t index, const rk_sample_t *s, rk
                 d->have_small_jump = true;
                 d->small_jump_index = index;
                 d->small_jump = jump;
+                d->small_jump_moving = moving;
             }
         }
+    }
+    if (gyro > RK_MIC_SWING_GATE_RADS) {
+        d->have_moving = true;
+        d->last_moving_index = index; /* after the checks: the gate looks only at samples before the jump */
     }
     d->have_prev = true;
     d->prev_index = index;
@@ -83,7 +98,8 @@ bool rk_impact_mic(rk_impact_det_t *d, uint32_t index, rk_impact_t *out)
     if (refractory(d, index)) {
         return false; /* the hit was already reported (usually by the high-g detector) */
     }
-    if (d->have_small_jump && at_or_after(d->small_jump_index + RK_MIC_CONFIRM_SAMPLES, index) &&
+    if (d->have_small_jump && d->small_jump_moving &&
+        at_or_after(d->small_jump_index + RK_MIC_CONFIRM_SAMPLES, index) &&
         at_or_after(index + RK_MIC_CONFIRM_SAMPLES, d->small_jump_index)) {
         uint32_t at = d->small_jump_index;
         float jump = d->small_jump;

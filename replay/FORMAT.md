@@ -15,6 +15,7 @@ restart <index>                                   orientation (re)started from g
 impact <index> <highg_jump|mic_confirmed> <jump>  impact detected
 ready <first_index> <missing> <saturation>        impact window complete
 dropped <index>                                   pending window lost to a gap
+tap <last_tap_index> <count>                      tap gesture completed (1 single, 2 double, 3 triple)
 q <index> <w> <x> <y> <z>                         orientation, when index % 64 == 0
 ```
 

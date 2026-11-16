@@ -11,11 +11,16 @@
 #include "rk/impact.h"
 #include "rk/orient.h"
 #include "rk/status.h"
+#include "rk/tap.h"
 #include "rk/units.h"
 #include "rk/window.h"
 
+#define RK_PIPELINE_Q_RING 32 /* orientations kept: a mic-confirmed impact is reported up to 20 samples late */
+#define RK_PIPELINE_Q_LEAD 3  /* orientation taken this many samples before the impact sample */
+
 typedef struct {
     rk_scales_t scales;
+    rk_tap_t tap;
     rk_frame_t frame;
     rk_orient_t orient;
     rk_impact_det_t impact;
@@ -25,6 +30,15 @@ typedef struct {
     bool pending;          /* an impact is waiting for its post-impact samples */
     rk_impact_t pending_impact;
     rk_window_t window;    /* valid after an event with window_ready */
+    /* orientation of the last RK_PIPELINE_Q_RING samples, so the shot analysis gets the orientation just before
+     * contact (impact sample - 3, as the old analyser used) even when the impact is reported late */
+    rk_quat_t q_ring[RK_PIPELINE_Q_RING];
+    uint32_t q_index[RK_PIPELINE_Q_RING];
+    bool q_valid[RK_PIPELINE_Q_RING];
+    rk_quat_t pending_q;
+    bool pending_have_q;
+    rk_quat_t window_q;    /* valid with window: orientation just before contact */
+    bool window_have_q;    /* false when that sample's orientation was not kept (a gap or too old) */
 } rk_pipeline_t;
 
 typedef struct {
@@ -33,6 +47,8 @@ typedef struct {
     bool window_ready;      /* p->window now holds the window of the last impact */
     bool window_dropped;    /* a gap destroyed the pending window's samples */
     bool orient_restarted;  /* orientation (re)started from gravity: first sample or a gap */
+    bool tap;               /* a tap gesture completed at this step (see `tap_event`) */
+    rk_tap_event_t tap_event;
 } rk_pipeline_events_t;
 
 /* `scales` are the sensor sensitivities (for saturation flags); `matrix` is the sensor-to-racket calibration. */

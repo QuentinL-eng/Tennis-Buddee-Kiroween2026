@@ -115,6 +115,14 @@ oldest. Every later index, and every timestamp, then jumps about 139 ms ahead an
 counterexample: 175 ms of samples and one 167 ms stall. The unit test for overruns feeds the whole FIFO in one read,
 the only case where the estimate is right. Recorded as open in `docs/kiro/pbt-findings.md` (firmware code is frozen
 for this workstream); the property is `xfail(strict=True)`, so the fix will be noticed.
+Moment (2026-11-13, the fix): `lsm_fifo_read` now returns the FIFO level and the batch is placed by it. The xfail
+mark was removed with the fix, and the property passes at 150 examples (`make pbt`) and at 3,000
+(`HYPOTHESIS_PROFILE=explore`). Its generator also drops words inside the overflowed FIFO, which makes the level a
+slot short; the first word's slot counter is used to correct a placement that is one slot off.
+Moment (2026-11-13): the FIFO model was extended with an IMU re-initialisation (FIFO emptied, slot counter starting
+over), for a bug seen by reading the code: a re-init left a hole in the sample stream that was never counted. The
+new property fails when the fix is stubbed out (178 samples with the wrong index, 0 gaps) and passes with it
+(`pbt-findings.md` #4). Its `event()` shows 63% of the 150 examples have at least one restart with samples after it.
 
 Exactly-once (task 11): a Hypothesis `RuleBasedStateMachine` drives the real `backlog.c` + `link_sm.c` over the strict
 fake flash. Its rules are hits, link up/down, partial delivery, lost acks, chunk re-requests, clock steps, planned
@@ -129,6 +137,12 @@ different ids, forever (`pbt-findings.md` #2, #3, open). Two failures were the t
 placeholder that counted queued-before-ack messages as re-sends, and a storage model that forgot the
 one-page-per-write rule. The statistics also showed the first CI profile never produced a re-sent copy; reboots
 were crowding out everything else, so they now need some running first.
+Moment (2026-11-13, the fix): going through the flags values for the fix showed the proposed fix in the findings
+table was not enough. "Treat unknown flags as corrupt" still left one silent bit: COMPLETE (0xFC) and ACKED (0xF8) differed by
+one bit, so that flip acked a record nobody had received. The record format went to version 2: ACKED is 0xF0, the
+CRC covers seq, shot id and length, and an unrecognised flags value is decided by the CRC. The same 160-bit sweep is
+now a unit test: 7 flips still deliver the record intact, 153 are counted, none is silent. Both xfail marks are
+removed and `make pbt` passes with no expected failures.
 
 ## Powers
 Set up: surveyed all 158 powers in the registry and read each candidate's `mcp.json` before deciding
@@ -141,18 +155,21 @@ Moment: Context7's index for the MCP Python SDK lists v2.3.0. That release renam
 task 7 found only by a failed import. With the power installed first, that would have been a doc lookup.
 
 ## Spec-driven vs vibe-coded
-Baseline: `Tennis-Buddee-reference/old-repo`, built by prompting without specs. Counted 2026-11-12. The rebuild is at
-the end of Phase 1 (firmware, core, protocol), while the old repo also has apps, web and video, so raw file counts
-favour the rebuild. The duplication rows are the fair comparison. Each number comes from the command beside it.
+Baseline: `github.com/QuentinL-eng/Tennis-Buddy-Smart-Racket` at commit `cc8c238` (2026-11-11), built by prompting
+without specs. Counted 2026-11-13 on a clone of it, with the rebuild's working tree as it stood that day. (The first
+count, on 2026-11-12, used the older local snapshot `Tennis-Buddee-reference/old-repo`, which is a different
+repository: 38 of 327 files over 300 lines, 5 orientation filters.) The rebuild is at the end of Phase 1 (firmware,
+core, protocol), while the old repo also has apps, backend, ML and video, so raw file counts favour the rebuild. The
+duplication rows are the fair comparison. Each number comes from the command beside it.
 
 | Measure | Old | New | How counted |
 |---|---|---|---|
 | Implementations of the stroke-type rules | 4 (`ShotAnalyzer.swift`, firmware `shot.cpp`, `ml/stroke_system/rules.py`, `tools/shot_type_check.py`) | 1 (`core/src/shot.c`; Python, Swift, firmware and replay call it) | grep for the analyzer's thresholds (volley 45°, serve vertical, 600 rpm), then reading each hit |
-| Orientation filter implementations | 5 (`Orientation.swift`, `impact.cpp`, `shot.cpp`, `robot/eval_orientation_filter.py`, `tools/shot_type_check.py`) | 1 (`core/src/orient.c`) | grep for a Mahony/orientation definition |
+| Orientation filter implementations | 6 (`Orientation.swift`, `impact.cpp`, `shot.cpp`, `ml/stroke_system/orientation.py`, `robot/eval_orientation_filter.py`, `tools/shot_type_check.py`) | 1 (`core/src/orient.c`) | the script's Mahony/Madgwick grep (9 files), then reading each hit: 6 define a filter, 3 only use or mention one |
 | Firmware `main` | 774 lines (`firmware/src/main.cpp`) | 88 lines (`firmware/main/main.c`) | `wc -l` |
-| Source files over 300 lines | 38 of 327 | 5 of 140 | `python3 tools/kiro/compare_old_repo.py` |
+| Source files over 300 lines | 41 of 331 | 6 of 140 | `python3 tools/kiro/compare_old_repo.py <clone of the old repo>` |
 | Test files | 56 | 72 | same script |
-| Hypothesis property tests | 0 | 18 | same script (`@given` + state machines) |
+| Hypothesis property tests | 0 | 19 | same script (`@given` + state machines) |
 | Requirements with IDs (EARS) | 0 (no file says SHALL) | 96 across 5 specs | `grep -c '^\*\*[A-Z]+-[0-9]+' .kiro/specs/*/requirements.md` |
 | Wire protocol definitions | hand-written per language (`firmware/include/protocol.h`, `Protocol.swift`) | 1 schema, generated C/Swift/Python/TS | `protocol/racket.proto.yaml`; drift check in CI |
 

@@ -8,4 +8,8 @@
 /* sin and cos of x for any finite x. Absolute error < 2e-7 for |x| <= pi; larger x is range-reduced first. */
 void rk_sincosf(float x, float *s, float *c);
 
+/* asin of x, with x clamped to [-1, 1] (a unit-vector component can land a rounding error outside it).
+ * Absolute error < 3e-7. Only + * and sqrtf, so bit-identical on every IEEE-754 float32 target. */
+float rk_asinf(float x);
+
 #endif /* RK_FMATH_H */
