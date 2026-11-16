@@ -14,7 +14,10 @@ struct TennisBuddeeApp: App {
                     ContentUnavailableView("Storage could not open", systemImage: "exclamationmark.triangle",
                                            description: Text(startupError))
                 } else {
-                    ProgressView()
+                    VStack(spacing: 16) {
+                        BrandLogo(size: 96)
+                        ProgressView()
+                    }
                 }
             }
             .task { start() }

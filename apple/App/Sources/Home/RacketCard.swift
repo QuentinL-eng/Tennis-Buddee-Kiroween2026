@@ -52,10 +52,11 @@ struct RacketCard: View {
                 .frame(width: 210, height: 210)
                 .blur(radius: 3)
                 .offset(x: 34, y: -55)
-            RacketArt()
-                .frame(width: 157, height: 196)
-                .shadow(color: .black.opacity(0.28), radius: 7, y: 12)
-                .offset(x: 8, y: -9)
+            // full racket, head in the card, handle running off the bottom edge
+            RacketArt(tilt: 28)
+                .frame(width: 130, height: 290)
+                .shadow(color: .black.opacity(0.3), radius: 7, y: 10)
+                .offset(x: -18, y: 4)
         }
     }
 

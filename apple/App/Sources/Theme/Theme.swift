@@ -42,9 +42,11 @@ enum Theme {
         static let frameBottom = Color(hex: 0x85B824)
         static let throat = Color(hex: 0x9BCB34)
         static let head = Color(hex: 0x16261E)
-        static let handle = Color(hex: 0x13221B)
+        /// Grip wrap lines.
+        static let handle = Color(hex: 0x7F8C84)
         static let strings = Color(hex: 0xD5E8D6)
-        static let grip = Color(hex: 0x718078)
+        /// White overgrip.
+        static let grip = Color(hex: 0xEEF2EA)
     }
 
     /// System text styles, so text follows the user's text-size setting. The design's 7–10px

@@ -43,6 +43,15 @@ struct HomeView: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 8) {
+                    BrandLogo(size: 26)
+                    Text("Tennis Buddee")
+                        .font(Theme.Fonts.button)
+                        .foregroundStyle(Theme.Palette.ink)
+                }
+                .padding(.bottom, 6)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Tennis Buddee")
                 Text(content.today.formatted(.dateTime.weekday(.wide).month(.wide).day()).uppercased())
                     .font(Theme.Fonts.eyebrow)
                     .tracking(1.4)

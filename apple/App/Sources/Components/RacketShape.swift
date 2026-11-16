@@ -1,106 +1,95 @@
 import SwiftUI
 
-/// One layer of the racket drawing. Coordinates come from the design's SVG (a 150 × 190 box)
-/// and are scaled to fit the rect while keeping the aspect ratio.
-struct RacketShape: Shape {
-    enum Part: Sendable {
-        case head, frame, stringBed, strings, throat, handle, grip
-    }
+/// Draws the racket from RacketGeometry through any projection (flat for the art, 3D for the pose view).
+/// `project` maps a racket point (metres) to the canvas; `scale` is canvas points per metre, used for widths.
+struct RacketRenderer {
+    let project: (RacketGeometry.Point) -> CGPoint
+    let scale: CGFloat
+    var stringBed: Color = Theme.RacketArt.head
+    var stringOpacity: Double = 0.6
 
-    let part: Part
+    private typealias G = RacketGeometry
+    private typealias P = RacketGeometry.Point
 
-    private static let designSize = CGSize(width: 150, height: 190)
-
-    func path(in rect: CGRect) -> Path {
-        let size = Self.designSize
-        let scale = min(rect.width / size.width, rect.height / size.height)
-        let transform = CGAffineTransform(
-            translationX: rect.midX - size.width * scale / 2,
-            y: rect.midY - size.height * scale / 2
-        ).scaledBy(x: scale, y: scale)
-        return designPath.applying(transform)
-    }
-
-    private var designPath: Path {
-        var path = Path()
-        switch part {
-        case .head:
-            path.addEllipse(in: Self.ellipse(rx: 46, ry: 57))
-        case .frame:
-            // A ring: filled with the even-odd rule so the inside stays open.
-            path.addEllipse(in: Self.ellipse(rx: 44, ry: 55))
-            path.addEllipse(in: Self.ellipse(rx: 38, ry: 49))
-        case .stringBed:
-            path.addEllipse(in: Self.ellipse(rx: 38, ry: 49))
-        case .strings:
-            for x in stride(from: 39.0, through: 111.0, by: 9.0) {
-                path.move(to: CGPoint(x: x, y: -5))
-                path.addLine(to: CGPoint(x: x, y: 112))
-            }
-            for y in stride(from: 12.0, through: 96.0, by: 12.0) {
-                path.move(to: CGPoint(x: 30, y: y))
-                path.addLine(to: CGPoint(x: 120, y: y))
-            }
-        case .throat:
-            path.move(to: CGPoint(x: 60, y: 106))
-            path.addLine(to: CGPoint(x: 90, y: 106))
-            path.addLine(to: CGPoint(x: 85, y: 130))
-            path.addLine(to: CGPoint(x: 65, y: 130))
-            path.closeSubpath()
-        case .handle:
-            path.addRoundedRect(
-                in: CGRect(x: 66, y: 125, width: 18, height: 65),
-                cornerSize: CGSize(width: 7, height: 7)
-            )
-        case .grip:
-            for y in stride(from: 133.0, through: 169.0, by: 9.0) {
-                path.move(to: CGPoint(x: 68, y: y))
-                path.addLine(to: CGPoint(x: 82, y: y))
-            }
+    private func path(_ points: [P], closed: Bool = false) -> Path {
+        var p = Path()
+        for (i, pt) in points.enumerated() {
+            if i == 0 { p.move(to: project(pt)) } else { p.addLine(to: project(pt)) }
         }
-        return path
+        if closed { p.closeSubpath() }
+        return p
     }
 
-    /// Ellipse centered on the racket head, (75, 53) in design coordinates.
-    private static func ellipse(rx: CGFloat, ry: CGFloat) -> CGRect {
-        CGRect(x: 75 - rx, y: 53 - ry, width: rx * 2, height: ry * 2)
+    private func bar(from u0: Double, to u1: Double, width: Double, in ctx: GraphicsContext, _ shading: GraphicsContext.Shading,
+                     cap: CGLineCap = .butt) {
+        ctx.stroke(path([P(u: u0, v: 0), P(u: u1, v: 0)]), with: shading,
+                   style: StrokeStyle(lineWidth: max(1, CGFloat(width) * scale), lineCap: cap))
+    }
+
+    func draw(in ctx: GraphicsContext) {
+        let frame = GraphicsContext.Shading.linearGradient(
+            Gradient(colors: [Theme.RacketArt.frameTop, Theme.RacketArt.frameBottom]),
+            startPoint: project(P(u: G.length, v: G.headHalfWidth)), endPoint: project(P(u: G.shaftBottom, v: -G.headHalfWidth)))
+
+        // handle, butt cap and grip wrap
+        bar(from: G.buttLength, to: G.shaftBottom, width: G.handleWidth, in: ctx, .color(Theme.RacketArt.grip))
+        var wrap = Path()
+        var u = G.buttLength + 0.008
+        while u < G.shaftBottom - 0.02 {
+            wrap.move(to: project(P(u: u, v: -G.handleWidth / 2)))
+            wrap.addLine(to: project(P(u: u + 0.014, v: G.handleWidth / 2)))
+            u += 0.017
+        }
+        ctx.stroke(wrap, with: .color(Theme.RacketArt.handle.opacity(0.55)), lineWidth: max(0.5, 0.0035 * scale))
+        bar(from: 0, to: G.buttLength, width: G.buttWidth, in: ctx, frame)
+        bar(from: G.shaftBottom - 0.006, to: G.shaftBottom, width: G.handleWidth * 1.08, in: ctx, frame)
+
+        // shaft and throat arms
+        bar(from: G.shaftBottom, to: G.shaftTop + 0.004, width: G.shaftWidth, in: ctx, frame)
+        let arm = StrokeStyle(lineWidth: max(1, CGFloat(G.frameThickness) * scale), lineCap: .round, lineJoin: .round)
+        ctx.stroke(path(G.throatArm(side: 1)), with: frame, style: arm)
+        ctx.stroke(path(G.throatArm(side: -1)), with: frame, style: arm)
+
+        // string bed and strings
+        let inner = path(G.headLoop(inset: G.frameThickness), closed: true)
+        ctx.fill(inner, with: .color(stringBed))
+        var strings = Path()
+        for (a, b) in G.strings {
+            strings.move(to: project(a))
+            strings.addLine(to: project(b))
+        }
+        ctx.stroke(strings, with: .color(Theme.RacketArt.strings.opacity(stringOpacity)), lineWidth: max(0.5, 0.0018 * scale))
+
+        // frame ring, with a thin highlight line along it
+        var ring = path(G.headLoop(), closed: true)
+        ring.addPath(inner)
+        ctx.fill(ring, with: frame, style: FillStyle(eoFill: true))
+        ctx.stroke(path(G.headLoop(inset: G.frameThickness * 0.45), closed: true),
+                   with: .color(.white.opacity(0.28)), lineWidth: max(0.5, 0.0016 * scale))
     }
 }
 
-/// The full racket illustration, tilted 17° as in the design. Decorative only.
+/// The racket illustration on the Home card: the whole racket, tip up, tilted. Decorative only.
 struct RacketArt: View {
+    var tilt: Double = 24
+
     var body: some View {
-        ZStack {
-            RacketShape(part: .head)
-                .fill(Theme.RacketArt.head)
-            RacketShape(part: .strings)
-                .stroke(Theme.RacketArt.strings, lineWidth: 1)
-                .opacity(0.55)
-                .clipShape(RacketShape(part: .stringBed))
-            RacketShape(part: .frame)
-                .fill(
-                    LinearGradient(
-                        colors: [Theme.RacketArt.frameTop, Theme.RacketArt.frameBottom],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    style: FillStyle(eoFill: true)
-                )
-            RacketShape(part: .throat)
-                .fill(Theme.RacketArt.throat)
-            RacketShape(part: .handle)
-                .fill(Theme.RacketArt.handle)
-            RacketShape(part: .grip)
-                .stroke(Theme.RacketArt.grip, lineWidth: 2)
+        Canvas { ctx, size in
+            // fit the 0.30 m x 0.70 m racket box, tip at the top
+            let k = min(size.width / 0.30, size.height / 0.70)
+            let cx = size.width / 2, top = (size.height - 0.70 * k) / 2
+            RacketRenderer(project: { p in
+                CGPoint(x: cx + CGFloat(p.v) * k, y: top + CGFloat(0.70 - p.u) * k)
+            }, scale: k).draw(in: ctx)
         }
-        .rotationEffect(.degrees(17))
+        .rotationEffect(.degrees(tilt))
         .accessibilityHidden(true)
     }
 }
 
 #Preview {
     RacketArt()
-        .frame(width: 157, height: 196)
+        .frame(width: 150, height: 300)
         .padding()
         .background(Theme.Palette.forest)
 }
