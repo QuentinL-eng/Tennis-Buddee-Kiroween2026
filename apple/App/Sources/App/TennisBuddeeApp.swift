@@ -1,0 +1,37 @@
+import SwiftUI
+
+@main
+struct TennisBuddeeApp: App {
+    @State private var stores: AppStores?
+    @State private var startupError: String?
+
+    var body: some Scene {
+        WindowGroup {
+            Group {
+                if let stores {
+                    RootView(stores: stores)
+                } else if let startupError {
+                    ContentUnavailableView("Storage could not open", systemImage: "exclamationmark.triangle",
+                                           description: Text(startupError))
+                } else {
+                    ProgressView()
+                }
+            }
+            .task { start() }
+        }
+    }
+
+    private func start() {
+        guard stores == nil else { return }
+        // UI tests launch with -uitest so they get empty in-memory storage and a fresh simulated racket.
+        let uiTest = ProcessInfo.processInfo.arguments.contains("-uitest")
+        do {
+            let defaults = uiTest ? (UserDefaults(suiteName: "uitest-\(UUID())") ?? .standard) : .standard
+            let s = try AppStores(inMemory: uiTest, defaults: defaults)
+            stores = s
+            s.racket.connect()
+        } catch {
+            startupError = "\(error)"
+        }
+    }
+}

@@ -117,6 +117,31 @@ swift-test:
 	$(SWIFTPM)
 	swift test --disable-sandbox --build-path build/swift
 
+# Phase 2 app (apple/App). The .xcodeproj is generated from project.yml. The sandbox flags let SwiftPM and the
+# Swift macro plugins (@Observable, @Model, #Preview) run inside an already-sandboxed shell (agent, some CI).
+APP_SIM ?= iPhone 16
+XCODEBUILD := xcodebuild -project apple/App/TennisBuddee.xcodeproj -derivedDataPath build/app -skipMacroValidation \
+              -IDEPackageSupportDisableManifestSandbox=YES -IDEPackageSupportDisablePluginExecutionSandbox=YES \
+              'OTHER_SWIFT_FLAGS=$$(inherited) -disable-sandbox'
+.PHONY: app-project app-build app-test app-uitest app-install
+app-project:
+	cd apple/App && xcodegen generate
+
+app-build: app-project
+	$(XCODEBUILD) -scheme TennisBuddee -destination 'generic/platform=iOS' -allowProvisioningUpdates build
+
+app-test: app-project
+	$(XCODEBUILD) -scheme TennisBuddee -destination 'platform=iOS Simulator,name=$(APP_SIM)' test
+
+# APP-2: taps every control on every screen with the simulated racket
+app-uitest: app-project
+	$(XCODEBUILD) -scheme TennisBuddeeUI -destination 'platform=iOS Simulator,name=$(APP_SIM)' test
+
+# Build for and install on a plugged-in iPhone: make app-install DEVICE=<udid from `xcrun devicectl list devices`>
+app-install: app-project
+	$(XCODEBUILD) -scheme TennisBuddee -destination 'id=$(DEVICE)' -allowProvisioningUpdates build
+	xcrun devicectl device install app --device $(DEVICE) build/app/Build/Products/Debug-iphoneos/TennisBuddee.app
+
 # core task 14 (C-1, C-15): core compiled to WebAssembly must replay every fixture bit-identically to the host.
 # The same C replay runner is built with emcc and run under Node (NODERAWFS reads the fixture from disk).
 WASM_FLAGS := -std=c11 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Werror -Wshadow -Wdouble-promotion \

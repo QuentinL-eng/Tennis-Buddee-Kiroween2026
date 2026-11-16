@@ -1,0 +1,84 @@
+# xcodegen spec for the iPhone + Mac app. The .xcodeproj is generated from this file (make app-project)
+# and is not committed. Swift packages come from the root Package.swift, so no source is copied.
+name: TennisBuddee
+options:
+  bundleIdPrefix: com.quentinlynch
+  deploymentTarget:
+    iOS: "18.0"
+    macOS: "15.0"
+packages:
+  TennisBuddee:
+    path: ../..
+settings:
+  base:
+    DEVELOPMENT_TEAM: 3KJ46YFZM9
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+targets:
+  TennisBuddee:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: Sources
+      # recorded shot windows for the simulated racket (APP-3); referenced, not copied
+      - path: ../../fixtures/indoor_fh_8.bin
+        buildPhase: resources
+      - path: ../../fixtures/court_20261104_210141.bin
+        buildPhase: resources
+    dependencies:
+      - package: TennisBuddee
+        product: RacketKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.quentinlynch.tennisbuddee
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Tennis Buddee
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: Tennis Buddee connects to your racket over Bluetooth.
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_INCOMING_NETWORK_CONNECTIONS: NO
+        ENABLE_USER_SELECTED_FILES: readwrite
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.sports
+  TennisBuddeeTests:
+    type: bundle.unit-test
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: Tests
+    dependencies:
+      - target: TennisBuddee
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/TennisBuddee.app/TennisBuddee
+        "TEST_HOST[sdk=macosx*]": $(BUILT_PRODUCTS_DIR)/TennisBuddee.app/Contents/MacOS/TennisBuddee
+  TennisBuddeeUITests:
+    type: bundle.ui-testing
+    supportedDestinations: [iOS]
+    sources:
+      - path: UITests
+    dependencies:
+      - target: TennisBuddee
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TennisBuddee
+schemes:
+  TennisBuddee:
+    build:
+      targets:
+        TennisBuddee: all
+    test:
+      targets:
+        - TennisBuddeeTests
+  # APP-2 "tap everything" UI test, iPhone simulator only
+  TennisBuddeeUI:
+    build:
+      targets:
+        TennisBuddee: all
+        TennisBuddeeUITests: [test]
+    test:
+      targets:
+        - TennisBuddeeUITests

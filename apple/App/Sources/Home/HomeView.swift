@@ -4,17 +4,26 @@ import SwiftUI
 /// Taps are passed out through the closures; RootView decides what they open.
 struct HomeView: View {
     let content: HomeContent
+    var speedUnit: SpeedUnit = .mph
     var onStartSession: () -> Void = {}
     var onOpenProfile: () -> Void = {}
     var onViewInsights: () -> Void = {}
     var onSeeAllSessions: () -> Void = {}
     var onOpenSession: () -> Void = {}
+    var onOpenRacket: () -> Void = {}
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
-                RacketCard(racket: content.racket)
+                // contentShape: the card's art is drawn past its frame; without this its tap area covered the
+                // profile button above it.
+                Button(action: onOpenRacket) {
+                    RacketCard(racket: content.racket)
+                        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+                }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens racket settings")
                 startButton
                     .padding(.top, 14)
                 SectionHeading(title: "This week", linkTitle: "View insights", action: onViewInsights)
@@ -38,7 +47,7 @@ struct HomeView: View {
                     .font(Theme.Fonts.eyebrow)
                     .tracking(1.4)
                     .foregroundStyle(Theme.Palette.inkMuted)
-                Text("\(greeting), \(content.player.firstName)")
+                Text(content.player.map { "\(greeting), \($0.firstName)" } ?? greeting)
                     .font(Theme.Fonts.title)
                     .tracking(-0.9)
                     .foregroundStyle(Theme.Palette.ink)
@@ -54,13 +63,13 @@ struct HomeView: View {
     }
 
     private var avatar: some View {
-        Text(content.player.initials)
+        Text(content.player?.initials ?? "+")
             .font(Theme.Fonts.captionHeavy)
             .foregroundStyle(Theme.Palette.ink)
             .frame(width: 43, height: 43)
             .background(Circle().fill(Theme.Palette.hairline))
             .overlay(alignment: .bottomTrailing) {
-                if content.player.isOnline {
+                if content.player != nil {
                     Circle()
                         .fill(Theme.Palette.limeBright)
                         .frame(width: 10, height: 10)
@@ -92,7 +101,9 @@ struct HomeView: View {
                     Text("Start a session")
                         .font(Theme.Fonts.button)
                         .foregroundStyle(Theme.Palette.ink)
-                    Text(content.racket.isConnected ? "Your racket is ready" : "Racket not connected")
+                    Text(content.racket.isConnected
+                         ? (content.racket.isSimulated ? "Simulated racket is ready" : "Your racket is ready")
+                         : "Racket not connected, tap to connect")
                         .font(Theme.Fonts.caption)
                         .foregroundStyle(Theme.Palette.limeDeep)
                 }
@@ -130,11 +141,12 @@ struct HomeView: View {
             )
             MetricCard(
                 symbol: "chart.line.uptrend.xyaxis", accent: .blue, label: "Avg. speed",
-                value: Self.mph(week.averageSpeedMetersPerSecond), unit: "mph"
+                value: week.averageSpeedMetersPerSecond.map(speedUnit.format) ?? "--", unit: speedUnit.label
             )
             MetricCard(
                 symbol: "target", accent: .orange, label: "Sweet spot",
-                value: "\(Int((week.sweetSpotRate * 100).rounded()))", unit: "%"
+                value: week.sweetSpotRate.map { "\(Int(($0 * 100).rounded()))" } ?? "--",
+                unit: week.sweetSpotRate == nil ? "no audio yet" : "%"
             )
             MetricCard(
                 symbol: "clock", accent: .violet, label: "Court time",
@@ -144,17 +156,12 @@ struct HomeView: View {
         }
     }
 
-    private static func mph(_ metersPerSecond: Double) -> String {
-        let speed = Measurement(value: metersPerSecond, unit: UnitSpeed.metersPerSecond)
-        return "\(Int(speed.converted(to: .milesPerHour).value.rounded()))"
-    }
-
     // MARK: Recent session
 
     @ViewBuilder
     private var recentSession: some View {
         if let session = content.recentSession {
-            Button(action: onOpenSession) { SessionRow(session: session) }
+            Button(action: onOpenSession) { SessionRow(session: session, speedUnit: speedUnit) }
                 .buttonStyle(.plain)
         } else {
             Text("No sessions yet")

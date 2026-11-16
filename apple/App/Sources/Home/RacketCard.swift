@@ -30,9 +30,9 @@ struct RacketCard: View {
                 .foregroundStyle(Theme.Palette.inkOnDark)
                 .padding(.top, 14)
             HStack(spacing: 7) {
-                Image(systemName: batterySymbol)
+                Image(systemName: racket.isSimulated ? "wand.and.stars" : "battery.100percent.bolt")
                     .font(.system(size: 14))
-                Text("\(racket.batteryPercent)% battery")
+                Text(batteryText)
                     .font(Theme.Fonts.caption)
             }
             .foregroundStyle(Theme.Palette.inkOnDarkMuted)
@@ -59,19 +59,19 @@ struct RacketCard: View {
         }
     }
 
-    private var batterySymbol: String {
-        switch racket.batteryPercent {
-        case ..<13: "battery.0percent"
-        case ..<38: "battery.25percent"
-        case ..<63: "battery.50percent"
-        case ..<88: "battery.75percent"
-        default: "battery.100percent"
+    /// The board has no battery divider yet, so there is no level to show (honest data).
+    private var batteryText: String {
+        if racket.isSimulated { return "Simulated, no hardware" }
+        switch racket.battery {
+        case .notFitted: return "Battery level not measured"
+        case .volts(let v): return v.formatted(.number.precision(.fractionLength(2))) + " V battery"
+        case .unknown: return racket.isConnected ? "Battery unknown" : "Tap to connect"
         }
     }
 
     private var accessibilityText: String {
         let state = racket.isConnected ? "connected" : "not connected"
-        return "\(racket.name), \(state), \(racket.batteryPercent)% battery"
+        return "\(racket.name), \(state), \(batteryText)"
     }
 }
 

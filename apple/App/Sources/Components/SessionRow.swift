@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// One past session: date badge, title, duration and swings, score.
+/// One past session: date badge, title, duration and swings, mean swing speed.
 struct SessionRow: View {
     let session: SessionSummary
+    var speedUnit: SpeedUnit = .mph
 
     var body: some View {
         HStack(spacing: 12) {
@@ -18,10 +19,10 @@ struct SessionRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(spacing: 0) {
-                Text("\(session.score)")
+                Text(session.averageSwingSpeed.map(speedUnit.format) ?? "--")
                     .font(Theme.Fonts.sectionTitle)
                     .foregroundStyle(Theme.Palette.limeDeep)
-                Text("score")
+                Text("avg \(speedUnit.label)")
                     .font(Theme.Fonts.caption)
                     .foregroundStyle(Theme.Palette.inkMuted)
             }

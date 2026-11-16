@@ -19,6 +19,7 @@ public struct CoreError: Error, Equatable, CustomStringConvertible {
         case RK_ERR_DT: throw CoreError(code: "ERR_DT")
         case RK_ERR_NOT_READY: throw CoreError(code: "ERR_NOT_READY")
         case RK_ERR_TOO_OLD: throw CoreError(code: "ERR_TOO_OLD")
+        case RK_ERR_NO_DATA: throw CoreError(code: "ERR_NO_DATA")
         default: return s
         }
     }
@@ -49,7 +50,7 @@ public enum Core {
 }
 
 public struct Frame: Sendable {
-    private var c = rk_frame_t()
+    var c = rk_frame_t()
 
     public init(matrix: [Float] = CoreConfig.defaultSensorToRacket) throws {
         precondition(matrix.count == 9, "matrix needs 9 entries")
@@ -149,6 +150,14 @@ public final class History {
     public func push(index: UInt32, sample: Sample) {
         var s = sample
         rk_history_push(h, index, &s)
+    }
+
+    /// rk_shot_analyze on the most recently extracted window (see ShotAnalysis.swift).
+    public func analyzeLast(frame: Frame, contact: Quaternion, profile: ShotProfile = ShotProfile()) throws
+        -> ShotAnalysis {
+        var f = frame.c, q = contact, p = profile.c, out = rk_shot_t()
+        _ = try CoreError.check(rk_shot_analyze(w, &f, &q, &p, &out))
+        return ShotAnalysis(out)
     }
 
     public func extract(impactIndex: UInt32, scales: Scales) throws -> Window {

@@ -21,6 +21,8 @@ __pycache__/
 node_modules/
 *.wasm
 DerivedData/
+# generated from apple/App/project.yml by `make app-project`
+/apple/App/TennisBuddee.xcodeproj/
 # cffi build output for core's Python binding (make py-core); cffi drops object files under an absolute-path tree
 /core/bindings/python/tb_core/_native*
 /core/bindings/python/Users/

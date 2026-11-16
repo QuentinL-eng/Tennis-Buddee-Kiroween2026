@@ -11,6 +11,7 @@ let package = Package(
     products: [
         .library(name: "TBCore", targets: ["TBCore"]),
         .library(name: "TBProtocol", targets: ["TBProtocol"]),
+        .library(name: "RacketKit", targets: ["RacketKit"]),
     ],
     targets: [
         // The portable C library itself, compiled from core/src.
@@ -31,6 +32,11 @@ let package = Package(
         // Generated protocol bindings (make protocol).
         .target(name: "TBProtocol", path: "protocol/generated/swift/TBProtocol", swiftSettings: strict),
         // Fixture replay runner (replay/FORMAT.md), compared with the C and Python runners by `make golden`.
+        // App-side racket link, shot assembly, simulated racket, scoring, recording (apple/RacketKit).
+        .target(name: "RacketKit", dependencies: ["TBCore", "TBProtocol"], path: "apple/RacketKit/Sources/RacketKit",
+                swiftSettings: strict),
+        .testTarget(name: "RacketKitTests", dependencies: ["RacketKit"], path: "apple/RacketKit/Tests/RacketKitTests",
+                    swiftSettings: strict),
         .executableTarget(name: "tb-replay", dependencies: ["TBCore", "TBProtocol"], path: "replay/swift",
                           swiftSettings: strict),
     ]
