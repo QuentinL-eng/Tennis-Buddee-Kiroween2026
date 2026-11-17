@@ -53,8 +53,8 @@ struct RacketCard: View {
                 .blur(radius: 3)
                 .offset(x: 34, y: -55)
             // full racket, head in the card, handle running off the bottom edge
-            RacketArt(tilt: 28)
-                .frame(width: 130, height: 290)
+            RacketModelView(orientation: .display(leaning: 28), camera: .front, live: false)
+                .frame(width: 170, height: 290)
                 .shadow(color: .black.opacity(0.3), radius: 7, y: 10)
                 .offset(x: -18, y: 4)
         }

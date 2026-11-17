@@ -36,18 +36,6 @@ enum Theme {
         static let amber = Color(hex: 0xDDA95D)
     }
 
-    /// Colors used only inside the racket drawing (RacketShape.swift).
-    enum RacketArt {
-        static let frameTop = Color(hex: 0xDFFF77)
-        static let frameBottom = Color(hex: 0x85B824)
-        static let throat = Color(hex: 0x9BCB34)
-        static let head = Color(hex: 0x16261E)
-        /// Grip wrap lines.
-        static let handle = Color(hex: 0x7F8C84)
-        static let strings = Color(hex: 0xD5E8D6)
-        /// White overgrip.
-        static let grip = Color(hex: 0xEEF2EA)
-    }
 
     /// System text styles, so text follows the user's text-size setting. The design's 7–10px
     /// labels map to caption2/caption (11–12pt on iPhone) instead of being copied literally.

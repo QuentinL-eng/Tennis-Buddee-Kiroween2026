@@ -24,6 +24,9 @@ targets:
       - path: Sources
       # app icon and logo (from the old app's Assets.xcassets)
       - path: Resources/Assets.xcassets
+      # textured racket model from the old app (its 0.65 MB web copy, made by tools/optimize_racket_glb.py)
+      - path: Resources/TennisRacket.glb
+        buildPhase: resources
       # recorded shot windows for the simulated racket (APP-3); referenced, not copied
       - path: ../../fixtures/indoor_fh_8.bin
         buildPhase: resources
