@@ -13,8 +13,11 @@ final class SessionStore {
     /// Bumped on every saved shot so history and insights can refresh.
     private(set) var revision = 0
     /// A coach drill being played (CO-8) and the hits that counted toward its target so far.
-    private(set) var drill: Drill?
-    private(set) var drillCount = 0
+    private(set) var drillRun: DrillRun?
+    /// The result of the drill that just ended, shown until the player dismisses it (DR-1).
+    private(set) var finishedDrill: (drill: Drill, result: DrillResult)?
+    var drill: Drill? { drillRun?.drill }
+    var drillCount: Int { drillRun?.counted ?? 0 }
 
     private var pausedAt: Date?
     @ObservationIgnored private var pausedTotal: TimeInterval = 0
@@ -48,17 +51,20 @@ final class SessionStore {
         liveShots = []
     }
 
-    /// Starts a session with a drill's target on screen.
-    func startDrill(_ d: Drill, simulated: Bool) {
+    /// Starts a session with a drill: a countdown, then the target (the player's own, else the drill's default).
+    func startDrill(_ d: Drill, simulated: Bool, countdown: TimeInterval = DrillRun.countdownSeconds, now: Date = Date()) {
         start(simulated: simulated)
-        drill = d
-        drillCount = 0
+        finishedDrill = nil
+        drillRun = DrillRun(drill: d, customTarget: settings.drillTarget, startsAt: now.addingTimeInterval(countdown))
     }
-
-    func endDrill() { drill = nil }
-
-    var drillDone: Bool { drill.map { drillCount >= $0.reps * $0.sets } ?? false }
-
+    /// Ends the drill, keeping its result for the screen.
+    func endDrill() {
+        if let run = drillRun { finishedDrill = (run.drill, run.result) }
+        drillRun = nil
+    }
+    func dismissDrillResult() { finishedDrill = nil }
+    func skipDrillRest() { drillRun?.skipRest() }
+    var drillDone: Bool { drillRun?.isDone ?? false }
     /// Freezes the session clock. Hits that arrive while paused are still saved and counted: none is lost.
     func pause() {
         guard isRecording, pausedAt == nil else { return }
@@ -100,7 +106,7 @@ final class SessionStore {
         if (s.shots ?? []).isEmpty { try? persistence.delete(s) }
         activeId = nil
         activeStartedAt = nil
-        drill = nil
+        endDrill()
         revision += 1
     }
 
@@ -113,7 +119,7 @@ final class SessionStore {
         if let r = records.last {
             let item = ShotItem(r, index: records.count)
             liveShots.append(item)
-            if let d = drill, d.accepts(item) { drillCount += 1 }
+            drillRun?.record(item, at: Date())
         }
         revision += 1
     }

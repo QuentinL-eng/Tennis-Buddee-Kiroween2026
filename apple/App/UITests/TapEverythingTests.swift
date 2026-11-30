@@ -164,4 +164,18 @@ final class TapEverythingTests: XCTestCase {
         app.buttons["racket.connect"].tap()
         XCTAssertTrue(app.buttons["racket.disconnect"].waitForExistence(timeout: 5))
     }
+    /// DR-2: the drill target setting changes and clears.
+    func testDrillTargetSetting() {
+        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 30))
+        tab("Settings")
+        let value = app.staticTexts["settings.drillTargetValue"]
+        scrollTo(value)
+        XCTAssertEqual(value.label, "Each drill's own target")
+        app.steppers["settings.drillTarget"].buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.staticTexts["31 counted hits"].waitForExistence(timeout: 3))
+        let reset = app.buttons["settings.drillTargetDefault"]
+        scrollTo(reset)
+        reset.tap()
+        XCTAssertTrue(app.staticTexts["Each drill's own target"].waitForExistence(timeout: 3))
+    }
 }

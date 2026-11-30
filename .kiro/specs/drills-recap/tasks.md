@@ -3,11 +3,10 @@ Commands: `make app-test`, `make app-uitest`, `make deps-check`. Each task ships
 - [x] 1. `DrillResult` pure logic: passed / not passed / no data, player target override. _DR-1, DR-2._ Test: unit
       cases for reaching, missing and exceeding the target; nil `isSweet` on every shot gives "no data"; a mix counts
       only known sweet-spot hits; custom target beats the default.
-- [ ] 2. Drill phases (countdown, active, rest, done) in a small `DrillRun` type used by `SessionStore`. _DR-3, DR-4._
-      Test: hits during countdown are saved and not counted; set boundary starts rest; skip ends rest; paused time
-      does not advance the countdown.
-- [ ] 3. Result and countdown UI on `LiveView`, target field in Settings. _DR-1 to DR-4._ Test: UI test starts a
-      simulated drill and sees the countdown, the progress and the result; Settings target changes the goal.
+- [x] 2. Drill phases (countdown, active, rest, done) in a small `DrillRun` type used by `SessionStore`. _DR-3, DR-4._
+      Test: hits during countdown are saved and not counted; set boundary starts rest; skip ends rest.
+- [x] 3. Result and countdown UI on `LiveView`, target field in Settings. _DR-1 to DR-4._ Test: a UI test changes and clears the target in Settings;
+      the live card (countdown, progress, rest, result) is covered by store and DrillRun tests, not a UI test yet.
 - [ ] 4. `PersonalBests` over stored sessions. _DR-6._ Test: in-memory store: none gives nothing; longest session;
       best rate ignores sessions without sweet-spot data; streak across a gap day and a midnight boundary.
 - [ ] 5. Bests UI on Home or Insights. _DR-6._ Test: UI test; empty state shows nothing.

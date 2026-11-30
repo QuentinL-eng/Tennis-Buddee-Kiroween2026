@@ -13,7 +13,8 @@ struct LiveView: View {
     var body: some View {
         Screen("Live", eyebrow: session.isRecording ? "Session running" : "Ready when you are") {
             racketCard
-            if let d = session.drill { drillCard(d).padding(.top, 14) }
+            if let run = session.drillRun { drillCard(run).padding(.top, 14) }
+            if let finished = session.finishedDrill { drillResultCard(finished).padding(.top, 14) }
             sessionButton.padding(.top, 14)
             stats.padding(.top, 10)
             if let last = session.lastShot {
@@ -68,28 +69,68 @@ struct LiveView: View {
         }
     }
 
-    /// The coach drill being played and its progress toward the target (CO-8).
-    private func drillCard(_ d: Drill) -> some View {
-        let goal = d.reps * d.sets
-        return Card(padding: 16) {
+    /// The coach drill being played: countdown, progress, rest between sets, then the result (CO-8, DR-1 to DR-4).
+    private func drillCard(_ run: DrillRun) -> some View {
+        Card(padding: 16) {
             HStack {
                 Text("DRILL").font(Theme.Fonts.eyebrow).tracking(1.4).foregroundStyle(Theme.Palette.inkMuted)
                 Spacer()
-                Button("End drill") { session.endDrill() }
+                Button(session.drillDone ? "Finish drill" : "End drill") { session.endDrill() }
                     .buttonStyle(.plain).font(Theme.Fonts.link).foregroundStyle(Theme.Palette.limeDeep)
                     .accessibilityIdentifier("live.endDrill")
             }
-            Text(d.title).font(Theme.Fonts.sectionTitle).foregroundStyle(Theme.Palette.ink).padding(.top, 4)
-            Text("Target: " + d.target).font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted)
-            ProgressView(value: Double(min(session.drillCount, goal)), total: Double(goal))
+            Text(run.drill.title).font(Theme.Fonts.sectionTitle).foregroundStyle(Theme.Palette.ink).padding(.top, 4)
+            Text(run.customTarget == nil ? "Target: " + run.drill.target : "Your target: \(run.target) counted hits")
+                .font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted)
+            ProgressView(value: Double(min(run.counted, run.target)), total: Double(run.target))
                 .tint(Theme.Palette.limeDeep).padding(.top, 10)
-            Text(session.drillDone ? "Done! Great work." : "\(session.drillCount) of \(goal)")
-                .font(Theme.Fonts.rowTitle).foregroundStyle(session.drillDone ? Theme.Palette.limeDeep : Theme.Palette.ink)
-                .padding(.top, 6)
+            TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
+                drillStatus(run, at: ctx.date)
+            }
+            .padding(.top, 6)
+        }
+    }
+    @ViewBuilder private func drillStatus(_ run: DrillRun, at now: Date) -> some View {
+        switch run.phase(at: now) {
+        case .countdown(let remaining):
+            Text("Get ready: \(Int(remaining.rounded(.up)))")
+                .font(Theme.Fonts.rowTitle).foregroundStyle(Theme.Palette.ink)
+                .accessibilityIdentifier("live.drillCountdown")
+        case .active:
+            Text("\(run.counted) of \(run.target)")
+                .font(Theme.Fonts.rowTitle).foregroundStyle(Theme.Palette.ink)
+                .accessibilityIdentifier("live.drillProgress")
+        case .rest(let remaining):
+            HStack {
+                Text("Rest: \(Int(remaining.rounded(.up))) s")
+                    .font(Theme.Fonts.rowTitle).foregroundStyle(Theme.Palette.ink)
+                    .accessibilityIdentifier("live.drillRest")
+                Spacer()
+                Button("Skip") { session.skipDrillRest() }
+                    .buttonStyle(.plain).font(Theme.Fonts.link).foregroundStyle(Theme.Palette.limeDeep)
+                    .accessibilityIdentifier("live.drillSkipRest")
+            }
+        case .done:
+            Text(DrillResultText.headline(run.result))
+                .font(Theme.Fonts.rowTitle).foregroundStyle(Theme.Palette.limeDeep)
                 .accessibilityIdentifier("live.drillProgress")
         }
     }
-
+    /// What the drill that just ended came to.
+    private func drillResultCard(_ finished: (drill: Drill, result: DrillResult)) -> some View {
+        Card(padding: 16) {
+            Text("DRILL RESULT").font(Theme.Fonts.eyebrow).tracking(1.4).foregroundStyle(Theme.Palette.inkMuted)
+            Text(finished.drill.title).font(Theme.Fonts.sectionTitle).foregroundStyle(Theme.Palette.ink).padding(.top, 4)
+            Text(DrillResultText.headline(finished.result))
+                .font(Theme.Fonts.rowTitle).foregroundStyle(Theme.Palette.ink).padding(.top, 6)
+                .accessibilityIdentifier("live.drillResult")
+            Text(DrillResultText.detail(finished.result))
+                .font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted)
+            Button("Done") { session.dismissDrillResult() }
+                .buttonStyle(.plain).font(Theme.Fonts.link).foregroundStyle(Theme.Palette.limeDeep).padding(.top, 8)
+                .accessibilityIdentifier("live.drillResultDone")
+        }
+    }
     @ViewBuilder private var sessionButton: some View {
         if session.isRecording {
             Button {

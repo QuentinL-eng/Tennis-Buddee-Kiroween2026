@@ -46,6 +46,27 @@ struct SettingsView: View {
                         .accessibilityIdentifier("settings.units")
                     }
                 }
+                Card(padding: 14) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Drill target").font(Theme.Fonts.rowTitle).foregroundStyle(Theme.Palette.ink)
+                            Text(stores.settings.drillTarget.map { "\($0) counted hits" } ?? "Each drill's own target")
+                                .font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted)
+                                .accessibilityIdentifier("settings.drillTargetValue")
+                        }
+                        Spacer()
+                        Stepper("Drill target", value: Binding(get: { stores.settings.drillTarget ?? 30 },
+                                                               set: { stores.settings.setDrillTarget($0) }), in: 1...200)
+                            .labelsHidden()
+                            .accessibilityIdentifier("settings.drillTarget")
+                    }
+                    if stores.settings.drillTarget != nil {
+                        Button("Use each drill's own target") { stores.settings.setDrillTarget(nil) }
+                            .buttonStyle(.plain).font(Theme.Fonts.link).foregroundStyle(Theme.Palette.limeDeep)
+                            .padding(.top, 6)
+                            .accessibilityIdentifier("settings.drillTargetDefault")
+                    }
+                }
             }
             HStack(spacing: 10) {
                 BrandLogo(size: 28)

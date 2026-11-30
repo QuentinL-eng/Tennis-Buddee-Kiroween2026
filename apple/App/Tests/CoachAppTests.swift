@@ -59,12 +59,12 @@ import Testing
     @Test func drillCountsMatchingHits() async throws {
         let s = try makeStores()
         let d = DrillLibrary.drill(focus: .consistency, stroke: .forehand)
-        s.session.startDrill(d, simulated: true)
+        s.session.startDrill(d, simulated: true, countdown: 0)
         #expect(s.session.drill == d && s.session.drillCount == 0)
         try await swing(s, times: 3)
         #expect(s.session.drillCount == 3)  // the simulated racket plays forehands
         let backhands = DrillLibrary.drill(focus: .consistency, stroke: .backhand)
-        s.session.startDrill(backhands, simulated: true)
+        s.session.startDrill(backhands, simulated: true, countdown: 0)
         try await swing(s, times: 1)
         #expect(s.session.drillCount == 0)
         s.session.stop()

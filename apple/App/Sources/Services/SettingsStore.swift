@@ -9,7 +9,7 @@ final class SettingsStore {
     private let defaults: UserDefaults
 
     private enum Key: String {
-        case useSimulatedRacket, rememberedRacketId, activePlayerId, speedUnit, speakScore, calibrationVersion, coachServer, playerLevel
+        case useSimulatedRacket, rememberedRacketId, activePlayerId, speedUnit, speakScore, calibrationVersion, coachServer, playerLevel, drillTarget
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -22,6 +22,7 @@ final class SettingsStore {
         calibrationVersion = defaults.integer(forKey: Key.calibrationVersion.rawValue)
         coachServer = defaults.string(forKey: Key.coachServer.rawValue).flatMap(URL.init(string:))
         playerLevel = defaults.string(forKey: Key.playerLevel.rawValue).flatMap(PlayerLevel.init) ?? .default
+        drillTarget = defaults.object(forKey: Key.drillTarget.rawValue) as? Int
     }
 
     private(set) var useSimulatedRacket: Bool
@@ -35,6 +36,13 @@ final class SettingsStore {
     private(set) var coachServer: URL?
     /// How much tennis language the coach uses (CQ-1).
     private(set) var playerLevel: PlayerLevel
+    /// The player's own drill target in counted hits (DR-2); nil uses each drill's default.
+    private(set) var drillTarget: Int?
+    func setDrillTarget(_ v: Int?) {
+        let kept = (v ?? 0) >= 1 ? v : nil
+        drillTarget = kept
+        defaults.set(kept, forKey: Key.drillTarget.rawValue)
+    }
 
     func setPlayerLevel(_ v: PlayerLevel) { playerLevel = v; defaults.set(v.rawValue, forKey: Key.playerLevel.rawValue) }
     func setUseSimulatedRacket(_ v: Bool) { useSimulatedRacket = v; defaults.set(v, forKey: Key.useSimulatedRacket.rawValue) }
