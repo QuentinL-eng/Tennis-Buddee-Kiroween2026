@@ -173,9 +173,9 @@ import Testing
         }
         let d = DrillLibrary.drill(focus: .contactHeight, stroke: .forehand)
         #expect(d.counts == .nearMiddle && d.target == "30 forehands near the middle")
-        #expect(SessionStore.counts(hit(0.01, 0.01), for: d))
-        #expect(!SessionStore.counts(hit(0.03, 0), for: d))
-        #expect(!SessionStore.counts(hit(0, 0, analysed: false), for: d))  // no measured hit spot, no count
+        #expect(d.accepts(hit(0.01, 0.01)))
+        #expect(!d.accepts(hit(0.03, 0)))
+        #expect(!d.accepts(hit(0, 0, analysed: false)))  // no measured hit spot, no count
     }
 
     @Test func tipChecksAreKeptPerDayAndCompareWithAnEarlierDay() throws {

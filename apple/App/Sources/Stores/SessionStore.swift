@@ -59,20 +59,6 @@ final class SessionStore {
 
     var drillDone: Bool { drill.map { drillCount >= $0.reps * $0.sets } ?? false }
 
-    static func counts(_ shot: ShotItem, for d: Drill) -> Bool {
-        let strokes = ["Forehand", "Backhand", "Serve", "Volley"]
-        if let raw = d.strokeRaw, shot.stroke != strokes[raw] { return false }
-        switch d.counts {
-        case .anyHit: return true
-        case .sweetSpot: return shot.isSweet == true
-        case .topspin: return shot.spin == "Topspin"
-        case .slice: return shot.spin == "Slice"
-        case .nearMiddle:
-            return shot.analysed && (shot.impactAlong * shot.impactAlong + shot.impactAcross * shot.impactAcross).squareRoot()
-                <= TipLibrary.nearMiddleCm / 100
-        }
-    }
-
     /// Freezes the session clock. Hits that arrive while paused are still saved and counted: none is lost.
     func pause() {
         guard isRecording, pausedAt == nil else { return }
@@ -127,7 +113,7 @@ final class SessionStore {
         if let r = records.last {
             let item = ShotItem(r, index: records.count)
             liveShots.append(item)
-            if let d = drill, Self.counts(item, for: d) { drillCount += 1 }
+            if let d = drill, d.accepts(item) { drillCount += 1 }
         }
         revision += 1
     }
