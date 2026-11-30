@@ -1,6 +1,6 @@
 # Drill results, recap card, personal bests: tasks
 Commands: `make app-test`, `make app-uitest`, `make deps-check`. Each task ships with its test.
-- [ ] 1. `DrillResult` pure logic: passed / not passed / no data, player target override. _DR-1, DR-2._ Test: unit
+- [x] 1. `DrillResult` pure logic: passed / not passed / no data, player target override. _DR-1, DR-2._ Test: unit
       cases for reaching, missing and exceeding the target; nil `isSweet` on every shot gives "no data"; a mix counts
       only known sweet-spot hits; custom target beats the default.
 - [ ] 2. Drill phases (countdown, active, rest, done) in a small `DrillRun` type used by `SessionStore`. _DR-3, DR-4._
