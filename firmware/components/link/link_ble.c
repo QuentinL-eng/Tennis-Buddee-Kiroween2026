@@ -20,6 +20,7 @@ static uint16_t s_mtu = BLE_ATT_MTU_DFLT;
 static bool s_sub[TB_CHAR_COUNT];
 static uint16_t s_handle[TB_CHAR_COUNT];
 static uint8_t s_own_addr_type;
+static uint32_t s_min_free = UINT32_MAX; /* fewest free message buffers seen by link_ble_free_buffers */
 
 static const ble_uuid128_t SVC_UUID = BLE_UUID128_INIT(TB_GATT_SERVICE_UUID128);
 static const ble_uuid128_t CHR_UUID[TB_CHAR_COUNT] = {
@@ -109,6 +110,7 @@ static int gap_event(struct ble_gap_event *ev, void *arg)
                  (unsigned)TB_PROTO_MTU_PAYLOAD);
         break;
     case BLE_GAP_EVENT_SUBSCRIBE:
+        ESP_LOGI(TAG, "subscribe handle %u notify %u", ev->subscribe.attr_handle, ev->subscribe.cur_notify);
         for (int i = 0; i < TB_CHAR_COUNT; i++) {
             if (s_handle[i] == ev->subscribe.attr_handle) {
                 taskENTER_CRITICAL(&s_mux);
@@ -211,6 +213,24 @@ uint16_t link_ble_mtu(void)
 {
     taskENTER_CRITICAL(&s_mux);
     const uint16_t m = s_mtu;
+    taskEXIT_CRITICAL(&s_mux);
+    return m;
+}
+
+uint32_t link_ble_free_buffers(void)
+{
+    const int n = os_msys_num_free();
+    const uint32_t f = n > 0 ? (uint32_t)n : 0u;
+    taskENTER_CRITICAL(&s_mux);
+    if (f < s_min_free) s_min_free = f;
+    taskEXIT_CRITICAL(&s_mux);
+    return f;
+}
+
+uint32_t link_ble_min_free_buffers(void)
+{
+    taskENTER_CRITICAL(&s_mux);
+    const uint32_t m = s_min_free;
     taskEXIT_CRITICAL(&s_mux);
     return m;
 }

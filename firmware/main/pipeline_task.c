@@ -17,6 +17,26 @@ static uint32_t s_worst_us;
 static StaticTask_t s_tcb;
 static StackType_t s_stack[4096 / sizeof(StackType_t)];
 
+/* Tap tuning aid: every 100 ms, the largest jolt the tap detector felt (racket frame, mg) if it was over
+ * BUMP_LOG_MG, and whether it was big enough to open a tap. Read on the USB console while tapping the racket. */
+#define BUMP_LOG_MG 120.0f
+#define BUMP_LOG_EVERY_US 100000
+static void log_bumps(void)
+{
+    static int64_t last;
+    static uint32_t jolts;
+    const int64_t now = esp_timer_get_time();
+    if (now - last < BUMP_LOG_EVERY_US) return;
+    last = now;
+    rk_tap_t *t = &s_pipe.core.tap;
+    if (t->bump_mg > BUMP_LOG_MG) {
+        ESP_LOGI("bump", "%4.0f mg  x %5.0f  y %5.0f  z %5.0f  %s", (double)t->bump_mg, (double)t->bump_d_mg[0],
+                 (double)t->bump_d_mg[1], (double)t->bump_d_mg[2], t->jolts != jolts ? "TAP-SIZED" : "too small");
+    }
+    jolts = t->jolts;
+    t->bump_mg = 0.0f;
+}
+
 static void pipeline_main(void *arg)
 {
     (void)arg;
@@ -33,6 +53,7 @@ static void pipeline_main(void *arg)
             s_stats = pipe_stats(&s_pipe);
             taskEXIT_CRITICAL(&s_mux);
         } while (n == STEP_SAMPLES);
+        log_bumps();
         vTaskDelay(pdMS_TO_TICKS(PERIOD_MS));
     }
 }

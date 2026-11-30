@@ -7,6 +7,7 @@
 
 #include "audio_task.h"
 #include "driver/usb_serial_jtag_vfs.h"
+#include "esp_system.h"
 #include "esp_timer.h"
 #include "storage_esp.h"
 #include "bench_gyro_fs.h"
@@ -63,8 +64,13 @@ static void cmd_status(const diag_request_t *req, diag_print_t print, void *ctx)
     printf_out(print, ctx, "mic check %d  frames %lu  clipped %lu  triggers %lu (lost %lu, to core %lu)\n",
                (int)a.format, (unsigned long)a.frames, (unsigned long)a.clipped, (unsigned long)a.triggers,
                (unsigned long)a.lost, (unsigned long)p.mic_triggers);
-    printf_out(print, ctx, "ble %s, MTU %u, shots %s\n", link_ble_connected() ? "connected" : "advertising",
-               (unsigned)link_ble_mtu(), link_ble_subscribed(TB_CHAR_SHOTS) ? "subscribed" : "not subscribed");
+    printf_out(print, ctx, "ble %s, MTU %u, subscribed: shots %d status %d pose %d, buffers free %lu (min %lu)\n",
+               link_ble_connected() ? "connected" : "advertising", (unsigned)link_ble_mtu(),
+               link_ble_subscribed(TB_CHAR_SHOTS), link_ble_subscribed(TB_CHAR_STATUS),
+               link_ble_subscribed(TB_CHAR_POSE), (unsigned long)link_ble_free_buffers(),
+               (unsigned long)link_ble_min_free_buffers());
+    printf_out(print, ctx, "heap free %lu (min %lu)\n", (unsigned long)esp_get_free_heap_size(),
+               (unsigned long)esp_get_minimum_free_heap_size());
     print_stacks(print, ctx);
 }
 

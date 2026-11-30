@@ -1,0 +1,40 @@
+id: tip.late_fade
+title: Swing slows late in a session
+strokes: [all, forehand, backhand, serve, volley]
+kind: issue
+priority: 7
+when:
+  - { stat: fade_pct, op: ">=", value: 5 }
+cause: "Swing speed falls late in a session, usually from tiredness."
+fix: "Play shorter sets with more rest, and build leg strength and endurance."
+cue:
+  new: "Your swing gets {fade_pct} slower after shot {fade_after_shot}. Take a short rest every so often."
+  club: "Swing speed drops {fade_pct} after shot {fade_after_shot}. Play shorter sets with rest in between."
+  pro: "Swing speed falls {fade_pct} after shot {fade_after_shot}. Shorten sets and add leg endurance work."
+target:
+  stat: fade_pct
+  goal: 3
+  unit: percent
+  provenance: assumed
+  noun: { new: "how much your swing slows late", club: "your late-session fade", pro: "the late-session drop" }
+  cue:
+    new: "Aim to keep your swing speed within {target_goal} of where it started."
+    club: "Target: keep the late drop under {target_goal}."
+    pro: "Target: hold late-session drop under {target_goal}."
+coached:
+  new:
+    change: "Play shorter sets and rest between them. Stop a set when your swing feels slow."
+    feel: "Your last hits in a set should feel as fast as the first."
+    check: "The swing speed line in Insights should stay level through the session."
+  club:
+    change: "Play shorter sets with full rest in between, and stop a set when your swing speed drops."
+    feel: "Late in a set your legs should still feel springy."
+    check: "The swing speed line in Insights should stay level through a session."
+  pro:
+    change: "Cap set length before the drop begins and add leg endurance work away from the court."
+    feel: "Footwork should stay active late in the set."
+    check: "Track the late-session drop across sessions. It should shrink."
+drill_focus: late_fade
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

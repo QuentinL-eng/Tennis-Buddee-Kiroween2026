@@ -5,11 +5,14 @@ import SwiftUI
 struct HomeView: View {
     let content: HomeContent
     var speedUnit: SpeedUnit = .mph
+    /// Set while a session records: the start button then opens it instead of starting another.
+    var liveSession: (startedAt: Date, swings: Int)?
     var onStartSession: () -> Void = {}
     var onOpenProfile: () -> Void = {}
     var onViewInsights: () -> Void = {}
     var onSeeAllSessions: () -> Void = {}
     var onOpenSession: () -> Void = {}
+    var onAskCoach: () -> Void = {}
     var onOpenRacket: () -> Void = {}
 
     var body: some View {
@@ -26,6 +29,8 @@ struct HomeView: View {
                     .accessibilityHint("Opens racket settings")
                 startButton
                     .padding(.top, 14)
+                coachButton
+                    .padding(.top, 10)
                 SectionHeading(title: "This week", linkTitle: "View insights", action: onViewInsights)
                 metricGrid
                 SectionHeading(title: "Recent session", linkTitle: "See all", action: onSeeAllSessions)
@@ -101,18 +106,24 @@ struct HomeView: View {
     private var startButton: some View {
         Button(action: onStartSession) {
             HStack(spacing: 13) {
-                Image(systemName: "play.fill")
+                Image(systemName: liveSession == nil ? "play.fill" : "waveform")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Theme.Palette.limeDeep)
                     .frame(width: 49, height: 49)
                     .background(Circle().fill(Theme.Palette.inkOnDark))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Start a session")
+                    Text(liveSession == nil ? "Start a session" : "Session running")
                         .font(Theme.Fonts.button)
                         .foregroundStyle(Theme.Palette.ink)
-                    Text(content.racket.isConnected
-                         ? (content.racket.isSimulated ? "Simulated racket is ready" : "Your racket is ready")
-                         : "Racket not connected, tap to connect")
+                    Group {
+                        if let live = liveSession {
+                            Text("\(live.swings) swing\(live.swings == 1 ? "" : "s") · \(Text(live.startedAt, style: .timer)) · tap to open")
+                        } else {
+                            Text(content.racket.isConnected
+                                 ? (content.racket.isSimulated ? "Simulated racket is ready" : "Your racket is ready")
+                                 : "Racket not connected, tap to connect")
+                        }
+                    }
                         .font(Theme.Fonts.caption)
                         .foregroundStyle(Theme.Palette.limeDeep)
                 }
@@ -133,6 +144,39 @@ struct HomeView: View {
             .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: Coach
+
+    private var coachButton: some View {
+        Button(action: onAskCoach) {
+            HStack(spacing: 13) {
+                Image(systemName: "sparkle")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(MetricAccent.lime.foreground)
+                    .frame(width: 49, height: 49)
+                    .background(Circle().fill(MetricAccent.lime.background))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ask your coach")
+                        .font(Theme.Fonts.button)
+                        .foregroundStyle(Theme.Palette.ink)
+                    Text("On-device AI that reads your shots")
+                        .font(Theme.Fonts.caption)
+                        .foregroundStyle(Theme.Palette.inkMuted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Theme.Palette.ink)
+            }
+            .padding(.leading, 11)
+            .padding(.trailing, 18)
+            .padding(.vertical, 10)
+            .cardSurface(cornerRadius: Theme.Radius.button)
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.coach")
     }
 
     // MARK: This week

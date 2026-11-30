@@ -1,0 +1,31 @@
+id: tip.speed_up
+title: Ball speed is up
+strokes: [all, forehand, backhand, serve, volley]
+kind: praise
+priority: 3
+when:
+  - { stat: ball_change_pct, op: ">=", value: 5 }
+cause: "Ball speed is higher than the period before. This is progress worth keeping."
+fix: "Keep the current routine and check that contact stays in the middle of the strings."
+cue:
+  new: "Good news: your ball speed is up {ball_change} from before. Keep doing what you are doing."
+  club: "Ball speed is up {ball_change} from the period before. Keep your routine and keep hitting the middle of the strings."
+  pro: "Ball speed is up {ball_change} on the previous period. Keep the routine and watch contact quality."
+measure: { metric: ball_speed, best: "your fastest shots", worst: "your slowest shots" }
+coached:
+  new:
+    change: "Keep the same routine and keep your legs working."
+    feel: "Stay loose in your hand and arm as the ball gets faster."
+    check: "Watch that your hits stay in the middle of the strings while the ball gets faster."
+  club:
+    change: "Keep your routine and keep your legs working."
+    feel: "Stay relaxed as the pace goes up."
+    check: "Watch that your sweet-spot rate holds while the ball speed rises."
+  pro:
+    change: "Keep the routine and protect contact quality as pace rises."
+    feel: "Stay loose through the swing."
+    check: "Watch the sweet-spot rate as ball speed climbs."
+drill_focus: consistency
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

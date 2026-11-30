@@ -7,6 +7,7 @@
 #include <stdint.h>
 
 #include "crashlog.h"
+#include "extension.h"
 #include "fwconfig.h"
 #include "kvstore.h"
 #include "lsm6dsv320x.h"
@@ -21,6 +22,7 @@ typedef struct {
     fwconfig_t *config;
     crash_boot_t boot;
     const lsm_t *imu;       /* read-only: reinit count for Status */
+    ext_store_t *ext;       /* the raw sample store the sampling task fills (raw_debug extension, capture CAP-37) */
 } link_task_cfg_t;
 
 bool link_task_start(const link_task_cfg_t *cfg, unsigned priority);

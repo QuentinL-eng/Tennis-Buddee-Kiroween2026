@@ -9,10 +9,12 @@ final class RacketStore {
     private(set) var linkState: LinkState = .idle
     private(set) var status: Status?
     private(set) var orientation = Orientation()
-    private(set) var lastTap: (gesture: Int, at: Date)?
+    private(set) var lastTap: (tap: RacketTap, at: Date)?
     private(set) var lastCommandResult: String?
     private(set) var crashLogText: String?
     private(set) var simulatorError: String?
+    /// Recent Bluetooth events from the real link, newest last (Racket tab, Diagnostics).
+    private(set) var bluetoothLog: [String] = []
 
     @ObservationIgnored private var link: (any RacketLink)?
     @ObservationIgnored private var delivery: ShotDelivery?
@@ -21,7 +23,7 @@ final class RacketStore {
     @ObservationIgnored private let fixtures: [Data]
     /// Called with each newly saved shot.
     @ObservationIgnored var saveShot: ((Shot, Bool) throws -> Void)?
-    @ObservationIgnored var onTap: ((Int) -> Void)?
+    @ObservationIgnored var onTap: ((RacketTap) -> Void)?
     /// Receives raw debug blocks while a calibration or recording runs.
     @ObservationIgnored var rawSink: ((RawBlock) -> Void)?
 
@@ -107,7 +109,10 @@ final class RacketStore {
     }
 
     func simulateSwing() { (link as? SimulatedRacketLink)?.swing() }
-    func simulateTap(_ count: Int) { (link as? SimulatedRacketLink)?.tap(TapGesture(rawValue: UInt8(count)) ?? .single) }
+    func simulateTap(_ count: Int, side: RacketTap.Side = .face) {
+        (link as? SimulatedRacketLink)?.tap(TapGesture(rawValue: UInt8(count)) ?? .single,
+                                            side: side == .face ? .face : side == .edge ? .edge : .unknown)
+    }
 
     func send(_ command: RacketCommand) {
         do {
@@ -142,6 +147,7 @@ final class RacketStore {
         } else {
             let ble = BLERacketLink(rememberedId: settings.rememberedRacketId)
             ble.onPairingChange = { [weak self] id in self?.settings.setRememberedRacketId(id) }
+            ble.onEvent = { [weak self, weak ble] _ in self?.bluetoothLog = ble?.events ?? [] }
             newLink = ble
         }
         let delivery = ShotDelivery(savedShotIds: saved, save: { [weak self] shot in
@@ -164,8 +170,11 @@ final class RacketStore {
                                       z: Double(pose.q[3]))
         case .pose: break
         case .tap(let t):
-            lastTap = (Int(t.gesture.rawValue), Date())
-            onTap?(Int(t.gesture.rawValue))
+            let tap = RacketTap(count: Int(t.gesture.rawValue),
+                                side: t.side == .face ? .face : t.side == .edge ? .edge : .unknown,
+                                uptimeMs: t.uptimeMs)
+            lastTap = (tap, Date())
+            onTap?(tap)
         case .rawBlock(let b): rawSink?(b)
         case .commandResponse(let r):
             lastCommandResult = r.result == .ok ? "Racket: OK" : "Racket refused: \(r.result)"

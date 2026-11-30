@@ -80,3 +80,23 @@ final class MatchRecord {
         self.playerId = playerId
     }
 }
+
+/// One check of a coach tip's stat for one stroke on one day (CV-10): what the tip was about and where it stood. The next
+/// check compares with the last one from an earlier day, so progress is code-made numbers, never a guess.
+@Model
+final class TipCheckRecord {
+    var id = UUID()
+    var tipId = ""
+    /// `ToolStroke.rawValue`.
+    var stroke = ""
+    var day = Date()
+    /// The tip target's stat in its own unit (cm, percent or rpm).
+    var value = 0.0
+
+    init(tipId: String, stroke: String, day: Date, value: Double) {
+        self.tipId = tipId
+        self.stroke = stroke
+        self.day = day
+        self.value = value
+    }
+}

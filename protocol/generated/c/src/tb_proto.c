@@ -1,5 +1,5 @@
 /* GENERATED, DO NOT EDIT. Source: protocol/racket.proto.yaml
- * schema sha256 5df9a2709ffa7542ec533c3027a1f8cb78c68ef1c8f08c55f52fe39241dbb9fe
+ * schema sha256 7bd8a87cdeaf6b6f2acd9c9638b3c4905b9d160a8f177fabed51387970a401f2
  * Regenerate with `make protocol`. */
 #include "tb_proto/tb_proto.h"
 
@@ -492,6 +492,8 @@ int tb_tap_event_encode(const tb_tap_event_t *m, uint8_t *buf, size_t cap, size_
     put_u32(w, m->tap_id);
     if (!tb_tap_gesture_valid((uint32_t)m->gesture)) return TB_ERR_ENUM;
     put_u8(w, (uint8_t)m->gesture);
+    if (!tb_tap_side_valid((uint32_t)m->side)) return TB_ERR_ENUM;
+    put_u8(w, (uint8_t)m->side);
     put_u32(w, m->uptime_ms);
     (void)rc;
     if (w->err != TB_OK) return w->err;
@@ -511,6 +513,9 @@ int tb_tap_event_decode(tb_tap_event_t *m, const uint8_t *buf, size_t len)
     { uint8_t raw; if ((rc = get_u8(r, &raw)) != TB_OK) return rc;
       if (!tb_tap_gesture_valid(raw)) return TB_ERR_ENUM;
       m->gesture = (tb_tap_gesture_t)raw; }
+    { uint8_t raw; if ((rc = get_u8(r, &raw)) != TB_OK) return rc;
+      if (!tb_tap_side_valid(raw)) return TB_ERR_ENUM;
+      m->side = (tb_tap_side_t)raw; }
     if ((rc = get_u32(r, &m->uptime_ms)) != TB_OK) return rc;
     return r->n == r->len ? TB_OK : TB_ERR_LONG;
 }

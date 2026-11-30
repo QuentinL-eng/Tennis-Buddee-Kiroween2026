@@ -1,0 +1,41 @@
+id: tip.speed_down
+title: Ball speed is down
+strokes: [all, forehand, backhand, serve, volley]
+kind: issue
+priority: 6
+when:
+  - { stat: ball_change_pct, op: "<=", value: -5 }
+cause: "Ball speed is lower than the period before, which can come from tiredness, a tight grip or swinging with the arm only."
+fix: "Relax the grip and use the legs and body turn."
+cue:
+  new: "Your ball speed is down {ball_change} from before. Relax your hand and use your legs and body, not just your arm."
+  club: "Ball speed is down {ball_change} from the period before. Loosen your grip and use your legs and hips."
+  pro: "Ball speed is down {ball_change} on the previous period. Check grip tension and lower-body drive."
+target:
+  stat: ball_change_pct
+  goal: 0
+  unit: percent
+  provenance: assumed
+  noun: { new: "your ball speed against before", club: "your ball speed against before", pro: "ball speed against the period before" }
+  cue:
+    new: "Aim to get your ball speed back to where it was before."
+    club: "Target: get ball speed back to the level of the period before."
+    pro: "Target: recover the lost ball speed."
+measure: { metric: ball_speed, best: "your fastest shots", worst: "your slowest shots" }
+coached:
+  new:
+    change: "Loosen your grip and use your legs and body to power the swing, not just your arm."
+    feel: "Your hand should feel relaxed, like you are holding a small bird."
+    check: "Your ball speed in the app should come back up over your next shots."
+  club:
+    change: "Loosen your grip and push from the legs and hips through the swing."
+    feel: "Your forearm should feel loose and the power should start from the ground."
+    check: "Your ball speed in the app should climb back over your next shots."
+  pro:
+    change: "Check grip pressure and lower-body drive. Let the racket accelerate through contact."
+    feel: "The swing should feel like it starts from the ground."
+    check: "Track ball speed on your next shots against the period before."
+drill_focus: consistency
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

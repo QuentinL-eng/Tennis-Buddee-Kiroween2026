@@ -33,13 +33,30 @@ struct RootView: View {
             Tab("Insights", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.insights) {
                 NavigationStack { InsightsView(stores: stores) }
             }
-            Tab("Racket", systemImage: "tennis.racket", value: AppTab.racket) {
-                NavigationStack { RacketView(stores: stores) }
+            Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
+                NavigationStack(path: $router.settingsPath) {
+                    SettingsView(stores: stores)
+                        .navigationDestination(for: SettingsRoute.self) { route in
+                            switch route {
+                            case .racket: RacketView(stores: stores)
+                            case .calibrate: CalibrationView(stores: stores)
+                            case .taps: TapTestView(stores: stores)
+                            case .recordings: RecorderView(stores: stores)
+                            case .coach: CoachSettingsView(stores: stores)
+                            }
+                        }
+                }
             }
         }
         .tint(Theme.Palette.limeDeep)
+        .preferredColorScheme(.light)
         .sheet(isPresented: $router.showPlayers) {
             NavigationStack { PlayersView(stores: stores) }
+                .preferredColorScheme(.light)
+        }
+        .sheet(item: $router.coach) { req in
+            CoachView(stores: stores, request: req)
+                .preferredColorScheme(.light)
         }
         .onChange(of: stores.session.revision) { stores.refreshDerived() }
     }
@@ -54,6 +71,8 @@ struct HomeScreen: View {
             content: HomeContent(today: Date(), player: stores.players.active, racket: stores.racket.racketStatus,
                                  week: stores.insights.week, recentSession: stores.history.sessions.first),
             speedUnit: stores.settings.speedUnit,
+            liveSession: stores.session.isRecording
+                ? (Date().addingTimeInterval(-stores.session.elapsed()), stores.session.liveShots.count) : nil,
             onStartSession: {
                 stores.session.start(simulated: stores.racket.isSimulated)
                 if !stores.racket.isConnected { stores.racket.connect() }
@@ -65,7 +84,11 @@ struct HomeScreen: View {
             onOpenSession: {
                 if let s = stores.history.sessions.first { stores.router.homePath.append(.session(s.id)) }
             },
-            onOpenRacket: { stores.router.tab = .racket }
+            onAskCoach: { stores.router.askCoach() },
+            onOpenRacket: {
+                stores.router.settingsPath = [.racket]
+                stores.router.tab = .settings
+            }
         )
         .hiddenNavigationBar()
     }

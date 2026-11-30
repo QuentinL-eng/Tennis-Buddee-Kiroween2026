@@ -1,6 +1,7 @@
+import AgentKit
 import SwiftUI
 
-/// Live session (APP-10): 3D racket at the pose rate, start/stop, the last shot and the session's shots.
+/// Live session (APP-10): the racket in 3D, session timer and counts, start/stop, the last shot, the session's shots.
 struct LiveView: View {
     let stores: AppStores
     @State private var reference = Orientation()
@@ -10,77 +11,123 @@ struct LiveView: View {
     private var unit: SpeedUnit { stores.settings.speedUnit }
 
     var body: some View {
-        List {
-            Section {
-                connection
-                RacketPoseView(orientation: racket.orientation.relative(to: reference))
-                    .frame(height: 220)
-                    .listRowBackground(Theme.Palette.forest.opacity(0.06))
-                Button("Recenter 3D view", systemImage: "scope") { reference = racket.orientation.headingOnly }
-                    .accessibilityIdentifier("live.recenter")
-                if racket.isSimulated && racket.isConnected {
-                    Button("Simulate swing", systemImage: "figure.tennis") { racket.simulateSwing() }
-                        .accessibilityIdentifier("live.simulateSwing")
-                }
-            }
-            Section("Session") {
-                stats
-                if session.isRecording {
-                    Button("Finish & save", systemImage: "stop.fill", role: .destructive) { session.stop() }
-                        .accessibilityIdentifier("live.stop")
-                } else {
-                    Button("Start session", systemImage: "play.fill") { session.start(simulated: racket.isSimulated) }
-                        .accessibilityIdentifier("live.start")
-                }
-            }
+        Screen("Live", eyebrow: session.isRecording ? "Session running" : "Ready when you are") {
+            racketCard
+            if let d = session.drill { drillCard(d).padding(.top, 14) }
+            sessionButton.padding(.top, 14)
+            stats.padding(.top, 10)
             if let last = session.lastShot {
-                Section("Last shot") { ShotNumbers(shot: last, speedUnit: unit) }
+                SectionTitle("Last shot")
+                LastShotCard(shot: last, speedUnit: unit) {
+                    stores.router.askCoach("What happened on my last shot and what should I change?")
+                }
             }
             if !session.liveShots.isEmpty {
-                Section("Shots this session") {
+                SectionTitle("This session", trailing: "\(session.liveShots.count) shots")
+                VStack(spacing: 10) {
                     ForEach(session.liveShots.reversed()) { ShotRow(shot: $0, speedUnit: unit) }
                 }
             }
         }
-        .navigationTitle("Live")
     }
 
-    @ViewBuilder private var connection: some View {
-        HStack {
-            Circle().fill(racket.isConnected ? Theme.Palette.limeBright : Theme.Palette.amber).frame(width: 10)
-            Text(racket.stateText).font(Theme.Fonts.caption)
-            Spacer()
-            if !racket.isConnected {
-                Button("Connect") { racket.connect() }
-                    .buttonStyle(.bordered)
-                    .accessibilityIdentifier("live.connect")
+    private var racketCard: some View {
+        FeatureCard(padding: 18) {
+            HStack {
+                StatusPill(title: racket.isConnected ? (racket.isSimulated ? "SIMULATED RACKET" : "RACKET CONNECTED")
+                                                     : "RACKET NOT CONNECTED",
+                           dotColor: racket.isConnected ? Theme.Palette.limeBright : Theme.Palette.amber)
+                Spacer()
+                Button {
+                    reference = racket.orientation.headingOnly
+                } label: {
+                    Image(systemName: "scope").font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(Theme.Palette.limeOnDark)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(Theme.Palette.limeOnDark.opacity(0.12)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Recenter 3D view")
+                .accessibilityIdentifier("live.recenter")
             }
+            RacketPoseView(orientation: racket.orientation.relative(to: reference))
+                .frame(height: 230)
+            if !racket.isConnected {
+                Button("Connect racket") { racket.connect() }
+                    .buttonStyle(LimeButtonStyle())
+                    .accessibilityIdentifier("live.connect")
+            } else if racket.isSimulated {
+                Button {
+                    racket.simulateSwing()
+                } label: {
+                    Label("Simulate swing", systemImage: "figure.tennis")
+                }
+                .buttonStyle(LimeButtonStyle())
+                .accessibilityIdentifier("live.simulateSwing")
+            }
+        }
+    }
+
+    /// The coach drill being played and its progress toward the target (CO-8).
+    private func drillCard(_ d: Drill) -> some View {
+        let goal = d.reps * d.sets
+        return Card(padding: 16) {
+            HStack {
+                Text("DRILL").font(Theme.Fonts.eyebrow).tracking(1.4).foregroundStyle(Theme.Palette.inkMuted)
+                Spacer()
+                Button("End drill") { session.endDrill() }
+                    .buttonStyle(.plain).font(Theme.Fonts.link).foregroundStyle(Theme.Palette.limeDeep)
+                    .accessibilityIdentifier("live.endDrill")
+            }
+            Text(d.title).font(Theme.Fonts.sectionTitle).foregroundStyle(Theme.Palette.ink).padding(.top, 4)
+            Text("Target: " + d.target).font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted)
+            ProgressView(value: Double(min(session.drillCount, goal)), total: Double(goal))
+                .tint(Theme.Palette.limeDeep).padding(.top, 10)
+            Text(session.drillDone ? "Done! Great work." : "\(session.drillCount) of \(goal)")
+                .font(Theme.Fonts.rowTitle).foregroundStyle(session.drillDone ? Theme.Palette.limeDeep : Theme.Palette.ink)
+                .padding(.top, 6)
+                .accessibilityIdentifier("live.drillProgress")
+        }
+    }
+
+    @ViewBuilder private var sessionButton: some View {
+        if session.isRecording {
+            Button {
+                session.stop()
+            } label: {
+                Label("Finish & save", systemImage: "stop.fill")
+            }
+            .buttonStyle(SoftButtonStyle(destructive: true))
+            .accessibilityIdentifier("live.stop")
+        } else {
+            Button {
+                session.start(simulated: racket.isSimulated)
+            } label: {
+                Label("Start session", systemImage: "play.fill")
+            }
+            .buttonStyle(LimeButtonStyle(tall: true))
+            .accessibilityIdentifier("live.start")
         }
     }
 
     private var stats: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
-            HStack {
-                stat("Time", elapsed(ctx.date))
-                stat("Swings", "\(session.liveShots.count)")
-                stat("Last", session.lastShot.flatMap { $0.analysed ? unit.format($0.swingSpeed) : nil }
-                    .map { "\($0) \(unit.label)" } ?? "--")
-                stat("Sweet", session.sweetSpotRate.map { "\(Int(($0 * 100).rounded()))%" } ?? "--")
+            let columns = [GridItem(.flexible(), spacing: Theme.Spacing.gridGap),
+                           GridItem(.flexible(), spacing: Theme.Spacing.gridGap),
+                           GridItem(.flexible(), spacing: Theme.Spacing.gridGap)]
+            LazyVGrid(columns: columns, spacing: Theme.Spacing.gridGap) {
+                StatTile(label: "Time", value: elapsed(ctx.date))
+                StatTile(label: "Swings", value: "\(session.liveShots.count)")
+                StatTile(label: "Sweet spot", value: session.sweetSpotRate.map { "\(Int(($0 * 100).rounded()))" } ?? "--",
+                         unit: session.sweetSpotRate == nil ? "" : "%")
             }
         }
-    }
-
-    private func stat(_ label: String, _ value: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(Theme.Fonts.sectionTitle).foregroundStyle(Theme.Palette.ink).monospacedDigit()
-            Text(label).font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted)
-        }
-        .frame(maxWidth: .infinity)
     }
 
     private func elapsed(_ now: Date) -> String {
         guard let start = session.activeStartedAt else { return "--" }
         let s = Int(now.timeIntervalSince(start))
-        return String(format: "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+                         : String(format: "%d:%02d", s / 60, s % 60)
     }
 }

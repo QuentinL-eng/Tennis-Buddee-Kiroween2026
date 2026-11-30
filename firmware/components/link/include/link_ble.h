@@ -36,6 +36,8 @@ bool link_ble_start(const link_ble_cfg_t *cfg);
 link_ble_send_t link_ble_send(tb_char_t ch, const uint8_t *msg, size_t len);
 bool link_ble_connected(void);
 bool link_ble_subscribed(tb_char_t ch);
+uint32_t link_ble_free_buffers(void); /* free BLE message buffers: the extension leaves RK_EXT_RESERVED_BUFFERS of them */
+uint32_t link_ble_min_free_buffers(void); /* fewest free buffers seen since boot (diag) */
 uint16_t link_ble_mtu(void);           /* negotiated ATT MTU (23 until exchanged) */
 
 #endif /* LINK_BLE_H */

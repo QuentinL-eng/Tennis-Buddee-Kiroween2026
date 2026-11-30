@@ -1,0 +1,74 @@
+# Tip library settings: the single source for how `diagnose` picks tips (requirements CQ-4, CQ-5, CQ-7).
+# Read by agent/gen_tips.py, which writes agent/generated/swift/AgentTools/AgentTips.swift and
+# agent/generated/python/tb_agent_tips.py. Thresholds sit in each tip's `when` list; all start as `assumed`
+# (provenance in the tip file) until a calibration or a coach confirms them (principle 7, honest data).
+
+version: 1
+
+# A tip is only given when the stroke has at least this many shots in the last 30 days (assumed).
+min_shots: 20
+# At most this many tips come back from one diagnose call, highest priority first (assumed).
+max_tips: 2
+
+# The stats a `when` rule may use. Code makes them from stored shots; the model never sees them.
+stats:
+  shots: { unit: count, meaning: "shots of this stroke in the last 30 days" }
+  sweet_pct: { better: higher, unit: percent, scale: 10, meaning: "share of shots on the sweet spot" }
+  along_signed_cm: { better: nearer, unit: cm, scale: 1.0, meaning: "average hit along the racket, plus toward the tip, minus toward the throat" }
+  across_abs_cm: { better: lower, unit: cm, scale: 1.0, meaning: "how far from the centre line the average hit is, always plus" }
+  spin_rpm: { better: higher, unit: rpm, scale: 200, meaning: "average ball spin" }
+  flat_pct: { better: lower, unit: percent, scale: 10, meaning: "share of shots typed flat (no spin)" }
+  fade_pct: { better: lower, unit: percent, scale: 3, meaning: "how much swing speed drops late in a session, 0 when it holds up" }
+  ball_change_pct: { better: higher, unit: percent, scale: 3, meaning: "change in average ball speed against the period before, relative" }
+  spread_pct: { better: lower, unit: percent, scale: 5, meaning: "spread of ball speed (standard deviation over the mean)" }
+
+# Gap score (CV-1): how far a player's number is past a rule's threshold, in `scale` units. The biggest gap leads.
+# `scale` is the size of one clear step in that stat (assumed until a coach or data confirms it).
+
+# The "near the middle" drill counts a hit when it lands within this distance of the sweet spot (CV-9). Assumed.
+drill:
+  near_middle_cm: 2.0
+  provenance: assumed
+
+ops: ["<", "<=", ">", ">="]
+
+# Best-vs-worst compare (CV-4, CV-5): the player's best fifth of shots against the worst fifth, on the tip's metric.
+# A gap smaller than `floor` is noise and is never reported. Floors are wide and `assumed` until fitted from recorded
+# sessions (the spread of one player's repeated swings), so the coach says less rather than something false.
+compare:
+  min_shots: 30
+  fraction: 0.2
+  max_reported: 2
+  quantities:
+    swing_speed: { unit: "m/s", floor: 1.5, label: "swing speed", up: "faster", down: "slower", provenance: assumed }
+    swing_path: { unit: deg, floor: 4.0, label: "swing path", up: "steeper from low to high", down: "flatter", provenance: assumed }
+    face_angle: { unit: deg, floor: 4.0, label: "racket face angle", up: "more open", down: "more closed", provenance: assumed }
+    ball_spin: { unit: rpm, floor: 250.0, label: "spin on the ball", up: "higher", down: "lower", provenance: assumed }
+# What a tip's metric ranks shots by. "lower" means a smaller value is better.
+metrics:
+  along_abs: { better: lower }
+  across_abs: { better: lower }
+  distance: { better: lower }
+  spin: { better: higher }
+  ball_speed: { better: higher }
+
+# Placeholders a cue may use. They are the fact names of the `diagnose` tool in agent/tools.yaml.
+placeholders:
+  - shots
+  - sweet_pct
+  - along_cm
+  - across_cm
+  - spin_rpm
+  - flat_pct
+  - fade_pct
+  - fade_after_shot
+  - ball_change
+  - spread_pct
+  - along_dir
+  - across_dir
+  - target_change
+  - target_goal
+  - gap1_by
+  - gap2_by
+  - prev_value
+  - now_value

@@ -1,0 +1,41 @@
+id: tip.low_spin
+title: Little spin on the ball
+strokes: [forehand, backhand]
+kind: issue
+priority: 6
+when:
+  - { stat: spin_rpm, op: "<", value: 1000 }
+cause: "The racket moves mostly forward through the ball instead of low to high, so little spin is made."
+fix: "Swing from low to high and brush up the back of the ball with a relaxed wrist."
+cue:
+  new: "Your shots have little spin, about {spin_rpm}. Swing from low to high, like brushing up the back of the ball."
+  club: "Average spin is {spin_rpm}. Brush up the back of the ball with a low-to-high swing for more topspin."
+  pro: "Mean spin is {spin_rpm}. Steepen the swing path from low to high and let the racket release through contact."
+target:
+  stat: spin_rpm
+  goal: 1200
+  unit: rpm
+  provenance: assumed
+  noun: { new: "the spin on your shots", club: "your average spin", pro: "mean spin" }
+  cue:
+    new: "Aim for about {target_goal} of spin on the ball."
+    club: "Target: raise your average spin to {target_goal}."
+    pro: "Target: lift mean spin to {target_goal}."
+measure: { metric: spin, best: "shots with the most spin", worst: "shots with the least spin" }
+coached:
+  new:
+    change: "Start with the racket low and swing up to finish high, brushing up the back of the ball."
+    feel: "It should feel like brushing the ball upward and not pushing it forward."
+    check: "The spin number in the app should climb over your next shots."
+  club:
+    change: "Drop the racket head below the ball, then swing up and across, finishing high over your shoulder."
+    feel: "You should feel the strings brush up the back of the ball."
+    check: "Your average spin in the app should climb over your next shots."
+  pro:
+    change: "Increase the low-to-high path and let the racket release freely. Keep the wrist relaxed."
+    feel: "The head should accelerate upward through contact."
+    check: "Track mean spin and swing path on your next shots."
+drill_focus: topspin
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

@@ -13,6 +13,7 @@
 #include "freertos/task.h"
 #include "fw_version.h"
 #include "link_ble.h"
+#include "link_ext.h"
 #include "link_sm.h"
 #include "rk/version.h"
 #include "sampling_task.h"
@@ -29,6 +30,7 @@ static storage_t s_flash;
 static backlog_t s_backlog;
 static link_sm_t s_link;
 static uint32_t s_last_erase_ms; /* link task only */
+static link_ext_t s_ext;
 static shots_clock_t s_clock;
 static cmd_ctx_t s_cmd;
 static evq_t s_cmdq;
@@ -56,12 +58,31 @@ static StackType_t s_stack[6144 / sizeof(StackType_t)];
 
 static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 
+static uint32_t s_tx_budget; /* shot packets still allowed this loop (link task only) */
+
 static int tx_shots(void *ctx, const uint8_t *msg, size_t len)
 {
     (void)ctx;
+    /* Shot traffic leaves RK_LINK_ATT_RESERVED_BUFFERS free for the app's own requests. Without it a backlog of 91
+     * shots took every buffer the moment the app subscribed, its Status read and subscriptions then failed
+     * (NimBLE ble_att_svr_pkt rc=6, out of memory), the app timed out and reconnected, and no data ever arrived
+     * (bench 2026-11-22). A refused send is retried by link_sm. */
+    if (link_ble_free_buffers() <= (uint32_t)RK_LINK_ATT_RESERVED_BUFFERS) return 1;
+    /* At most RK_LINK_PACKETS_PER_STEP per loop: link_sm sends a whole shot (~25 packets) in one poll otherwise,
+     * and while a backlog drains that burst starves the app's own ATT requests (bench 2026-11-22). */
+    if (s_tx_budget == 0) return 1;
+    s_tx_budget--;
     const link_ble_send_t r = link_ble_send(TB_CHAR_SHOTS, msg, len);
     if (r == LINK_BLE_TOO_LONG) ESP_LOGE(TAG, "message of %u bytes does not fit MTU %u", (unsigned)len, link_ble_mtu());
     return r == LINK_BLE_SENT ? 0 : 1;
+}
+
+/* Extension traffic: only while more than RK_EXT_RESERVED_BUFFERS BLE buffers are free, so queued raw blocks can
+ * never fill the pool a shot packet, ack, pose or status message needs (CAP-41). */
+static int tx_raw(void *ctx, const uint8_t *msg, size_t len)
+{
+    if (link_ble_free_buffers() <= (uint32_t)RK_EXT_RESERVED_BUFFERS) return 1;
+    return tx_shots(ctx, msg, len);
 }
 
 static void send_status_msg(const uint8_t *msg, size_t len)
@@ -134,6 +155,8 @@ static void on_window(const pipe_event_t *ev)
         return;
     }
     const int st = backlog_put(&s_backlog, ctx.shot_id, s_payload, (uint32_t)len);
+    /* the shot is stored for delivery: from here the raw extension may use the spare link time around it */
+    if (s_cmd.mode == TB_MODE_RAW_DEBUG && s_cfg.ext != NULL) link_ext_on_window(&s_ext, s_cfg.ext, w->impact.sample_index);
     s_last_compute_us = (uint32_t)(esp_timer_get_time() - t0);
     ESP_LOGI(TAG, "shot %08lx stored (%d bytes, backlog %d)", (unsigned long)ctx.shot_id, len, st);
 }
@@ -142,6 +165,7 @@ static void on_event(const pipe_event_t *ev)
 {
     switch (ev->kind) {
     case PIPE_EV_IMPACT: {
+        if (s_cfg.ext != NULL) link_ext_on_impact(&s_ext, s_cfg.ext); /* the old extension ends, the new shot comes first */
         taskENTER_CRITICAL(&s_mux);
         const uint32_t n = ++s_hits;
         taskEXIT_CRITICAL(&s_mux);
@@ -161,18 +185,25 @@ static void on_event(const pipe_event_t *ev)
         for (size_t i = 0; i < 4; i++) tb_pose_q_set_si(&p, i, q[i]);
         uint8_t buf[TB_POSE_MAX_SIZE];
         size_t n = 0;
-        if (tb_pose_encode(&p, buf, sizeof buf, &n) == TB_OK) (void)link_ble_send(TB_CHAR_POSE, buf, n); /* lossy */
+        /* lossy, and only while the reserve is free: a pose stream the radio cannot drain must never take the
+         * buffers that ATT replies (the status read, subscriptions) need */
+        if (tb_pose_encode(&p, buf, sizeof buf, &n) == TB_OK &&
+            link_ble_free_buffers() > (uint32_t)RK_EXT_RESERVED_BUFFERS) {
+            (void)link_ble_send(TB_CHAR_POSE, buf, n);
+        }
         break;
     }
     case PIPE_EV_TAP: {
         /* FW-12: a handle tap gesture. Lossy (no backlog): a tap only means something while the app is listening */
-        tb_tap_event_t te = { .tap_id = s_tap_id++, .gesture = (tb_tap_gesture_t)ev->u.tap.count };
+        tb_tap_event_t te = { .tap_id = s_tap_id++, .gesture = (tb_tap_gesture_t)ev->u.tap.count,
+                              .side = (tb_tap_side_t)ev->u.tap.side };
         (void)sampling_task_uptime_ms_of(ev->u.tap.last_tap_index, &te.uptime_ms);
         uint8_t buf[TB_TAP_EVENT_MAX_SIZE];
         size_t n = 0;
         const bool sent = tb_tap_event_encode(&te, buf, sizeof buf, &n) == TB_OK &&
                           link_ble_send(TB_CHAR_SHOTS, buf, n) == LINK_BLE_SENT;
-        ESP_LOGI("tap", "TAP x%u%s", (unsigned)ev->u.tap.count, sent ? "" : " (no app listening)");
+        ESP_LOGI("tap", "TAP x%u side %u%s", (unsigned)ev->u.tap.count, (unsigned)ev->u.tap.side,
+                 sent ? "" : " (no app listening)");
         break;
     }
     case PIPE_EV_RESTART: break;
@@ -218,7 +249,14 @@ static void link_main(void *arg)
             link_sm_connected(&s_link, up, t);
             was_up = up;
         }
+        s_tx_budget = RK_LINK_PACKETS_PER_STEP;
         link_sm_poll(&s_link, t);
+        if (s_cfg.ext != NULL) {
+            const bool raw = s_cmd.mode == TB_MODE_RAW_DEBUG;
+            if (!raw) link_ext_on_impact(&s_ext, s_cfg.ext); /* left raw mode: end the extension */
+            const link_tx_t raw_tx = { tx_raw, NULL };
+            (void)link_ext_pump(&s_ext, s_cfg.ext, &s_link, &raw_tx, raw, 2); /* after the shots: spare time only */
+        }
         /* one step per loop: a sector erase stalls every task running from flash (cache off, up to ~45 ms). The
          * 5 ms between steps was not enough: back-to-back erases (36 after acking a spilled backlog) left
          * sampling, which catches up at most 32 samples per drain, falling behind until the FIFO overran
@@ -248,6 +286,9 @@ bool link_task_start(const link_task_cfg_t *cfg, unsigned priority)
     ESP_LOGI(TAG, "backlog %d: %lu shots waiting in flash (%lu slots, %lu torn, %lu crc errors)", st,
              (unsigned long)bl.flash, (unsigned long)bl.flash_slots, (unsigned long)bl.torn,
              (unsigned long)bl.crc_errors);
+    link_ext_init(&s_ext, &cfg->scales);
+    ESP_LOGI(TAG, "free heap %lu bytes (minimum so far %lu) before BLE starts", (unsigned long)esp_get_free_heap_size(),
+             (unsigned long)esp_get_minimum_free_heap_size());
     const link_tx_t tx = { tx_shots, NULL };
     link_sm_init(&s_link, &s_backlog, &tx);
     s_cmd = (cmd_ctx_t){ .link = &s_link, .config = cfg->config, .kv = cfg->kv, .clock = &s_clock,
@@ -259,6 +300,8 @@ bool link_task_start(const link_task_cfg_t *cfg, unsigned priority)
         ESP_LOGE(TAG, "BLE start failed");
         return false;
     }
+    ESP_LOGI(TAG, "free heap %lu bytes (minimum so far %lu) with BLE started", (unsigned long)esp_get_free_heap_size(),
+             (unsigned long)esp_get_minimum_free_heap_size());
     return xTaskCreateStatic(link_main, "link", sizeof s_stack / sizeof s_stack[0], NULL, priority, s_stack,
                              &s_tcb) != NULL;
 }

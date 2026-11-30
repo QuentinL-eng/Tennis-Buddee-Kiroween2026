@@ -123,15 +123,51 @@ APP_SIM ?= iPhone 16
 XCODEBUILD := xcodebuild -project apple/App/TennisBuddee.xcodeproj -derivedDataPath build/app -skipMacroValidation \
               -IDEPackageSupportDisableManifestSandbox=YES -IDEPackageSupportDisablePluginExecutionSandbox=YES \
               'OTHER_SWIFT_FLAGS=$$(inherited) -disable-sandbox'
-.PHONY: app-project app-build app-test app-uitest app-install
+.PHONY: app-project app-build app-test app-uitest app-install agent-tools agent-tools-check
+
+# Coach tool schemas: agent/tools.yaml -> agent/generated/{swift,python} (CO-3).
+agent-tools:
+	$(PY) agent/gen_tools.py
+	$(PY) agent/gen_levels.py
+	$(PY) agent/gen_tips.py
+
+agent-tools-check:
+	$(PY) agent/gen_tools.py --check
+	$(PY) agent/gen_levels.py --check
+	$(PY) agent/gen_tips.py --check
+
+# The page a coach reads to sign the tips (CQ-6): runs/tip-review-sheet.md
+agent-tip-sheet:
+	$(PY) agent/gen_tips.py --sheet
+
+# CO-9: the real coach model on this Mac. MODEL defaults to the pinned file downloaded into build/models/.
+MODEL ?= build/models/LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf
+.PHONY: agent-eval
+agent-eval:
+	swift build --disable-sandbox --build-path build/swift -c release --product tb-coach-eval
+	mkdir -p runs
+	build/swift/release/tb-coach-eval $(MODEL) agent/eval/questions.yaml runs/coach-eval.json
+
+# The drill catalogue the dataset generator reads (agent/dataset/drills.json), from the Swift drill library.
+.PHONY: agent-drills agent-colab-bundle
+agent-drills:
+	swift build --disable-sandbox --build-path build/swift -c release --product tb-coach-eval
+	mkdir -p agent/dataset
+	build/swift/release/tb-coach-eval --drills agent/dataset/drills.json
+
+# Package train/dev splits + training scripts for Google Colab (never includes test.jsonl).
+agent-colab-bundle:
+	$(PY) agent/train/make_colab_bundle.py
+
 app-project:
 	cd apple/App && xcodegen generate
 
 app-build: app-project
 	$(XCODEBUILD) -scheme TennisBuddee -destination 'generic/platform=iOS' -allowProvisioningUpdates build
 
+# Store and coach tests run on the Dev build (no on-device model runtime: llama.cpp has no simulator slice).
 app-test: app-project
-	$(XCODEBUILD) -scheme TennisBuddee -destination 'platform=iOS Simulator,name=$(APP_SIM)' test
+	$(XCODEBUILD) -scheme TennisBuddeeDev -destination 'platform=iOS Simulator,name=$(APP_SIM)' test
 
 # APP-2: taps every control on every screen with the simulated racket
 app-uitest: app-project

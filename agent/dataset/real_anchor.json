@@ -1,0 +1,23 @@
+{
+  "backhand": {
+    "ball_ms": 18.2,
+    "flat_share": 0.33,
+    "spin_rpm": 976,
+    "usable": 30
+  },
+  "forehand": {
+    "ball_ms": 26.6,
+    "flat_share": 0.52,
+    "spin_rpm": 556,
+    "usable": 65
+  },
+  "note": "Old-firmware analysis of one player. Usable means gyro not saturated and ball speed over 30 km/h.",
+  "serve": {
+    "ball_ms": 36.3,
+    "flat_share": 0.24,
+    "spin_rpm": 1295,
+    "usable": 21
+  },
+  "shots": 235,
+  "source": "Smart Racket Data/real_sessions/*.shots.jsonl"
+}

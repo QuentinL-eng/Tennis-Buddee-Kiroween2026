@@ -1,5 +1,6 @@
 """make protocol / make protocol-check behaviour (requirement P-5) and the real schema (P-6, P-7, P-9, P-11)."""
 
+import re
 import shutil
 
 from tb_protogen import __main__ as cli
@@ -38,7 +39,7 @@ def test_check_fails_when_schema_changes_without_regenerating(tmp_path):
     cli.write(cli.render(cli.SCHEMA), out)
     schema = tmp_path / "racket.proto.yaml"
     shutil.copy(cli.SCHEMA, schema)
-    schema.write_text(schema.read_text().replace("minor: 0", "minor: 1"))
+    schema.write_text(re.sub(r"minor: \d+", "minor: 99", schema.read_text(), count=1))
     problems = cli.check(cli.render(schema), out)
     assert problems and all(p.startswith("stale:") for p in problems)
 

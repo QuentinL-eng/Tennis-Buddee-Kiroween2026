@@ -39,3 +39,4 @@ DerivedData/
 *.bin.model
 
 .DS_Store
+.swiftpm/

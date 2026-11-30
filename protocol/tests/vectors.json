@@ -1,5 +1,5 @@
 {
- "schema_sha256": "5df9a2709ffa7542ec533c3027a1f8cb78c68ef1c8f08c55f52fe39241dbb9fe",
+ "schema_sha256": "7bd8a87cdeaf6b6f2acd9c9638b3c4905b9d160a8f177fabed51387970a401f2",
  "vectors": [
   {
    "name": "shot_wall_clock_sweet",
@@ -280,10 +280,11 @@
   {
    "name": "tap_triple",
    "message": "TapEvent",
-   "hex": "04030000000362600100",
+   "hex": "0403000000030262600100",
    "value": {
     "tap_id": 3,
     "gesture": "triple",
+    "side": "edge",
     "uptime_ms": 90210
    }
   },

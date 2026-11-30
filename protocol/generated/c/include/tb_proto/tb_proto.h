@@ -1,5 +1,5 @@
 /* GENERATED, DO NOT EDIT. Source: protocol/racket.proto.yaml
- * schema sha256 5df9a2709ffa7542ec533c3027a1f8cb78c68ef1c8f08c55f52fe39241dbb9fe
+ * schema sha256 7bd8a87cdeaf6b6f2acd9c9638b3c4905b9d160a8f177fabed51387970a401f2
  * Regenerate with `make protocol`. */
 #ifndef TB_PROTO_H
 #define TB_PROTO_H
@@ -9,8 +9,8 @@
 #include <stdint.h>
 
 #define TB_PROTO_MAJOR 2
-#define TB_PROTO_MINOR 0
-#define TB_PROTO_SCHEMA_SHA256 "5df9a2709ffa7542ec533c3027a1f8cb78c68ef1c8f08c55f52fe39241dbb9fe"
+#define TB_PROTO_MINOR 1
+#define TB_PROTO_SCHEMA_SHA256 "7bd8a87cdeaf6b6f2acd9c9638b3c4905b9d160a8f177fabed51387970a401f2"
 #define TB_PROTO_MTU_PAYLOAD 182u
 
 typedef enum {
@@ -70,6 +70,14 @@ typedef enum {
 } tb_tap_gesture_t;
 static inline bool tb_tap_gesture_valid(uint32_t v)
 { switch (v) { case 1: case 2: case 3: return true; default: return false; } }
+
+typedef enum {
+    TB_TAP_SIDE_UNKNOWN = 0,
+    TB_TAP_SIDE_FACE = 1,
+    TB_TAP_SIDE_EDGE = 2,
+} tb_tap_side_t;
+static inline bool tb_tap_side_valid(uint32_t v)
+{ switch (v) { case 0: case 1: case 2: return true; default: return false; } }
 
 typedef enum {
     TB_HANDEDNESS_RIGHT = 0,
@@ -280,7 +288,7 @@ typedef struct {
 int tb_window_chunk_encode(const tb_window_chunk_t *m, uint8_t *buf, size_t cap, size_t *out_len);
 int tb_window_chunk_decode(tb_window_chunk_t *m, const uint8_t *buf, size_t len);
 
-/* RawBlock (characteristic 'shots'). Debug mode only. Consecutive samples with a running sample index and gap counter. */
+/* RawBlock (characteristic 'shots'). Debug mode only (raw_debug). Up to 8 consecutive samples starting at the running sample index first_sample, in raw counts with their scales. Blocks are not in time order: after each shot the racket sends the samples nearest the impact first, alternating before and after, then outward until the next shot (middle out). Best effort, never acknowledged or resent. gaps_total counts the samples the racket wanted to send but did not, since boot. */
 #define TB_MSG_RAW_BLOCK 0x03
 #define TB_RAW_BLOCK_MAX_SIZE 170u
 typedef struct {
@@ -298,10 +306,11 @@ int tb_raw_block_decode(tb_raw_block_t *m, const uint8_t *buf, size_t len);
 
 /* TapEvent (characteristic 'shots'). */
 #define TB_MSG_TAP_EVENT 0x04
-#define TB_TAP_EVENT_MAX_SIZE 10u
+#define TB_TAP_EVENT_MAX_SIZE 11u
 typedef struct {
     uint32_t tap_id;
     tb_tap_gesture_t gesture;
+    tb_tap_side_t side;
     uint32_t uptime_ms;  /* ms, x1 per count */
 } tb_tap_event_t;
 int tb_tap_event_encode(const tb_tap_event_t *m, uint8_t *buf, size_t cap, size_t *out_len);

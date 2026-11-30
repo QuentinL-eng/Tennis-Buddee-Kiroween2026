@@ -1,0 +1,17 @@
+{
+  "labels_version": 1,
+  "session_id": "example_session",
+  "method_versions": { "ball_speed": "0", "ball_spin": "0", "impact_location": "0", "clock": "0" },
+  "shots": [
+    {
+      "shot_id": 65536,
+      "clock": { "status": "ok", "method": "audio_frame", "residual_s": 0.0012 },
+      "sources": ["player_a/video_0001.mov"],
+      "ball_speed": { "status": "ok", "speed_mps": 24.1, "sigma_mps": 0.6, "confidence": 0.9, "reason": null },
+      "ball_spin": { "status": "ambiguous", "rate_rads": null, "axis_camera": null, "sigma_rads": null,
+                     "confidence": 0, "reason": "ambiguous_rotation" },
+      "impact_location": { "status": "failed", "along_m": null, "across_m": null, "sigma_m": null,
+                           "confidence": 0, "reason": "no_print" }
+    }
+  ]
+}

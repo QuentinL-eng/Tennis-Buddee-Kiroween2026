@@ -10,7 +10,13 @@ final class RacketScene {
         case elevated
         /// Straight at the face, for the fixed pose on the Home card.
         case front
+        /// Straight at the face with no perspective, so a point on the strings maps to the picture by a scale
+        /// (hit-spot maps). Shows `RacketScene.faceHeight` metres top to bottom.
+        case face
     }
+
+    /// Height of the `.face` view in metres: the whole racket plus a small margin.
+    static let faceHeight: Float = 0.72
 
     static let modelLength: Float = 0.686  // m, a standard 27 in racket
 
@@ -45,6 +51,11 @@ final class RacketScene {
         switch camera {
         case .elevated: cam.position = SCNVector3(0, 0.98 * sin(50 * Float.pi / 180), 0.98 * cos(50 * Float.pi / 180))
         case .front: cam.position = SCNVector3(0, 0, 1.12)
+        case .face:
+            cam.position = SCNVector3(0, 0, 1.0)
+            cam.camera?.usesOrthographicProjection = true
+            cam.camera?.orthographicScale = Double(Self.faceHeight / 2)
+            cam.camera?.projectionDirection = .vertical
         }
         cam.look(at: SCNVector3(0, 0, 0))
         scene.rootNode.addChildNode(cam)
@@ -80,6 +91,31 @@ final class RacketScene {
     }
 
     func showTip(_ on: Bool) { tipDot.isHidden = !on }
+
+    private static var faceCache: [Int: CGImage] = [:]
+
+    /// The racket face-on, tip up, on a clear background, `pixelHeight` tall and `faceAspect` wide.
+    static func faceImage(pixelHeight: Int) -> CGImage? {
+        if let c = faceCache[pixelHeight] { return c }
+        let s = RacketScene(camera: .face)
+        guard s.loaded else { return nil }
+        s.update(.display(leaning: 0))
+        s.scene.background.contents = CGColor(gray: 0, alpha: 0)
+        let r = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
+        r.scene = s.scene
+        let size = CGSize(width: Double(pixelHeight) * faceAspect, height: Double(pixelHeight))
+        let img = r.snapshot(atTime: 0, with: size, antialiasingMode: .multisampling4X)
+        #if canImport(UIKit)
+        let cg = img.cgImage
+        #else
+        let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        #endif
+        if let cg { faceCache[pixelHeight] = cg }
+        return cg
+    }
+
+    /// Width over height of the face picture (the head is about 0.27 m wide).
+    static let faceAspect = 0.42
 }
 
 extension Orientation {

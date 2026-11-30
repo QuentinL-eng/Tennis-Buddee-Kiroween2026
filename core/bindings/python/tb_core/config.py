@@ -1,4 +1,4 @@
-"""GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 15b2f78da3e42d0017d3ad859ad11c3b8a6f43be07c5a6ecac8c4e2959817946).
+"""GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 634289bdcb76b38df2679bb037b88745cba32689a64dd2a880bb163ab7a26c9d).
 Regenerate with `make core-config`."""
 
 from typing import NamedTuple
@@ -53,7 +53,9 @@ SHOT_ACOR_CENTER = 0.41999998688697815  # ratio, assumed
 SHOT_SPIN_GAIN = 0.699999988079071  # ratio, assumed
 SHOT_BALL_RADIUS_M = 0.03350000083446503  # m, assumed
 SHOT_FLAT_SPIN_RADS = 62.83184814453125  # rad/s, assumed
-TAP_TRIGGER_MG = 400  # mg, assumed
+TAP_TRIGGER_MG = 200  # mg, measured
+TAP_SHADOW_RATIO = 0.550000011920929  # ratio, measured
+TAP_QUIET_MG = 133  # mg, assumed
 TAP_MAX_LEN_SAMPLES = 25  # samples, assumed
 TAP_REFRACTORY_MS = 100  # ms, assumed
 TAP_BASELINE_SHIFT = 7  # shift, assumed
@@ -63,6 +65,7 @@ TAP_MAX_GYRO_RADS = 2.618000030517578  # rad/s, assumed
 TAP_SWING_HOLD_MS = 300  # ms, assumed
 TAP_RALLY_HOLD_MS = 2500  # ms, assumed
 TAP_MAX_GESTURE = 3  # taps, defined
+TAP_SIDE_RATIO = 1.5  # ratio, assumed
 HISTORY_SAMPLES = 512  # samples, assumed
 SATURATION_FRACTION = 0.9800000190734863  # ratio, assumed
 FLASH_SECTOR_BYTES = 4096  # bytes, datasheet
@@ -93,6 +96,18 @@ BATTERY_R_TOP_OHM = 220000.0  # ohm, assumed
 BATTERY_R_BOTTOM_OHM = 220000.0  # ohm, assumed
 BATTERY_DIVIDER_RATIO = 2.0  # ratio, derived
 LINK_RESEND_MS = 2000  # ms, assumed
+EXT_STORE_SAMPLES = 1024  # samples, measured
+EXT_RESERVED_BUFFERS = 6  # buffers, assumed
+LINK_ATT_RESERVED_BUFFERS = 3  # buffers, assumed
+LINK_PACKETS_PER_STEP = 2  # packets, assumed
+EXT_TIME_LIMIT_SAMPLES = 10000  # samples, assumed
+VIDEO_FPS = 240  # frames/s, defined
+CLOCK_BIN_S = 2.0  # s, assumed
+CLOCK_MIN_SPAN_S = 60.0  # s, assumed
+CLOCK_MIN_POINTS = 20  # bins, assumed
+CLOCK_OUTLIER_SIGMA = 3.0  # sigma, assumed
+CLOCK_OK_RMS_S = 0.0010000000474974513  # s, assumed
+CLOCK_WEAK_RMS_S = 0.004000000189989805  # s, assumed
 ROTATION_TOLERANCE = 0.0010000000474974513  # ratio, assumed
 
 PROVENANCE = {
@@ -140,7 +155,9 @@ PROVENANCE = {
     'SHOT_SPIN_GAIN': Provenance('ratio', 'assumed', 'share of the brushing speed that becomes ball surface speed (old spinGain)'),
     'SHOT_BALL_RADIUS_M': Provenance('m', 'assumed', 'tennis ball radius for the spin estimate (old analyze(): 0.0335)'),
     'SHOT_FLAT_SPIN_RADS': Provenance('rad/s', 'assumed', 'below this (600 rpm) the spin is called flat (old analyze(): spinRPM less than 600)'),
-    'TAP_TRIGGER_MG': Provenance('mg', 'assumed', 'jolt of the low-g vector from its resting baseline that opens a tap (old TAP_TRIG_MG)'),
+    'TAP_TRIGGER_MG': Provenance('mg', 'measured', 'jolt of the low-g vector from its resting baseline that opens a tap. Racket 2026-11-22, light taps by hand: face 400-930 mg, edge 230-390 mg (the edge moves less), so the old 400 (TAP_TRIG_MG) missed light edge taps. A flat 300 counted the shake after each tap; RK_TAP_SHADOW_RATIO handles that'),
+    'TAP_SHADOW_RATIO': Provenance('ratio', 'measured', 'within the gesture gap, the next jolt must exceed this share of the last one. Racket 2026-11-22: the shake after a tap reached 0.45 of it, the second tap of a light double 0.72-0.9'),
+    'TAP_QUIET_MG': Provenance('mg', 'assumed', 'an open jolt ends when the deviation falls under this (old firmware: a third of its 400 mg trigger, kept when the trigger dropped)'),
     'TAP_MAX_LEN_SAMPLES': Provenance('samples', 'assumed', "a tap's jolt may last this long, 25 ms at 1 kHz (old TAP_MAX_LEN)"),
     'TAP_REFRACTORY_MS': Provenance('ms', 'assumed', 'ignore a new tap this soon after one ended (old TAP_REFRACTORY_MS)'),
     'TAP_BASELINE_SHIFT': Provenance('shift', 'assumed', 'running resting baseline follows the vector with weight 1/128 (old cfg_base_shift)'),
@@ -150,6 +167,7 @@ PROVENANCE = {
     'TAP_SWING_HOLD_MS': Provenance('ms', 'assumed', 'taps are ignored until it has been calm this long after a swing (old TAP_SWING_HOLD_MS)'),
     'TAP_RALLY_HOLD_MS': Provenance('ms', 'assumed', 'no taps this soon after a ball hit: a rally is still going (old TAP_RALLY_HOLD_MS)'),
     'TAP_MAX_GESTURE': Provenance('taps', 'defined', 'single, double, triple are the protocol gestures; more taps are refused, not truncated (old firmware allowed 5)'),
+    'TAP_SIDE_RATIO': Provenance('ratio', 'assumed', "a tap's jolt is on the face (z) or edge (y) when that axis is this much bigger than the other; no labelled side taps yet"),
     'HISTORY_SAMPLES': Provenance('samples', 'assumed', 'ring size: the 448-sample window plus 64 samples of pipeline latency'),
     'SATURATION_FRACTION': Provenance('ratio', 'assumed', 'a channel counts as saturated at 98% of its real clip point'),
     'FLASH_SECTOR_BYTES': Provenance('bytes', 'datasheet', 'ESP32-C3 SPI flash erase unit'),
@@ -180,5 +198,17 @@ PROVENANCE = {
     'BATTERY_R_BOTTOM_OHM': Provenance('ohm', 'assumed', 'planned divider, ground side (not fitted yet)'),
     'BATTERY_DIVIDER_RATIO': Provenance('ratio', 'derived', 'V_batt = ratio x V_A0'),
     'LINK_RESEND_MS': Provenance('ms', 'assumed', 'no AckShot this long after the last packet of a shot: send it again'),
+    'EXT_STORE_SAMPLES': Provenance('samples', 'measured', 'middle-out store depth (24 KB), a power of two. Racket 2026-11-17 with BLE and the mic: 2048 (48 KB) left 68 KB before BLE, BLE init failed (Malloc failed) and the mic failed; 1024 leaves 93 KB before BLE and 26 KB after it, both start'),
+    'EXT_RESERVED_BUFFERS': Provenance('buffers', 'assumed', 'of the 12 NimBLE message buffers, these stay free for shots, acks, pose and status: the extension sends only while more than this many are free (CONFIG_BT_NIMBLE_MSYS_1_BLOCK_COUNT)'),
+    'LINK_ATT_RESERVED_BUFFERS': Provenance('buffers', 'assumed', "shot packets send only while more than this many NimBLE buffers are free, so the app's Status read and subscriptions always get an answer (bench 2026-11-22: a 91-shot backlog took them all, rc=6)"),
+    'LINK_PACKETS_PER_STEP': Provenance('packets', 'assumed', "shot packets sent per 5 ms link step (400/s, a shot in ~65 ms); a whole-shot burst starved the app's ATT requests while a 91-shot backlog drained (bench 2026-11-22)"),
+    'EXT_TIME_LIMIT_SAMPLES': Provenance('samples', 'assumed', 'the extension after a shot stops this long after the impact (10 s) if no new shot came'),
+    'VIDEO_FPS': Provenance('frames/s', 'defined', 'capture video frame rate (CAP-2); the real rate is measured from frame timestamps and stored in the session manifest'),
+    'CLOCK_BIN_S': Provenance('s', 'assumed', 'racket-to-phone fit keeps the fastest packet of every bin this long (about 60 pose packets)'),
+    'CLOCK_MIN_SPAN_S': Provenance('s', 'assumed', 'shorter data cannot separate drift from offset'),
+    'CLOCK_MIN_POINTS': Provenance('bins', 'assumed', 'fewer fastest packets than this: no fit'),
+    'CLOCK_OUTLIER_SIGMA': Provenance('sigma', 'assumed', 'a fastest packet further than this from the first fit is dropped and the line fitted again'),
+    'CLOCK_OK_RMS_S': Provenance('s', 'assumed', 'fit residual RMS at or below this: status ok'),
+    'CLOCK_WEAK_RMS_S': Provenance('s', 'assumed', 'at or below this (about one video frame, 1/240 s): status weak; above: no fit'),
     'ROTATION_TOLERANCE': Provenance('ratio', 'assumed', 'max error of R R^T vs identity and of det vs 1; protocol sends entries at 1/32767 (~1e-4)'),
 }

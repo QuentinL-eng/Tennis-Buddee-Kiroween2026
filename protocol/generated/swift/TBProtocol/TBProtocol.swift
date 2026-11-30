@@ -1,11 +1,11 @@
 // GENERATED, DO NOT EDIT. Source: protocol/racket.proto.yaml
-// schema sha256 5df9a2709ffa7542ec533c3027a1f8cb78c68ef1c8f08c55f52fe39241dbb9fe
+// schema sha256 7bd8a87cdeaf6b6f2acd9c9638b3c4905b9d160a8f177fabed51387970a401f2
 // Regenerate with `make protocol`.
 
 public enum TBProto {
     public static let major = 2
-    public static let minor = 0
-    public static let schemaSHA256 = "5df9a2709ffa7542ec533c3027a1f8cb78c68ef1c8f08c55f52fe39241dbb9fe"
+    public static let minor = 1
+    public static let schemaSHA256 = "7bd8a87cdeaf6b6f2acd9c9638b3c4905b9d160a8f177fabed51387970a401f2"
     public static let mtuPayload = 182
 }
 
@@ -89,6 +89,12 @@ public enum TapGesture: UInt8, Equatable, Sendable, CaseIterable {
     case single = 1
     case double = 2
     case triple = 3
+}
+
+public enum TapSide: UInt8, Equatable, Sendable, CaseIterable {
+    case unknown = 0
+    case face = 1
+    case edge = 2
 }
 
 public enum Handedness: UInt8, Equatable, Sendable, CaseIterable {
@@ -447,7 +453,7 @@ extension WindowChunk {
 }
 
 public struct RawBlock: Equatable, Sendable {
-    /// Debug mode only. Consecutive samples with a running sample index and gap counter. (characteristic "shots").
+    /// Debug mode only (raw_debug). Up to 8 consecutive samples starting at the running sample index first_sample, in raw counts with their scales. Blocks are not in time order: after each shot the racket sends the samples nearest the impact first, alternating before and after, then outward until the next shot (middle out). Best effort, never acknowledged or resent. gaps_total counts the samples the racket wanted to send but did not, since boot. (characteristic "shots").
     public static let id: UInt8 = 0x03
     public static let maxSize = 170
     public var seq: UInt32
@@ -508,13 +514,15 @@ extension RawBlock {
 public struct TapEvent: Equatable, Sendable {
     /// TapEvent (characteristic "shots").
     public static let id: UInt8 = 0x04
-    public static let maxSize = 10
+    public static let maxSize = 11
     public var tapId: UInt32
     public var gesture: TapGesture
+    public var side: TapSide
     public var uptimeMs: UInt32  // ms
-    public init(tapId: UInt32 = 0, gesture: TapGesture = .single, uptimeMs: UInt32 = 0) {
+    public init(tapId: UInt32 = 0, gesture: TapGesture = .single, side: TapSide = .unknown, uptimeMs: UInt32 = 0) {
         self.tapId = tapId
         self.gesture = gesture
+        self.side = side
         self.uptimeMs = uptimeMs
     }
 }
@@ -525,6 +533,7 @@ extension TapEvent {
         w.u8(Self.id)
         w.u32(self.tapId)
         w.u8(self.gesture.rawValue)
+        w.u8(self.side.rawValue)
         w.u32(self.uptimeMs)
         return w.bytes
     }
@@ -534,9 +543,10 @@ extension TapEvent {
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
         let v56_tapId = try r.u32()
         let v57_gesture = try { let raw = try r.u8(); guard let v = TapGesture(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
-        let v58_uptimeMs = try r.u32()
+        let v58_side = try { let raw = try r.u8(); guard let v = TapSide(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
+        let v59_uptimeMs = try r.u32()
         try r.end()
-        return Self(tapId: v56_tapId, gesture: v57_gesture, uptimeMs: v58_uptimeMs)
+        return Self(tapId: v56_tapId, gesture: v57_gesture, side: v58_side, uptimeMs: v59_uptimeMs)
     }
 }
 
@@ -570,14 +580,14 @@ extension Pose {
     public static func decode(_ buf: [UInt8]) throws -> Self {
         var r = _R(buf)
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
-        let v59_seq = try r.u16()
-        let v60_uptimeMs = try r.u32()
-        let v62_n = 4
-        var v61_q: [Float] = []
-        v61_q.reserveCapacity(v62_n)
-        for _ in 0..<v62_n { v61_q.append(_si(Int16(bitPattern: try r.u16()), Float(3.051850947599719e-05))) }
+        let v60_seq = try r.u16()
+        let v61_uptimeMs = try r.u32()
+        let v63_n = 4
+        var v62_q: [Float] = []
+        v62_q.reserveCapacity(v63_n)
+        for _ in 0..<v63_n { v62_q.append(_si(Int16(bitPattern: try r.u16()), Float(3.051850947599719e-05))) }
         try r.end()
-        return Self(seq: v59_seq, uptimeMs: v60_uptimeMs, q: v61_q)
+        return Self(seq: v60_seq, uptimeMs: v61_uptimeMs, q: v62_q)
     }
 }
 
@@ -704,45 +714,45 @@ extension Status {
     public static func decode(_ buf: [UInt8]) throws -> Self {
         var r = _R(buf)
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
-        let v63_fwMajor = try r.u8()
-        let v64_fwMinor = try r.u8()
-        let v65_fwPatch = try r.u8()
-        let v66_protocolMajor = try r.u8()
-        let v67_protocolMinor = try r.u8()
-        let v68_coreVersion = try r.u32()
-        let v69_mode = try { let raw = try r.u8(); guard let v = Mode(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
-        let v70_resetReason = try { let raw = try r.u8(); guard let v = ResetReason(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
-        let v71_uptimeMs = try r.u32()
-        let v72_timeSet = try r.bool()
-        let v73_battery: StatusBattery
+        let v64_fwMajor = try r.u8()
+        let v65_fwMinor = try r.u8()
+        let v66_fwPatch = try r.u8()
+        let v67_protocolMajor = try r.u8()
+        let v68_protocolMinor = try r.u8()
+        let v69_coreVersion = try r.u32()
+        let v70_mode = try { let raw = try r.u8(); guard let v = Mode(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
+        let v71_resetReason = try { let raw = try r.u8(); guard let v = ResetReason(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
+        let v72_uptimeMs = try r.u32()
+        let v73_timeSet = try r.bool()
+        let v74_battery: StatusBattery
         switch try r.u8() {
         case 0:
-            v73_battery = .notFitted
+            v74_battery = .notFitted
         case 1:
-            let v74_voltage = _si(try r.u16(), Float(0.001))
-            v73_battery = .fitted(StatusBatteryFitted(voltage: v74_voltage))
+            let v75_voltage = _si(try r.u16(), Float(0.001))
+            v74_battery = .fitted(StatusBatteryFitted(voltage: v75_voltage))
         default: throw ProtoError("ERR_TAG")
         }
-        let v75_imuOk = try r.bool()
-        let v76_imuReinitCount = try r.u16()
-        let v77_micOk = try r.bool()
-        let v78_accelFullScale = try r.f32()
-        let v79_gyroFullScale = try r.f32()
-        let v80_highgFullScale = try r.f32()
-        let v81_sampleGapCount = try r.u32()
-        let v82_fifoOverrunCount = try r.u32()
-        let v83_worstFifoLatencyUs = try r.u16()
-        let v84_backlogRam = try r.u8()
-        let v85_backlogFlash = try r.u16()
-        let v86_backlogDropped = try r.u32()
-        let v87_backlogCrcErrors = try r.u16()
-        let v88_lastComputeUs = try r.u32()
-        let v89_bleQueueDepth = try r.u8()
-        let v90_bleQueueMax = try r.u8()
-        let v91_configCrc = try r.u32()
-        let v92_crashLogAvailable = try r.bool()
+        let v76_imuOk = try r.bool()
+        let v77_imuReinitCount = try r.u16()
+        let v78_micOk = try r.bool()
+        let v79_accelFullScale = try r.f32()
+        let v80_gyroFullScale = try r.f32()
+        let v81_highgFullScale = try r.f32()
+        let v82_sampleGapCount = try r.u32()
+        let v83_fifoOverrunCount = try r.u32()
+        let v84_worstFifoLatencyUs = try r.u16()
+        let v85_backlogRam = try r.u8()
+        let v86_backlogFlash = try r.u16()
+        let v87_backlogDropped = try r.u32()
+        let v88_backlogCrcErrors = try r.u16()
+        let v89_lastComputeUs = try r.u32()
+        let v90_bleQueueDepth = try r.u8()
+        let v91_bleQueueMax = try r.u8()
+        let v92_configCrc = try r.u32()
+        let v93_crashLogAvailable = try r.bool()
         try r.end()
-        return Self(fwMajor: v63_fwMajor, fwMinor: v64_fwMinor, fwPatch: v65_fwPatch, protocolMajor: v66_protocolMajor, protocolMinor: v67_protocolMinor, coreVersion: v68_coreVersion, mode: v69_mode, resetReason: v70_resetReason, uptimeMs: v71_uptimeMs, timeSet: v72_timeSet, battery: v73_battery, imuOk: v75_imuOk, imuReinitCount: v76_imuReinitCount, micOk: v77_micOk, accelFullScale: v78_accelFullScale, gyroFullScale: v79_gyroFullScale, highgFullScale: v80_highgFullScale, sampleGapCount: v81_sampleGapCount, fifoOverrunCount: v82_fifoOverrunCount, worstFifoLatencyUs: v83_worstFifoLatencyUs, backlogRam: v84_backlogRam, backlogFlash: v85_backlogFlash, backlogDropped: v86_backlogDropped, backlogCrcErrors: v87_backlogCrcErrors, lastComputeUs: v88_lastComputeUs, bleQueueDepth: v89_bleQueueDepth, bleQueueMax: v90_bleQueueMax, configCrc: v91_configCrc, crashLogAvailable: v92_crashLogAvailable)
+        return Self(fwMajor: v64_fwMajor, fwMinor: v65_fwMinor, fwPatch: v66_fwPatch, protocolMajor: v67_protocolMajor, protocolMinor: v68_protocolMinor, coreVersion: v69_coreVersion, mode: v70_mode, resetReason: v71_resetReason, uptimeMs: v72_uptimeMs, timeSet: v73_timeSet, battery: v74_battery, imuOk: v76_imuOk, imuReinitCount: v77_imuReinitCount, micOk: v78_micOk, accelFullScale: v79_accelFullScale, gyroFullScale: v80_gyroFullScale, highgFullScale: v81_highgFullScale, sampleGapCount: v82_sampleGapCount, fifoOverrunCount: v83_fifoOverrunCount, worstFifoLatencyUs: v84_worstFifoLatencyUs, backlogRam: v85_backlogRam, backlogFlash: v86_backlogFlash, backlogDropped: v87_backlogDropped, backlogCrcErrors: v88_backlogCrcErrors, lastComputeUs: v89_lastComputeUs, bleQueueDepth: v90_bleQueueDepth, bleQueueMax: v91_bleQueueMax, configCrc: v92_configCrc, crashLogAvailable: v93_crashLogAvailable)
     }
 }
 
@@ -773,11 +783,11 @@ extension CommandResponse {
     public static func decode(_ buf: [UInt8]) throws -> Self {
         var r = _R(buf)
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
-        let v93_seq = try r.u8()
-        let v94_commandId = try r.u8()
-        let v95_result = try { let raw = try r.u8(); guard let v = CommandResult(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
+        let v94_seq = try r.u8()
+        let v95_commandId = try r.u8()
+        let v96_result = try { let raw = try r.u8(); guard let v = CommandResult(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
         try r.end()
-        return Self(seq: v93_seq, commandId: v94_commandId, result: v95_result)
+        return Self(seq: v94_seq, commandId: v95_commandId, result: v96_result)
     }
 }
 
@@ -835,24 +845,24 @@ extension CrashLog {
     public static func decode(_ buf: [UInt8]) throws -> Self {
         var r = _R(buf)
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
-        let v96_entry: CrashLogEntry
+        let v97_entry: CrashLogEntry
         switch try r.u8() {
         case 0:
-            v96_entry = .empty
+            v97_entry = .empty
         case 1:
-            let v97_reason = try { let raw = try r.u8(); guard let v = ResetReason(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
-            let v99_n = 16
-            var v98_taskName: [UInt8] = []
-            v98_taskName.reserveCapacity(v99_n)
-            for _ in 0..<v99_n { v98_taskName.append(try r.u8()) }
-            let v100_pc = try r.u32()
-            let v101_uptimeMs = try r.u32()
-            let v102_bootCount = try r.u32()
-            v96_entry = .record(CrashLogEntryRecord(reason: v97_reason, taskName: v98_taskName, pc: v100_pc, uptimeMs: v101_uptimeMs, bootCount: v102_bootCount))
+            let v98_reason = try { let raw = try r.u8(); guard let v = ResetReason(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
+            let v100_n = 16
+            var v99_taskName: [UInt8] = []
+            v99_taskName.reserveCapacity(v100_n)
+            for _ in 0..<v100_n { v99_taskName.append(try r.u8()) }
+            let v101_pc = try r.u32()
+            let v102_uptimeMs = try r.u32()
+            let v103_bootCount = try r.u32()
+            v97_entry = .record(CrashLogEntryRecord(reason: v98_reason, taskName: v99_taskName, pc: v101_pc, uptimeMs: v102_uptimeMs, bootCount: v103_bootCount))
         default: throw ProtoError("ERR_TAG")
         }
         try r.end()
-        return Self(entry: v96_entry)
+        return Self(entry: v97_entry)
     }
 }
 
@@ -880,10 +890,10 @@ extension SetTime {
     public static func decode(_ buf: [UInt8]) throws -> Self {
         var r = _R(buf)
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
-        let v103_seq = try r.u8()
-        let v104_unixMs = try r.u64()
+        let v104_seq = try r.u8()
+        let v105_unixMs = try r.u64()
         try r.end()
-        return Self(seq: v103_seq, unixMs: v104_unixMs)
+        return Self(seq: v104_seq, unixMs: v105_unixMs)
     }
 }
 
@@ -944,27 +954,27 @@ extension SetShotConfig {
     public static func decode(_ buf: [UInt8]) throws -> Self {
         var r = _R(buf)
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
-        let v105_seq = try r.u8()
-        let v106_configVersion = try r.u16()
-        let v108_n = 9
-        var v107_sensorToRacket: [Float] = []
-        v107_sensorToRacket.reserveCapacity(v108_n)
-        for _ in 0..<v108_n { v107_sensorToRacket.append(_si(Int16(bitPattern: try r.u16()), Float(3.051850947599719e-05))) }
-        let v109_handedness = try { let raw = try r.u8(); guard let v = Handedness(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
-        let v110_racketLength = _si(try r.u16(), Float(0.0001))
-        let v111_sweetSpotDistance = _si(try r.u16(), Float(0.0001))
-        let v112_swingRadius = _si(try r.u16(), Float(0.0001))
-        let v113_swingRadiusProvenance = try { let raw = try r.u8(); guard let v = Provenance(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
-        let v115_n = 3
-        var v114_gyroBias: [Float] = []
-        v114_gyroBias.reserveCapacity(v115_n)
-        for _ in 0..<v115_n { v114_gyroBias.append(_si(Int16(bitPattern: try r.u16()), Float(0.0001))) }
-        let v117_n = 3
-        var v116_accelBias: [Float] = []
-        v116_accelBias.reserveCapacity(v117_n)
-        for _ in 0..<v117_n { v116_accelBias.append(_si(Int16(bitPattern: try r.u16()), Float(0.001))) }
+        let v106_seq = try r.u8()
+        let v107_configVersion = try r.u16()
+        let v109_n = 9
+        var v108_sensorToRacket: [Float] = []
+        v108_sensorToRacket.reserveCapacity(v109_n)
+        for _ in 0..<v109_n { v108_sensorToRacket.append(_si(Int16(bitPattern: try r.u16()), Float(3.051850947599719e-05))) }
+        let v110_handedness = try { let raw = try r.u8(); guard let v = Handedness(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
+        let v111_racketLength = _si(try r.u16(), Float(0.0001))
+        let v112_sweetSpotDistance = _si(try r.u16(), Float(0.0001))
+        let v113_swingRadius = _si(try r.u16(), Float(0.0001))
+        let v114_swingRadiusProvenance = try { let raw = try r.u8(); guard let v = Provenance(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
+        let v116_n = 3
+        var v115_gyroBias: [Float] = []
+        v115_gyroBias.reserveCapacity(v116_n)
+        for _ in 0..<v116_n { v115_gyroBias.append(_si(Int16(bitPattern: try r.u16()), Float(0.0001))) }
+        let v118_n = 3
+        var v117_accelBias: [Float] = []
+        v117_accelBias.reserveCapacity(v118_n)
+        for _ in 0..<v118_n { v117_accelBias.append(_si(Int16(bitPattern: try r.u16()), Float(0.001))) }
         try r.end()
-        return Self(seq: v105_seq, configVersion: v106_configVersion, sensorToRacket: v107_sensorToRacket, handedness: v109_handedness, racketLength: v110_racketLength, sweetSpotDistance: v111_sweetSpotDistance, swingRadius: v112_swingRadius, swingRadiusProvenance: v113_swingRadiusProvenance, gyroBias: v114_gyroBias, accelBias: v116_accelBias)
+        return Self(seq: v106_seq, configVersion: v107_configVersion, sensorToRacket: v108_sensorToRacket, handedness: v110_handedness, racketLength: v111_racketLength, sweetSpotDistance: v112_sweetSpotDistance, swingRadius: v113_swingRadius, swingRadiusProvenance: v114_swingRadiusProvenance, gyroBias: v115_gyroBias, accelBias: v117_accelBias)
     }
 }
 
@@ -992,10 +1002,10 @@ extension SetMode {
     public static func decode(_ buf: [UInt8]) throws -> Self {
         var r = _R(buf)
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
-        let v118_seq = try r.u8()
-        let v119_mode = try { let raw = try r.u8(); guard let v = Mode(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
+        let v119_seq = try r.u8()
+        let v120_mode = try { let raw = try r.u8(); guard let v = Mode(rawValue: raw) else { throw ProtoError("ERR_ENUM") }; return v }()
         try r.end()
-        return Self(seq: v118_seq, mode: v119_mode)
+        return Self(seq: v119_seq, mode: v120_mode)
     }
 }
 
@@ -1023,10 +1033,10 @@ extension AckShot {
     public static func decode(_ buf: [UInt8]) throws -> Self {
         var r = _R(buf)
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
-        let v120_seq = try r.u8()
-        let v121_shotId = try r.u32()
+        let v121_seq = try r.u8()
+        let v122_shotId = try r.u32()
         try r.end()
-        return Self(seq: v120_seq, shotId: v121_shotId)
+        return Self(seq: v121_seq, shotId: v122_shotId)
     }
 }
 
@@ -1061,15 +1071,15 @@ extension RequestChunks {
     public static func decode(_ buf: [UInt8]) throws -> Self {
         var r = _R(buf)
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
-        let v122_seq = try r.u8()
-        let v123_shotId = try r.u32()
-        let v125_n = Int(try r.u8())
-        guard v125_n <= 56 else { throw ProtoError("ERR_COUNT") }
-        var v124_chunks: [UInt8] = []
-        v124_chunks.reserveCapacity(v125_n)
-        for _ in 0..<v125_n { v124_chunks.append(try r.u8()) }
+        let v123_seq = try r.u8()
+        let v124_shotId = try r.u32()
+        let v126_n = Int(try r.u8())
+        guard v126_n <= 56 else { throw ProtoError("ERR_COUNT") }
+        var v125_chunks: [UInt8] = []
+        v125_chunks.reserveCapacity(v126_n)
+        for _ in 0..<v126_n { v125_chunks.append(try r.u8()) }
         try r.end()
-        return Self(seq: v122_seq, shotId: v123_shotId, chunks: v124_chunks)
+        return Self(seq: v123_seq, shotId: v124_shotId, chunks: v125_chunks)
     }
 }
 
@@ -1094,9 +1104,9 @@ extension ReadCrashLog {
     public static func decode(_ buf: [UInt8]) throws -> Self {
         var r = _R(buf)
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
-        let v126_seq = try r.u8()
+        let v127_seq = try r.u8()
         try r.end()
-        return Self(seq: v126_seq)
+        return Self(seq: v127_seq)
     }
 }
 
@@ -1121,9 +1131,9 @@ extension Reboot {
     public static func decode(_ buf: [UInt8]) throws -> Self {
         var r = _R(buf)
         guard try r.u8() == id else { throw ProtoError("ERR_ID") }
-        let v127_seq = try r.u8()
+        let v128_seq = try r.u8()
         try r.end()
-        return Self(seq: v127_seq)
+        return Self(seq: v128_seq)
     }
 }
 

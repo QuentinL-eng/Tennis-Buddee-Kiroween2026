@@ -44,7 +44,7 @@ class Session:
         """Returns control messages to send (acks, chunk requests)."""
         msg = P.decode_any(bytes(data))
         if isinstance(msg, P.TapEvent):
-            print(f"TAP x{int(msg.gesture)}  ({msg.gesture.name.lower()}, id {msg.tap_id})", flush=True)
+            print(f"TAP x{int(msg.gesture)} {msg.side.name.lower()}  ({msg.gesture.name.lower()}, id {msg.tap_id})", flush=True)
             return []
         if isinstance(msg, P.ShotSummary):
             if msg.shot_id in self.done:

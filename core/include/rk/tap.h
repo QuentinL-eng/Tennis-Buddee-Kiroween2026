@@ -9,8 +9,11 @@
  *      RK_TAP_MAX_GYRO_RADS, plus RK_TAP_SWING_HOLD_MS of calm after), within RK_TAP_RALLY_HOLD_MS of a ball hit,
  *      or when it is bigger than RK_TAP_MAX_JOLT_MG (a ball impact near the 16 g rail).
  * Gestures of more than RK_TAP_MAX_GESTURE taps are refused (counted), not cut down to a triple.
+ * Side: each jolt's change in the low-g vector at its peak names the side it hit. `accel_mps2` must be in the
+ * RACKET frame (x tip, y across the face, z face normal): a tap on the face (wide side) jolts along z, a tap on
+ * the edge (short side, 90 deg away) along y. A gesture whose taps all agree gets that side, else unknown.
  * All thresholds are the old tuning (assumed, config.h); there are no labelled gesture recordings yet.
- * Tap LOCATION is a separate, later feature and is not here. State is caller-owned; no heap. */
+ * State is caller-owned; no heap. */
 #ifndef RK_TAP_H
 #define RK_TAP_H
 
@@ -23,6 +26,9 @@ typedef struct {
     bool open;                 /* a jolt is in progress */
     int lag;                   /* samples since it opened */
     float peak_mg;             /* its largest deviation */
+    float shadow_mg;           /* the next jolt must beat this until RK_TAP_GAP_MS after the last one ended */
+    float peak_d_mg[3];        /* the deviation vector at that peak (gives the side) */
+    uint8_t side;              /* side shared by the open gesture's taps so far (rk_tap_side_t) */
     bool have_end;
     uint32_t last_end;         /* index where the last jolt ended (refractory) */
     bool have_fast;
@@ -37,10 +43,18 @@ typedef struct {
     bool settling;             /* after a gap: no jolt may open until settle_until */
     uint32_t settle_until;
     uint32_t gestures, rejected; /* diagnostics: gestures emitted; jolts or gestures refused */
+    uint32_t jolts;            /* diagnostics: jolts completed (taps or not) */
+    float jolt_d_mg[3];        /* diagnostics: the last completed jolt's peak deviation vector */
+    float bump_mg;             /* diagnostics: largest deviation since the caller last cleared it (any size) */
+    float bump_d_mg[3];        /* diagnostics: its vector */
 } rk_tap_t;
+
+/* Values match the protocol's TapSide enum. */
+typedef enum { RK_TAP_SIDE_UNKNOWN = 0, RK_TAP_SIDE_FACE = 1, RK_TAP_SIDE_EDGE = 2 } rk_tap_side_t;
 
 typedef struct {
     uint8_t count;             /* 1 = single, 2 = double, 3 = triple */
+    uint8_t side;              /* rk_tap_side_t */
     uint32_t last_tap_index;   /* sample index where the last tap of the gesture ended */
 } rk_tap_event_t;
 
@@ -50,7 +64,7 @@ void rk_tap_init(rk_tap_t *t);
 void rk_tap_note_hit(rk_tap_t *t, uint32_t index);
 
 /* Feed one sample at running index `index` (strictly increasing; a jump is a gap). `accel_mps2` is the low-g vector
- * (m/s2, any fixed frame), `gyro_max_rads` the largest absolute gyro axis. Returns true and fills *ev when this
+ * (m/s2, racket frame), `gyro_max_rads` the largest absolute gyro axis. Returns true and fills *ev when this
  * sample completes a gesture. */
 bool rk_tap_feed(rk_tap_t *t, uint32_t index, const float accel_mps2[3], float gyro_max_rads, rk_tap_event_t *ev);
 

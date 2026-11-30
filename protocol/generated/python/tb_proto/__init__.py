@@ -1,5 +1,5 @@
 """GENERATED, DO NOT EDIT. Source: protocol/racket.proto.yaml
-schema sha256 5df9a2709ffa7542ec533c3027a1f8cb78c68ef1c8f08c55f52fe39241dbb9fe
+schema sha256 7bd8a87cdeaf6b6f2acd9c9638b3c4905b9d160a8f177fabed51387970a401f2
 Regenerate with `make protocol`."""
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ from enum import IntEnum as _IntEnum
 from typing import ClassVar as _ClassVar
 
 MAJOR = 2
-MINOR = 0
-SCHEMA_SHA256 = "5df9a2709ffa7542ec533c3027a1f8cb78c68ef1c8f08c55f52fe39241dbb9fe"
+MINOR = 1
+SCHEMA_SHA256 = "7bd8a87cdeaf6b6f2acd9c9638b3c4905b9d160a8f177fabed51387970a401f2"
 MTU_PAYLOAD = 182
 
 class ProtoError(ValueError):
@@ -117,6 +117,12 @@ class TapGesture(_IntEnum):
     SINGLE = 1
     DOUBLE = 2
     TRIPLE = 3
+
+
+class TapSide(_IntEnum):
+    UNKNOWN = 0
+    FACE = 1
+    EDGE = 2
 
 
 class Handedness(_IntEnum):
@@ -429,7 +435,7 @@ class WindowChunk:
 
 @_dataclass
 class RawBlock:
-    """Debug mode only. Consecutive samples with a running sample index and gap counter. (characteristic 'shots')."""
+    """Debug mode only (raw_debug). Up to 8 consecutive samples starting at the running sample index first_sample, in raw counts with their scales. Blocks are not in time order: after each shot the racket sends the samples nearest the impact first, alternating before and after, then outward until the next shot (middle out). Best effort, never acknowledged or resent. gaps_total counts the samples the racket wanted to send but did not, since boot. (characteristic 'shots')."""
     ID: _ClassVar[int] = 0x03
     MAX_SIZE: _ClassVar[int] = 170
     seq: int = 0
@@ -480,9 +486,10 @@ class RawBlock:
 class TapEvent:
     """TapEvent (characteristic 'shots')."""
     ID: _ClassVar[int] = 0x04
-    MAX_SIZE: _ClassVar[int] = 10
+    MAX_SIZE: _ClassVar[int] = 11
     tap_id: int = 0
     gesture: TapGesture = TapGesture(1)
+    side: TapSide = TapSide(0)
     uptime_ms: int = 0  # ms
 
     def encode(self) -> bytes:
@@ -490,6 +497,7 @@ class TapEvent:
         w.put('B', self.ID)
         w.put('I', self.tap_id)
         w.put('B', int(_enum(TapGesture, self.gesture)))
+        w.put('B', int(_enum(TapSide, self.side)))
         w.put('I', self.uptime_ms)
         return w.done()
 
@@ -501,6 +509,7 @@ class TapEvent:
         d = {}
         d['tap_id'] = r.get('I')
         d['gesture'] = _enum(TapGesture, r.get('B'))
+        d['side'] = _enum(TapSide, r.get('B'))
         d['uptime_ms'] = r.get('I')
         r.end()
         return cls(**d)

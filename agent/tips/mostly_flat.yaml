@@ -1,0 +1,41 @@
+id: tip.mostly_flat
+title: Mostly flat shots
+strokes: [forehand, backhand]
+kind: issue
+priority: 5
+when:
+  - { stat: flat_pct, op: ">=", value: 70 }
+cause: "Flat shots have less margin over the net and land long more often."
+fix: "Add some forward spin so the ball dips into the court."
+cue:
+  new: "{flat_pct} of your shots have no spin. Brush up the ball a little so it dips into the court."
+  club: "{flat_pct} of your shots are flat. Add some topspin for more margin over the net."
+  pro: "{flat_pct} of strokes are flat. Add topspin for net clearance and depth control."
+target:
+  stat: flat_pct
+  goal: 55
+  unit: percent
+  provenance: assumed
+  noun: { new: "the share of shots with no spin", club: "your flat share", pro: "the flat share" }
+  cue:
+    new: "Aim to have fewer than {target_goal} of your shots with no spin."
+    club: "Target: get flat shots under {target_goal}."
+    pro: "Target: cut flat strokes below {target_goal}."
+measure: { metric: spin, best: "shots with the most spin", worst: "shots with the least spin" }
+coached:
+  new:
+    change: "Swing from low to high so the ball spins forward and dips into the court."
+    feel: "You should feel the ball roll up the strings."
+    check: "The share of shots with spin in the app should go up over your next shots."
+  club:
+    change: "Swing from low to high and aim a little higher over the net."
+    feel: "Contact should feel like a brush, not a punch."
+    check: "Your topspin share in the app should rise over your next shots."
+  pro:
+    change: "Add vertical swing path and aim for more net clearance."
+    feel: "The racket should travel up through the ball, not straight at it."
+    check: "Track the flat share on your next shots. It should drop."
+drill_focus: topspin
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

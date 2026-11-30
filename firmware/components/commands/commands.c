@@ -37,11 +37,13 @@ void cmd_handle(cmd_ctx_t *c, const uint8_t *msg, size_t len, uint32_t uptime_ms
     case TB_MSG_SET_MODE: {
         tb_set_mode_t m;
         if (tb_set_mode_decode(&m, msg, len) != TB_OK) return;
-        if (m.mode == TB_MODE_PRODUCTION) {
+        /* FW-17: production and raw_debug only. raw_debug adds the middle-out raw extension (capture spec CAP-37) and
+         * is left on reboot: the mode starts as production every boot. */
+        if (m.mode == TB_MODE_PRODUCTION || m.mode == TB_MODE_RAW_DEBUG) {
             c->mode = m.mode;
             reply(out, m.seq, id, TB_COMMAND_RESULT_OK);
         } else {
-            reply(out, m.seq, id, TB_COMMAND_RESULT_INVALID_STATE); /* raw stream not built yet */
+            reply(out, m.seq, id, TB_COMMAND_RESULT_OUT_OF_RANGE);
         }
         return;
     }

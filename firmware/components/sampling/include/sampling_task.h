@@ -10,7 +10,7 @@
 #include "sampling.h"
 
 /* `imu` must be streaming (lsm_init OK). The task owns `imu` from now on. */
-bool sampling_task_start(lsm_t *imu, ringbuf_t *ring, unsigned priority);
+bool sampling_task_start(lsm_t *imu, ringbuf_t *ring, ext_store_t *ext, unsigned priority);
 
 /* Bench and diag only (e.g. the ADR 0004 gyro sweep): run fn with the IMU inside the sampling task, then
  * re-initialise the IMU and carry on. Blocks the caller until done. Samples missed meanwhile are a counted gap. */

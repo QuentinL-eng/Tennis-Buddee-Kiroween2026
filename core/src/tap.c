@@ -37,28 +37,56 @@ static bool jolt_step(rk_tap_t *t, uint32_t index, const float a_mg[3], float *p
     float d[3];
     for (int i = 0; i < 3; i++) d[i] = a_mg[i] - t->base_mg[i];
     const float dev = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    if (dev > t->bump_mg) {
+        t->bump_mg = dev;
+        for (int i = 0; i < 3; i++) t->bump_d_mg[i] = d[i];
+    }
 
     if (t->open) {
         t->lag++;
-        if (dev > t->peak_mg) t->peak_mg = dev;
-        const bool quiet = dev < (float)RK_TAP_TRIGGER_MG / 3.0f;
+        if (dev > t->peak_mg) {
+            t->peak_mg = dev;
+            for (int i = 0; i < 3; i++) t->peak_d_mg[i] = d[i];
+        }
+        const bool quiet = dev < (float)RK_TAP_QUIET_MG;
         if (!quiet && t->lag < RK_TAP_MAX_LEN_SAMPLES) return false;
         t->open = false;
         t->lag = 0;
         t->have_end = true;
         t->last_end = index;
         *peak = t->peak_mg;
+        t->shadow_mg = RK_TAP_SHADOW_RATIO * t->peak_mg;
+        t->jolts++;
+        for (int i = 0; i < 3; i++) t->jolt_d_mg[i] = t->peak_d_mg[i];
         return true;
     }
     /* the baseline follows posture, not a ~10 ms tap, and is frozen while a tap is open */
     for (int i = 0; i < 3; i++) t->base_mg[i] += (a_mg[i] - t->base_mg[i]) / (float)(1 << RK_TAP_BASELINE_SHIFT);
-    if (dev > (float)RK_TAP_TRIGGER_MG && !t->settling &&
+    /* After a jolt the racket keeps shaking for a few hundred ms at up to ~45% of it, so the next jolt must beat
+     * RK_TAP_SHADOW_RATIO of the last one until the gesture gap has passed (racket 2026-11-22: shakes of
+     * 190-390 mg after taps of 430-2500 mg). A light tap alone only needs RK_TAP_TRIGGER_MG. */
+    float trigger = (float)RK_TAP_TRIGGER_MG;
+    if (within(t->have_end, t->last_end, index, SAMPLES(RK_TAP_GAP_MS)) && t->shadow_mg > trigger) {
+        trigger = t->shadow_mg;
+    }
+    if (dev > trigger && !t->settling &&
         !within(t->have_end, t->last_end, index, SAMPLES(RK_TAP_REFRACTORY_MS) + 1)) {
         t->open = true;
         t->lag = 1;
         t->peak_mg = dev;
+        for (int i = 0; i < 3; i++) t->peak_d_mg[i] = d[i];
     }
     return false;
+}
+
+/* The side one jolt hit: face if the face-normal (z) part of its peak beats the across-face (y) part by
+ * RK_TAP_SIDE_RATIO, edge the other way round, else unknown. */
+static uint8_t jolt_side(const float d_mg[3])
+{
+    const float across = fabsf(d_mg[1]), normal = fabsf(d_mg[2]);
+    if (normal >= RK_TAP_SIDE_RATIO * across) return RK_TAP_SIDE_FACE;
+    if (across >= RK_TAP_SIDE_RATIO * normal) return RK_TAP_SIDE_EDGE;
+    return RK_TAP_SIDE_UNKNOWN;
 }
 
 bool rk_tap_feed(rk_tap_t *t, uint32_t index, const float accel_mps2[3], float gyro_max_rads, rk_tap_event_t *ev)
@@ -109,6 +137,8 @@ bool rk_tap_feed(rk_tap_t *t, uint32_t index, const float accel_mps2[3], float g
             t->rejected++;
             t->last_tap = index;
         } else {
+            const uint8_t side = jolt_side(t->peak_d_mg);
+            t->side = t->count == 0 ? side : (t->side == side ? side : (uint8_t)RK_TAP_SIDE_UNKNOWN);
             t->count++;
             t->last_tap = index;
             if (t->count > RK_TAP_MAX_GESTURE) { /* refused whole, not cut down to a triple */
@@ -121,6 +151,7 @@ bool rk_tap_feed(rk_tap_t *t, uint32_t index, const float accel_mps2[3], float g
     if (t->overflow && (uint32_t)(index - t->last_tap) > SAMPLES(RK_TAP_GAP_MS)) t->overflow = false;
     if (t->count > 0 && (uint32_t)(index - t->last_tap) > SAMPLES(RK_TAP_GAP_MS)) {
         ev->count = t->count;
+        ev->side = t->side;
         ev->last_tap_index = t->last_tap;
         t->gestures++;
         t->count = 0;

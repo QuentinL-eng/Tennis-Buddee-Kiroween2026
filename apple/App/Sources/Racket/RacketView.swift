@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Racket tab (APP-6, APP-7, APP-8, APP-17): connection, simulated racket, calibration, taps, recorder,
-/// status and diagnostics.
+/// Settings > Racket (APP-6, APP-8): connection, simulated racket, status and diagnostics.
 struct RacketView: View {
     let stores: AppStores
     @State private var confirmForget = false
@@ -10,58 +9,80 @@ struct RacketView: View {
     private var racket: RacketStore { stores.racket }
 
     var body: some View {
-        List {
-            Section("Connection") {
-                Toggle("Use simulated racket", isOn: Binding(get: { racket.isSimulated }, set: { racket.useSimulated($0) }))
-                    .accessibilityIdentifier("racket.simulated")
-                HStack {
-                    Circle().fill(racket.isConnected ? Theme.Palette.limeBright : Theme.Palette.amber).frame(width: 10)
-                    Text(racket.stateText)
-                }
-                if let err = racket.simulatorError { Text(err).foregroundStyle(Theme.Palette.amber) }
+        DetailScreen("Racket", eyebrow: "Settings") {
+            RacketCard(racket: racket.racketStatus)
+            Text(racket.stateText)
+                .font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted).padding(.top, 10)
+            if let err = racket.simulatorError {
+                Text(err).font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.amber)
+            }
+            VStack(spacing: 10) {
                 if racket.isConnected {
-                    Button("Disconnect", systemImage: "xmark.circle") { racket.disconnect() }
+                    Button { racket.disconnect() } label: { Label("Disconnect", systemImage: "xmark.circle") }
+                        .buttonStyle(SoftButtonStyle())
                         .accessibilityIdentifier("racket.disconnect")
                 } else {
-                    Button("Connect", systemImage: "dot.radiowaves.left.and.right") { racket.connect() }
+                    Button { racket.connect() } label: { Label("Connect", systemImage: "dot.radiowaves.left.and.right") }
+                        .buttonStyle(LimeButtonStyle())
                         .accessibilityIdentifier("racket.connect")
                 }
-                if !racket.isSimulated {
-                    Button("Forget this racket", systemImage: "trash", role: .destructive) { confirmForget = true }
-                        .accessibilityIdentifier("racket.forget")
-                }
-            }
-            if racket.isSimulated && racket.isConnected {
-                Section("Simulated racket") {
-                    Button("Simulate a swing", systemImage: "figure.tennis") { racket.simulateSwing() }
+                if racket.isSimulated && racket.isConnected {
+                    Button { racket.simulateSwing() } label: { Label("Simulate a swing", systemImage: "figure.tennis") }
+                        .buttonStyle(SoftButtonStyle())
                         .accessibilityIdentifier("racket.simSwing")
-                    Text("Plays recorded forehands through the same shot code the racket runs.")
-                        .font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted)
                 }
             }
-            Section("Setup") {
-                NavigationLink("Calibrate racket") { CalibrationView(stores: stores) }
-                    .accessibilityIdentifier("racket.calibrate")
-                NavigationLink("Test taps") { TapTestView(stores: stores) }
-                    .accessibilityIdentifier("racket.taps")
-                NavigationLink("Record raw data") { RecorderView(stores: stores) }
-                    .accessibilityIdentifier("racket.record")
+            .padding(.top, 14)
+            Card(padding: 14) {
+                Toggle(isOn: Binding(get: { racket.isSimulated }, set: { racket.useSimulated($0) })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Use simulated racket").font(Theme.Fonts.rowTitle).foregroundStyle(Theme.Palette.ink)
+                        Text("Plays recorded forehands, no hardware needed")
+                            .font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted)
+                    }
+                }
+                .tint(Theme.Palette.limeDeep)
+                .accessibilityIdentifier("racket.simulated")
             }
+            .padding(.top, 12)
             if !racket.statusRows.isEmpty {
-                StatusSection(rows: racket.statusRows)
+                SectionTitle("Status")
+                Card(padding: 16) { ForEach(racket.statusRows, id: \.label) { InfoRow($0.label, $0.value) } }
             }
-            Section("Diagnostics") {
-                Button("Read crash log", systemImage: "doc.text.magnifyingglass") { racket.readCrashLog() }
-                    .disabled(!racket.isConnected)
-                    .accessibilityIdentifier("racket.crashLog")
-                if let t = racket.crashLogText { Text(t).font(Theme.Fonts.caption) }
-                Button("Reboot racket", systemImage: "restart") { confirmReboot = true }
-                    .disabled(!racket.isConnected)
-                    .accessibilityIdentifier("racket.reboot")
-                if let r = racket.lastCommandResult { Text(r).font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted) }
+            SectionTitle("Diagnostics")
+            VStack(spacing: 10) {
+                Button { racket.readCrashLog() } label: {
+                    NavRow(symbol: "doc.text.magnifyingglass", accent: .blue, title: "Read crash log")
+                }
+                .buttonStyle(.plain)
+                .disabled(!racket.isConnected)
+                .accessibilityIdentifier("racket.crashLog")
+                Button { confirmReboot = true } label: {
+                    NavRow(symbol: "restart", accent: .orange, title: "Reboot racket", subtitle: racket.lastCommandResult)
+                }
+                .buttonStyle(.plain)
+                .disabled(!racket.isConnected)
+                .accessibilityIdentifier("racket.reboot")
+                if !racket.isSimulated {
+                    Button { confirmForget = true } label: {
+                        NavRow(symbol: "trash", accent: .orange, title: "Forget this racket")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("racket.forget")
+                }
+            }
+            if let text = racket.crashLogText {
+                Text(text).font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted).padding(.top, 8)
+            }
+            if !racket.isSimulated && !racket.bluetoothLog.isEmpty {
+                SectionTitle("Bluetooth log")
+                Card(padding: 14) {
+                    ForEach(Array(racket.bluetoothLog.suffix(15).reversed().enumerated()), id: \.offset) { _, line in
+                        Text(line).font(.caption2.monospaced()).foregroundStyle(Theme.Palette.inkMuted)
+                    }
+                }
             }
         }
-        .navigationTitle("Racket")
         .confirmationDialog("Forget this racket?", isPresented: $confirmForget) {
             Button("Forget this racket", role: .destructive) { racket.forget() }
         } message: {

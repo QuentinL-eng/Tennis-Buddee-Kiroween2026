@@ -1,3 +1,4 @@
+import AgentKit
 import Foundation
 import Observation
 
@@ -8,7 +9,7 @@ final class SettingsStore {
     private let defaults: UserDefaults
 
     private enum Key: String {
-        case useSimulatedRacket, rememberedRacketId, activePlayerId, speedUnit, speakScore, calibrationVersion
+        case useSimulatedRacket, rememberedRacketId, activePlayerId, speedUnit, speakScore, calibrationVersion, coachServer, playerLevel
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -19,6 +20,8 @@ final class SettingsStore {
         speedUnit = defaults.string(forKey: Key.speedUnit.rawValue).flatMap(SpeedUnit.init) ?? .mph
         speakScore = defaults.object(forKey: Key.speakScore.rawValue) as? Bool ?? true
         calibrationVersion = defaults.integer(forKey: Key.calibrationVersion.rawValue)
+        coachServer = defaults.string(forKey: Key.coachServer.rawValue).flatMap(URL.init(string:))
+        playerLevel = defaults.string(forKey: Key.playerLevel.rawValue).flatMap(PlayerLevel.init) ?? .default
     }
 
     private(set) var useSimulatedRacket: Bool
@@ -28,7 +31,12 @@ final class SettingsStore {
     private(set) var speakScore: Bool
     /// Bumped on every calibration sent to the racket; becomes SetShotConfig.configVersion.
     private(set) var calibrationVersion: Int
+    /// A local OpenAI-compatible server for the coach (Lemonade, llama-server); nil = the model on this device.
+    private(set) var coachServer: URL?
+    /// How much tennis language the coach uses (CQ-1).
+    private(set) var playerLevel: PlayerLevel
 
+    func setPlayerLevel(_ v: PlayerLevel) { playerLevel = v; defaults.set(v.rawValue, forKey: Key.playerLevel.rawValue) }
     func setUseSimulatedRacket(_ v: Bool) { useSimulatedRacket = v; defaults.set(v, forKey: Key.useSimulatedRacket.rawValue) }
     func setRememberedRacketId(_ v: UUID?) {
         rememberedRacketId = v
@@ -37,6 +45,10 @@ final class SettingsStore {
     func setActivePlayerId(_ v: UUID?) { activePlayerId = v; defaults.set(v?.uuidString, forKey: Key.activePlayerId.rawValue) }
     func setSpeedUnit(_ v: SpeedUnit) { speedUnit = v; defaults.set(v.rawValue, forKey: Key.speedUnit.rawValue) }
     func setSpeakScore(_ v: Bool) { speakScore = v; defaults.set(v, forKey: Key.speakScore.rawValue) }
+    func setCoachServer(_ v: URL?) {
+        coachServer = v
+        defaults.set(v?.absoluteString, forKey: Key.coachServer.rawValue)
+    }
     func nextCalibrationVersion() -> Int {
         calibrationVersion += 1
         defaults.set(calibrationVersion, forKey: Key.calibrationVersion.rawValue)

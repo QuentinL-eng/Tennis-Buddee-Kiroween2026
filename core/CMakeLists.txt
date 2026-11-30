@@ -34,6 +34,7 @@ set(TB_CORE_SOURCES
   src/tap.c
   src/fmath.c
   src/crc32.c
+  src/clock.c
 )
 add_library(tb_core STATIC ${TB_CORE_SOURCES})
 target_include_directories(tb_core PUBLIC include)
@@ -72,7 +73,9 @@ if(TB_BUILD_TESTS)
   tb_core_test(test_fmath)
   tb_core_test(test_shot)
   tb_core_test(test_tap)
+  tb_core_test(test_tap_side)
   tb_core_test(test_crc32)
+  tb_core_test(test_clock)
 
   # C-1: no heap and no mutable globals in the compiled library.
   find_package(Python3 REQUIRED COMPONENTS Interpreter)

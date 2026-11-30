@@ -23,6 +23,8 @@ public protocol RacketLink: AnyObject {
     var isSimulated: Bool { get }
     /// Called for every decoded packet.
     var onPacket: ((RacketPacket) -> Void)? { get set }
+    /// Called for the same packets, with the bytes as received and the phone time they arrived at (CAP-16).
+    var onStampedPacket: ((StampedPacket) -> Void)? { get set }
     var onStateChange: ((LinkState) -> Void)? { get set }
 
     func connect()

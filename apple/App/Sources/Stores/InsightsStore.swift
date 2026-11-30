@@ -25,6 +25,18 @@ final class InsightsStore {
     private(set) var spins: [StrokeShare] = []
     private(set) var bestSwingSpeed: Double?
     private(set) var totalShots = 0
+    /// Every analysed shot with its place in its session, for the stroke lab.
+    private(set) var labShots: [StrokeLab.Shot] = []
+    private(set) var revision = 0
+
+    func lab(_ filter: StrokeLab.Filter, unit: SpeedUnit, now: Date = Date()) -> StrokeLab {
+        StrokeLab.compute(labShots, filter: filter, now: now, speedUnit: unit)
+    }
+
+    /// Strokes that have at least one shot, for the filter chips.
+    var strokeFilters: [StrokeLab.Filter] {
+        [.all] + StrokeLab.Filter.allCases.filter { f in f != .all && labShots.contains { $0.stroke == f.rawValue } }
+    }
 
     @ObservationIgnored private let persistence: Persistence
 
@@ -51,6 +63,18 @@ final class InsightsStore {
             return DayPoint(day: day, shots: shots.count,
                             averageSwingSpeed: Self.mean(shots.filter(\.analysisAvailable).map(\.swingSpeed)))
         }
+
+        labShots = sessions.flatMap { s in
+            (s.shots ?? []).sorted { $0.receivedAt < $1.receivedAt }.enumerated().compactMap { i, r in
+                guard r.analysisAvailable else { return nil }
+                return StrokeLab.Shot(date: r.receivedAt, session: s.id, indexInSession: i, stroke: r.strokeRaw,
+                                      spin: r.spinRaw, ballSpeed: r.ballSpeed, ballSpin: r.ballSpin,
+                                      swingSpeed: r.swingSpeed, along: r.impactAlong, across: r.impactAcross,
+                                      isSweet: r.sweetAvailable ? r.isSweet : nil,
+                                      faceAngle: r.faceAngle * 180 / .pi, swingPath: r.swingPath * 180 / .pi)
+            }
+        }
+        revision += 1
 
         let all = sessions.flatMap { $0.shots ?? [] }.filter(\.analysisAvailable)
         totalShots = all.count

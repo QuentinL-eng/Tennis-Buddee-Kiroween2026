@@ -1,0 +1,40 @@
+id: tip.uneven_speed
+title: Uneven ball speed
+strokes: [all, forehand, backhand, volley]
+kind: issue
+priority: 4
+when:
+  - { stat: spread_pct, op: ">=", value: 20 }
+cause: "Ball speed varies a lot from shot to shot, so the swing is not repeating."
+fix: "Use a steady rhythm and aim at one target."
+cue:
+  new: "Your ball speed changes a lot from shot to shot, by about {spread_pct}. Hit at the same easy pace and aim at the same spot."
+  club: "Ball speed varies by {spread_pct} from shot to shot. Pick a target and repeat the same rhythm."
+  pro: "Ball speed varies {spread_pct} shot to shot. Fix a target and repeat the same swing tempo."
+target:
+  stat: spread_pct
+  goal: 15
+  unit: percent
+  provenance: assumed
+  noun: { new: "how much your ball speed varies", club: "your ball-speed spread", pro: "the ball-speed spread" }
+  cue:
+    new: "Aim to make your ball speed more even, within {target_goal} from shot to shot."
+    club: "Target: bring the ball-speed spread under {target_goal}."
+    pro: "Target: bring the spread below {target_goal}."
+coached:
+  new:
+    change: "Pick a target and hit every ball to it at the same easy pace."
+    feel: "Your swing should feel the same each time, like a steady beat."
+    check: "Your ball speed in the app should vary less from shot to shot."
+  club:
+    change: "Pick a target and repeat the same rhythm on every ball."
+    feel: "The swing should feel like a metronome."
+    check: "Your ball-speed spread in the app should shrink over your next shots."
+  pro:
+    change: "Fix a target and repeat the same swing tempo."
+    feel: "Preparation and rhythm should feel identical on each ball."
+    check: "Track the ball-speed spread on your next shots."
+drill_focus: consistency
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

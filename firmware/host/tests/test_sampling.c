@@ -352,10 +352,36 @@ static void test_full_ring_counts_and_leaves_an_index_gap(void)
     TEST_ASSERT_EQUAL_UINT32(6, r.index); /* 4 and 5 are a gap the pipeline sees */
 }
 
+static void test_the_extension_store_gets_the_exact_counts_and_a_gap_leaves_a_hole(void)
+{
+    static ext_slot_t slots[64];
+    static ext_store_t xs;
+    TEST_ASSERT_TRUE(ext_store_init(&xs, slots, 64));
+    sampling_set_extension(&smp, &xs);
+    for (uint32_t k = 0; k < 3; k++) slot(k, 7);
+    slot(4, 3); /* slot 3 never arrived and slot 4 is missing its high-g word: both are lost */
+    for (uint32_t k = 5; k < 8; k++) slot(k, 7);
+    feed(false, 0);
+    int16_t v[9];
+    for (uint32_t idx = 0; idx < 8; idx++) {
+        const bool present = ext_store_get(&xs, idx, v);
+        if (idx == 3 || idx == 4) {
+            TEST_ASSERT_FALSE(present); /* a sample that never completed is not in the store */
+        } else {
+            TEST_ASSERT_TRUE(present);
+            const int16_t b = (int16_t)(idx * 10);
+            TEST_ASSERT_EQUAL_INT16(b, v[0]);        /* ax in counts, not in m/s2 */
+            TEST_ASSERT_EQUAL_INT16(-(b + 5), v[5]); /* gz */
+            TEST_ASSERT_EQUAL_INT16(b + 6, v[6]);    /* hx */
+        }
+    }
+}
+
 int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_clean_stream_gives_consecutive_indices);
+    RUN_TEST(test_the_extension_store_gets_the_exact_counts_and_a_gap_leaves_a_hole);
     RUN_TEST(test_sensor_order_inside_a_slot_does_not_matter);
     RUN_TEST(test_slot_split_across_two_reads);
     RUN_TEST(test_partial_slot_is_a_counted_gap);

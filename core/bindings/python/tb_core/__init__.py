@@ -9,11 +9,11 @@ from . import config
 from ._native import ffi, lib
 
 __all__ = ["CoreError", "Scales", "Sample", "Impact", "Window", "Events", "scales_from_codes", "sample_from_raw",
-           "Frame", "Orient", "ImpactDetector", "History", "Pipeline", "core_version", "config"]
+           "Frame", "Orient", "ImpactDetector", "History", "Pipeline", "ClockFit", "clock_fit", "core_version", "config"]
 
 _ERRORS = {lib.RK_ERR_ARG: "ERR_ARG", lib.RK_ERR_RANGE_CODE: "ERR_RANGE_CODE",
            lib.RK_ERR_NOT_ROTATION: "ERR_NOT_ROTATION", lib.RK_ERR_DT: "ERR_DT",
-           lib.RK_ERR_NOT_READY: "ERR_NOT_READY", lib.RK_ERR_TOO_OLD: "ERR_TOO_OLD"}
+           lib.RK_ERR_NOT_READY: "ERR_NOT_READY", lib.RK_ERR_TOO_OLD: "ERR_TOO_OLD", lib.RK_ERR_NO_DATA: "ERR_NO_DATA"}
 DETECTORS = {lib.RK_DETECTOR_HIGHG_JUMP: "highg_jump", lib.RK_DETECTOR_MIC_CONFIRMED: "mic_confirmed"}
 
 
@@ -184,6 +184,7 @@ def _window_py(w) -> Window:
 class Tap(NamedTuple):
     count: int            # 1 single, 2 double, 3 triple
     last_tap_index: int   # sample index where the gesture's last tap ended
+    side: int = 0         # 0 unknown, 1 face (wide side), 2 edge (short side)
 
 
 class Events(NamedTuple):
@@ -206,7 +207,7 @@ class Pipeline:
         e = self._ev
         imp = Impact(e.impact_event.sample_index, DETECTORS[e.impact_event.detector], e.impact_event.jump_mps2) \
             if e.impact else None
-        tap = Tap(e.tap_event.count, e.tap_event.last_tap_index) if e.tap else None
+        tap = Tap(e.tap_event.count, e.tap_event.last_tap_index, e.tap_event.side) if e.tap else None
         return Events(imp, bool(e.window_ready), bool(e.window_dropped), bool(e.orient_restarted), tap)
 
     def feed(self, index: int, sample: Sequence[float]) -> Events:
@@ -225,3 +226,38 @@ class Pipeline:
     def window(self) -> Window:
         """The window of the last impact (valid after an event with window_ready)."""
         return _window_py(self._c.window)
+
+
+CLOCK_STATUS = {lib.RK_CLOCK_OK: "ok", lib.RK_CLOCK_WEAK: "weak", lib.RK_CLOCK_FAILED: "failed"}
+
+
+class ClockFit:
+    """rk_clock_fit_t: racket uptime -> phone monotonic time (capture spec CAP-17). Built by `clock_fit`."""
+
+    def __init__(self, c):
+        self._c = c
+
+    ref_uptime_ms = property(lambda self: int(self._c.ref_uptime_ms))
+    ref_host_ns = property(lambda self: int(self._c.ref_host_ns))
+    rate = property(lambda self: float(self._c.rate))
+    drift_ppm = property(lambda self: float(self._c.drift_ppm))
+    points_used = property(lambda self: int(self._c.points_used))
+    residual_rms_s = property(lambda self: float(self._c.residual_rms_s))
+    status = property(lambda self: CLOCK_STATUS[self._c.status])
+
+    def host_ns(self, uptime_ms: int) -> int:
+        """The phone time (ns) the fit gives racket uptime `uptime_ms` (the C function, not a copy of it)."""
+        return int(lib.rk_clock_host_ns(self._c, uptime_ms))
+
+
+def clock_fit(points: Sequence[tuple[int, int]], scratch_cap: int = 1024) -> ClockFit:
+    """points: (racket uptime ms, phone monotonic ns) in arrival order. Raises CoreError (ERR_NOT_READY: too short,
+    ERR_NO_DATA: too scattered, ERR_ARG) and returns no offset in those cases."""
+    pts = ffi.new("rk_clock_point_t[]", len(points))
+    for i, (u, h) in enumerate(points):
+        pts[i].uptime_ms = u
+        pts[i].host_ns = h
+    scratch = ffi.new("rk_clock_point_t[]", scratch_cap)
+    out = ffi.new("rk_clock_fit_t *")
+    _check(lib.rk_clock_fit(pts, len(points), scratch, scratch_cap, out))
+    return ClockFit(out)

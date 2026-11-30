@@ -5,6 +5,7 @@
 
 #include "audio_task.h"
 #include "console.h"
+#include "extension.h"
 #include "fwconfig.h"
 #include "link_task.h"
 #include "crashlog_esp.h"
@@ -40,6 +41,8 @@ static pipe_window_t windows[PIPE_WINDOW_SLOTS];
 static lsm_t imu;
 static kv_nvs_t kv;
 static fwconfig_t shot_cfg;
+static ext_slot_t ext_slots[RK_EXT_STORE_SAMPLES]; /* raw sample store for the raw_debug extension: 24 B per sample; 2048 left BLE without memory (config.h) */
+static ext_store_t ext_store;
 
 void app_main(void)
 {
@@ -66,6 +69,8 @@ void app_main(void)
         ESP_LOGI(TAG, "shot config: %s (crc %08lx)",
                  fwconfig_load(&shot_cfg, &kv.kv) == FWCONFIG_FROM_STORE ? "stored" : "defaults",
                  (unsigned long)shot_cfg.crc);
+        const bool have_ext = ext_store_init(&ext_store, ext_slots, RK_EXT_STORE_SAMPLES);
+        if (!have_ext) ESP_LOGE(TAG, "extension store init failed: raw_debug will send nothing");
         pipe_cfg_t cfg = { .in = &ring, .out = &outq, .free_slots = &freeq, .mic_in = &micq, .windows = windows,
                            .scales = imu.scales, .pose_every = 33 /* ~30 Hz pose stream (FW-14) */ };
         memcpy(cfg.matrix, shot_cfg.matrix, sizeof cfg.matrix);
@@ -75,9 +80,10 @@ void app_main(void)
         cfg.profile.right_handed = shot_cfg.msg.handedness == TB_HANDEDNESS_RIGHT;
         if (!pipeline_task_start(&cfg, PRIO_PIPELINE)) ESP_LOGE(TAG, "pipeline start failed");
         const link_task_cfg_t lc = { .events = &outq, .free_slots = &freeq, .windows = windows, .scales = imu.scales,
-                                     .kv = &kv.kv, .config = &shot_cfg, .boot = boot, .imu = &imu };
+                                     .kv = &kv.kv, .config = &shot_cfg, .boot = boot, .imu = &imu,
+                                     .ext = have_ext ? &ext_store : NULL };
         if (!link_task_start(&lc, PRIO_LINK)) ESP_LOGE(TAG, "link start failed");
-        if (!sampling_task_start(&imu, &ring, PRIO_SAMPLING)) ESP_LOGE(TAG, "sampling start failed");
+        if (!sampling_task_start(&imu, &ring, have_ext ? &ext_store : NULL, PRIO_SAMPLING)) ESP_LOGE(TAG, "sampling start failed");
         if (!audio_task_start(&micq, sampling_task_index_at, PRIO_AUDIO)) ESP_LOGW(TAG, "mic start failed");
     }
     if (!console_start(&kv.kv, &boot, PRIO_CONSOLE)) ESP_LOGE(TAG, "console start failed");

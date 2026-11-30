@@ -1,5 +1,10 @@
 # xcodegen spec for the iPhone + Mac app. The .xcodeproj is generated from this file (make app-project)
 # and is not committed. Swift packages come from the root Package.swift, so no source is copied.
+#
+# Two app targets share every source:
+#   TennisBuddee     the real app, with the on-device coach model runtime (AgentKitLlama, llama.cpp)
+#   TennisBuddeeDev  for the iPhone simulator tests: the llama.cpp release ships no simulator slice, so this
+#                    build leaves the runtime out and its coach can only use a local server.
 name: TennisBuddee
 options:
   bundleIdPrefix: com.quentinlynch
@@ -16,12 +21,16 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     GCC_TREAT_WARNINGS_AS_ERRORS: YES
-targets:
-  TennisBuddee:
+targetTemplates:
+  App:
     type: application
     supportedDestinations: [iOS, macOS]
     sources:
       - path: Sources
+      # the phone/watch message types, one file compiled into both sides (apple/Watch/Shared)
+      - path: ../Watch/Shared
+      # the Live Activity's attributes, one file compiled into the app and its widget extension
+      - path: ../LiveActivity/Shared
       # app icon and logo (from the old app's Assets.xcassets)
       - path: Resources/Assets.xcassets
       # textured racket model from the old app (its 0.65 MB web copy, made by tools/optimize_racket_glb.py)
@@ -32,50 +41,146 @@ targets:
         buildPhase: resources
       - path: ../../fixtures/court_20261104_210141.bin
         buildPhase: resources
-    dependencies:
-      - package: TennisBuddee
-        product: RacketKit
+    info:
+      path: Resources/Info.plist
+      properties:
+        # the coach may talk to a local model server on the player's own network (CO-1)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: The coach can use a model server on your own network if you set one up.
+        # keep getting racket data with the screen off (shots arrived late and in bunches without it)
+        UIBackgroundModes: [bluetooth-central]
+        # the session on the Lock Screen and Dynamic Island (apple/LiveActivity)
+        NSSupportsLiveActivities: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.quentinlynch.tennisbuddee
         GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_MODULE_NAME: TennisBuddee
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: Tennis Buddee
         INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: Tennis Buddee connects to your racket over Bluetooth.
         ENABLE_APP_SANDBOX: YES
         ENABLE_INCOMING_NETWORK_CONNECTIONS: NO
+        ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
         ENABLE_USER_SELECTED_FILES: readwrite
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.sports
+targets:
+  TennisBuddee:
+    templates: [App]
+    dependencies:
+      - package: TennisBuddee
+        product: RacketKit
+      - package: TennisBuddee
+        product: AgentKit
+      - package: TennisBuddee
+        product: AgentKitLlama
+      - target: TennisBuddeeWatch
+        embed: true
+        platformFilter: iOS
+      - target: TennisBuddeeLiveActivity
+        embed: true
+        platformFilter: iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.quentinlynch.tennisbuddee
+  # Lock Screen and Dynamic Island view of the running session (apple/LiveActivity).
+  TennisBuddeeLiveActivity:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: ../LiveActivity/Sources
+      - path: ../LiveActivity/Shared
+    info:
+      path: ../LiveActivity/Info.plist
+      properties:
+        CFBundleDisplayName: Tennis Buddee
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.quentinlynch.tennisbuddee.LiveActivity
+  # The watch app (apple/Watch): shows the live session and scores points; the phone keeps the racket link.
+  TennisBuddeeWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "11.0"
+    sources:
+      - path: ../Watch/Sources
+      - path: ../Watch/Shared
+      - path: ../Watch/Resources/Assets.xcassets
+    # The tennis workout (heart rate, wrist stays awake) needs the HealthKit capability on this App ID. Enable it
+    # once in Xcode (target TennisBuddeeWatch > Signing & Capabilities > + HealthKit), then add the entitlement
+    # below and the WORKOUT flag. Until then the watch app works without the workout.
+    #   entitlements: {path: ../Watch/Resources/TennisBuddeeWatch.entitlements, properties: {com.apple.developer.healthkit: true}}
+    #   SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) WORKOUT
+    info:
+      path: ../Watch/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Tennis Buddee
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.quentinlynch.tennisbuddee
+        WKBackgroundModes: [workout-processing]
+        NSHealthShareUsageDescription: Tennis Buddee reads your heart rate and energy during a session.
+        NSHealthUpdateUsageDescription: Tennis Buddee saves your tennis session as a workout.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.quentinlynch.tennisbuddee.watchkitapp
+        PRODUCT_MODULE_NAME: TennisBuddeeWatch
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  TennisBuddeeDev:
+    templates: [App]
+    dependencies:
+      - package: TennisBuddee
+        product: RacketKit
+      - package: TennisBuddee
+        product: AgentKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.quentinlynch.tennisbuddee.dev
+        INFOPLIST_KEY_CFBundleDisplayName: TB Dev
   TennisBuddeeTests:
     type: bundle.unit-test
     supportedDestinations: [iOS, macOS]
     sources:
       - path: Tests
     dependencies:
-      - target: TennisBuddee
+      - target: TennisBuddeeDev
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         BUNDLE_LOADER: $(TEST_HOST)
-        TEST_HOST: $(BUILT_PRODUCTS_DIR)/TennisBuddee.app/TennisBuddee
-        "TEST_HOST[sdk=macosx*]": $(BUILT_PRODUCTS_DIR)/TennisBuddee.app/Contents/MacOS/TennisBuddee
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/TennisBuddeeDev.app/TennisBuddeeDev
+        "TEST_HOST[sdk=macosx*]": $(BUILT_PRODUCTS_DIR)/TennisBuddeeDev.app/Contents/MacOS/TennisBuddeeDev
   TennisBuddeeUITests:
     type: bundle.ui-testing
     supportedDestinations: [iOS]
     sources:
       - path: UITests
     dependencies:
-      - target: TennisBuddee
+      - target: TennisBuddeeDev
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: TennisBuddee
+        TEST_TARGET_NAME: TennisBuddeeDev
 schemes:
   TennisBuddee:
     build:
       targets:
         TennisBuddee: all
+  TennisBuddeeWatch:
+    build:
+      targets:
+        TennisBuddeeWatch: all
+  TennisBuddeeDev:
+    build:
+      targets:
+        TennisBuddeeDev: all
     test:
       targets:
         - TennisBuddeeTests
@@ -83,7 +188,7 @@ schemes:
   TennisBuddeeUI:
     build:
       targets:
-        TennisBuddee: all
+        TennisBuddeeDev: all
         TennisBuddeeUITests: [test]
     test:
       targets:

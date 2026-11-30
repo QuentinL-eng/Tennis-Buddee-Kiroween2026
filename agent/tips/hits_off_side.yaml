@@ -1,0 +1,41 @@
+id: tip.hits_off_side
+title: Hits drift to one side
+strokes: [all, forehand, backhand, volley]
+kind: issue
+priority: 8
+when:
+  - { stat: across_abs_cm, op: ">=", value: 1.5 }
+cause: "Contact drifts to one side of the strings, often from an unsteady racket face or looking away from the ball too early."
+fix: "Keep the head still, watch the ball until contact and keep the swing path steady."
+cue:
+  new: "On average you hit {across_cm} {across_dir} on the strings. Keep your eyes on the ball right up to the hit."
+  club: "Contact averages {across_cm} {across_dir}. Watch the ball to contact and keep the racket face steady."
+  pro: "Lateral contact offset is {across_cm}, {across_dir}. Check face stability and head position through contact."
+target:
+  stat: across_abs_cm
+  goal: 0.5
+  unit: cm
+  provenance: assumed
+  noun: { new: "how far your hits are from the middle line", club: "your side offset", pro: "the lateral offset" }
+  cue:
+    new: "Aim to bring your hits {target_change} closer to the middle line of the strings."
+    club: "Target: bring contact {target_change} closer to the centre line."
+    pro: "Target: cut the lateral offset by {target_change}."
+measure: { metric: across_abs, best: "shots near the centre line", worst: "shots far from the centre line" }
+coached:
+  new:
+    change: "Keep your head still and look at the ball until you hit it."
+    feel: "Your eyes should stay on the hitting spot for a moment after the ball is gone."
+    check: "Watch your hit spot on your next shots. It should move toward the middle line."
+  club:
+    change: "Keep your head still, watch the ball into the strings and keep your wrist firm at contact."
+    feel: "The racket face should feel steady and square when you hit."
+    check: "Watch your hit spot on your next shots. It should move toward the centre line."
+  pro:
+    change: "Hold head position through contact and keep the face stable. Avoid opening the shoulders early."
+    feel: "The face should feel quiet and square at impact."
+    check: "Track the lateral offset on your next shots. It should shrink."
+drill_focus: sweet_spot
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

@@ -1,4 +1,4 @@
-// GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 15b2f78da3e42d0017d3ad859ad11c3b8a6f43be07c5a6ecac8c4e2959817946).
+// GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 634289bdcb76b38df2679bb037b88745cba32689a64dd2a880bb163ab7a26c9d).
 // Regenerate with `make core-config`.
 
 public enum CoreConfig {
@@ -90,8 +90,12 @@ public enum CoreConfig {
     public static let shotBallRadiusM: Float = 0.03350000083446503
     /// rad/s, assumed. below this (600 rpm) the spin is called flat (old analyze(): spinRPM less than 600)
     public static let shotFlatSpinRads: Float = 62.83184814453125
-    /// mg, assumed. jolt of the low-g vector from its resting baseline that opens a tap (old TAP_TRIG_MG)
-    public static let tapTriggerMg: Int = 400
+    /// mg, measured. jolt of the low-g vector from its resting baseline that opens a tap. Racket 2026-11-22, light taps by hand: face 400-930 mg, edge 230-390 mg (the edge moves less), so the old 400 (TAP_TRIG_MG) missed light edge taps. A flat 300 counted the shake after each tap; RK_TAP_SHADOW_RATIO handles that
+    public static let tapTriggerMg: Int = 200
+    /// ratio, measured. within the gesture gap, the next jolt must exceed this share of the last one. Racket 2026-11-22: the shake after a tap reached 0.45 of it, the second tap of a light double 0.72-0.9
+    public static let tapShadowRatio: Float = 0.550000011920929
+    /// mg, assumed. an open jolt ends when the deviation falls under this (old firmware: a third of its 400 mg trigger, kept when the trigger dropped)
+    public static let tapQuietMg: Int = 133
     /// samples, assumed. a tap's jolt may last this long, 25 ms at 1 kHz (old TAP_MAX_LEN)
     public static let tapMaxLenSamples: Int = 25
     /// ms, assumed. ignore a new tap this soon after one ended (old TAP_REFRACTORY_MS)
@@ -110,6 +114,8 @@ public enum CoreConfig {
     public static let tapRallyHoldMs: Int = 2500
     /// taps, defined. single, double, triple are the protocol gestures; more taps are refused, not truncated (old firmware allowed 5)
     public static let tapMaxGesture: Int = 3
+    /// ratio, assumed. a tap's jolt is on the face (z) or edge (y) when that axis is this much bigger than the other; no labelled side taps yet
+    public static let tapSideRatio: Float = 1.5
     /// samples, assumed. ring size: the 448-sample window plus 64 samples of pipeline latency
     public static let historySamples: Int = 512
     /// ratio, assumed. a channel counts as saturated at 98% of its real clip point
@@ -170,6 +176,30 @@ public enum CoreConfig {
     public static let batteryDividerRatio: Float = 2.0
     /// ms, assumed. no AckShot this long after the last packet of a shot: send it again
     public static let linkResendMs: Int = 2000
+    /// samples, measured. middle-out store depth (24 KB), a power of two. Racket 2026-11-17 with BLE and the mic: 2048 (48 KB) left 68 KB before BLE, BLE init failed (Malloc failed) and the mic failed; 1024 leaves 93 KB before BLE and 26 KB after it, both start
+    public static let extStoreSamples: Int = 1024
+    /// buffers, assumed. of the 12 NimBLE message buffers, these stay free for shots, acks, pose and status: the extension sends only while more than this many are free (CONFIG_BT_NIMBLE_MSYS_1_BLOCK_COUNT)
+    public static let extReservedBuffers: Int = 6
+    /// buffers, assumed. shot packets send only while more than this many NimBLE buffers are free, so the app's Status read and subscriptions always get an answer (bench 2026-11-22: a 91-shot backlog took them all, rc=6)
+    public static let linkAttReservedBuffers: Int = 3
+    /// packets, assumed. shot packets sent per 5 ms link step (400/s, a shot in ~65 ms); a whole-shot burst starved the app's ATT requests while a 91-shot backlog drained (bench 2026-11-22)
+    public static let linkPacketsPerStep: Int = 2
+    /// samples, assumed. the extension after a shot stops this long after the impact (10 s) if no new shot came
+    public static let extTimeLimitSamples: Int = 10000
+    /// frames/s, defined. capture video frame rate (CAP-2); the real rate is measured from frame timestamps and stored in the session manifest
+    public static let videoFps: Int = 240
+    /// s, assumed. racket-to-phone fit keeps the fastest packet of every bin this long (about 60 pose packets)
+    public static let clockBinS: Float = 2.0
+    /// s, assumed. shorter data cannot separate drift from offset
+    public static let clockMinSpanS: Float = 60.0
+    /// bins, assumed. fewer fastest packets than this: no fit
+    public static let clockMinPoints: Int = 20
+    /// sigma, assumed. a fastest packet further than this from the first fit is dropped and the line fitted again
+    public static let clockOutlierSigma: Float = 3.0
+    /// s, assumed. fit residual RMS at or below this: status ok
+    public static let clockOkRmsS: Float = 0.0010000000474974513
+    /// s, assumed. at or below this (about one video frame, 1/240 s): status weak; above: no fit
+    public static let clockWeakRmsS: Float = 0.004000000189989805
     /// ratio, assumed. max error of R R^T vs identity and of det vs 1; protocol sends entries at 1/32767 (~1e-4)
     public static let rotationTolerance: Float = 0.0010000000474974513
 }

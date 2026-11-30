@@ -1,0 +1,41 @@
+id: tip.hits_toward_throat
+title: Hits land toward the throat
+strokes: [all, forehand, backhand, volley]
+kind: issue
+priority: 10
+when:
+  - { stat: along_signed_cm, op: "<=", value: -1.5 }
+cause: "The ball is too close to the body or the player is jammed, so contact moves toward the throat."
+fix: "Give the ball more room: step back or away from it and extend the arm to meet it."
+cue:
+  new: "Your shots hit {along_cm} too far toward the handle. Give yourself more room and step a little back from the ball."
+  club: "Contact is {along_cm} toward the throat. You are getting jammed, so create more space between you and the ball."
+  pro: "Contact averages {along_cm} toward the throat. Spacing is too tight, open the distance and extend through contact."
+target:
+  stat: along_signed_cm
+  goal: -0.5
+  unit: cm
+  provenance: assumed
+  noun: { new: "how far your hits are from the middle", club: "your contact offset", pro: "the contact offset" }
+  cue:
+    new: "Aim to move your hits {target_change} closer to the middle of the strings."
+    club: "Target: bring your contact {target_change} closer to the middle."
+    pro: "Target: cut the contact offset by {target_change}."
+measure: { metric: along_abs, best: "shots near the middle", worst: "shots far from the middle" }
+coached:
+  new:
+    change: "Stay a little further from the ball and let it come to you before you swing."
+    feel: "Your arm should have room to swing out and not feel cramped."
+    check: "Watch your hit spot on your next shots. It should move toward the middle."
+  club:
+    change: "Give the ball more room: take a small step back or away, and meet it with your arm a little more extended."
+    feel: "The racket should swing freely past your body, not feel squeezed."
+    check: "Watch your hit spot on your next shots. It should move toward the middle."
+  pro:
+    change: "Adjust spacing earlier with a split step and small steps so the arm has room to extend through contact."
+    feel: "Contact should sit out in front with comfortable extension."
+    check: "Track the contact offset on your next shots. It should leave the throat side and move toward the sweet spot."
+drill_focus: contact_height
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

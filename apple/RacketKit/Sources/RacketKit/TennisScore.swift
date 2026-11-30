@@ -25,10 +25,45 @@ public struct TennisScore: Equatable, Sendable, Codable {
     }
 
     public let rules: Rules
+    public let firstServer: Side
     private var s = State()
     private var history: [State] = []
 
-    public init(rules: Rules = Rules()) { self.rules = rules }
+    public init(rules: Rules = Rules(), firstServer: Side = .me) {
+        self.rules = rules
+        self.firstServer = firstServer
+    }
+
+    /// Who serves the next point. Serve changes every game (a tie-break counts as one game); in a tie-break the
+    /// first point is served by the player whose game it is, then serve changes every two points.
+    public var server: Side {
+        let gamesPlayed = s.sets.reduce(0) { $0 + $1[0] + $1[1] } + s.games[0] + s.games[1]
+        var mine = (gamesPlayed % 2 == 0) == (firstServer == .me)
+        if inTieBreak {
+            let p = s.points[0] + s.points[1]
+            if ((p + 1) / 2) % 2 == 1 { mine.toggle() }
+        }
+        return mine ? .me : .them
+    }
+
+    public enum Situation: Equatable, Sendable {
+        case none, gamePoint(Side), breakPoint(Side), setPoint(Side), matchPoint(Side)
+    }
+
+    /// The pressure on the next point, from the point of view of whoever is one point from winning something.
+    /// Match beats set beats break beats game point.
+    public var situation: Situation {
+        guard !isOver else { return .none }
+        for side in [Side.me, .them] {
+            var next = self
+            next.point(side)
+            if next.winner == side { return .matchPoint(side) }
+            if next.s.sets.count > s.sets.count { return .setPoint(side) }
+            let i = side == .me ? 0 : 1
+            if next.s.games[i] > s.games[i] { return side == server ? .gamePoint(side) : .breakPoint(side) }
+        }
+        return .none
+    }
 
     public var winner: Side? { s.winner }
     public var isOver: Bool { s.winner != nil }

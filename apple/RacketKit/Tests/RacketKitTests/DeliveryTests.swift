@@ -145,6 +145,41 @@ func goldenShots(_ name: String) throws -> [String] {
         #expect(s.winner == .me)  // no points after the match
     }
 
+    @Test func serveAlternatesByGameAndInTieBreak() {
+        var s = TennisScore(firstServer: .them)
+        #expect(s.server == .them)
+        for _ in 0..<4 { s.point(.me) }
+        #expect(s.server == .me)
+        func game(_ side: TennisScore.Side) { for _ in 0..<4 { s.point(side) } }
+        // 11 more games to reach 6-6: total 12 games played, so the tie-break opens with game 13's server
+        for k in 0..<11 { game(k % 2 == 0 ? .them : .me) }
+        #expect(s.inTieBreak)
+        let opener = s.server
+        #expect(opener == .them)  // 12 games played, even, first server
+        s.point(.me)
+        #expect(s.server != opener)
+        s.point(.me)
+        #expect(s.server != opener)
+        s.point(.me)
+        #expect(s.server == opener)
+    }
+
+    @Test func situations() {
+        var s = TennisScore(rules: .init(setsToWin: 1), firstServer: .me)
+        for _ in 0..<3 { s.point(.me) }
+        #expect(s.situation == .gamePoint(.me))
+        s.undo(); s.undo(); s.undo()
+        for _ in 0..<3 { s.point(.them) }
+        #expect(s.situation == .breakPoint(.them))
+        s.undo(); s.undo(); s.undo()
+        func game(_ side: TennisScore.Side) { for _ in 0..<4 { s.point(side) } }
+        for _ in 0..<5 { game(.me) }
+        for _ in 0..<3 { s.point(.them) }  // 5-0, receiver... server is game 6 -> them serves
+        for _ in 0..<3 { s.point(.me) }
+        s.point(.me)  // advantage me
+        #expect(s.situation == .matchPoint(.me))
+    }
+
     @Test func undoRestoresPreviousPoint() {
         var s = TennisScore()
         s.point(.me); s.point(.me)

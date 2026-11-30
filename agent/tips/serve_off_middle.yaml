@@ -1,0 +1,41 @@
+id: tip.serve_off_middle
+title: Serves miss the middle
+strokes: [serve]
+kind: issue
+priority: 9
+when:
+  - { stat: sweet_pct, op: "<", value: 50 }
+cause: "A serve toss that drifts changes where the racket meets the ball."
+fix: "Make the toss the same every time: straight up and slightly in front."
+cue:
+  new: "Only {sweet_pct} of your serves hit the middle of the strings. Throw the ball up the same way every time."
+  club: "Only {sweet_pct} of your serves reach the sweet spot. Make the toss repeatable, same height and same place."
+  pro: "Serve sweet-spot rate is {sweet_pct}. Tighten toss consistency in height and placement."
+target:
+  stat: sweet_pct
+  goal: 60
+  unit: percent
+  provenance: assumed
+  noun: { new: "the share of serves in the middle of the strings", club: "your serve sweet-spot rate", pro: "the serve sweet-spot rate" }
+  cue:
+    new: "Aim for {target_goal} of your serves in the middle of the strings."
+    club: "Target: reach {target_goal} sweet-spot serves."
+    pro: "Target: raise the serve sweet-spot rate to {target_goal}."
+measure: { metric: distance, best: "serves near the middle", worst: "serves far from the middle" }
+coached:
+  new:
+    change: "Toss the ball to the same height and the same place every time, a little in front of you."
+    feel: "The ball should hang for a moment at the top, right where you can reach it."
+    check: "Your serves in the middle of the strings should go up over your next serves."
+  club:
+    change: "Practise the toss alone: let the ball drop without hitting it. It should land in the same spot, a little in front."
+    feel: "Release the ball with a soft open hand and no flick."
+    check: "Your serve sweet-spot rate in the app should rise over your next serves."
+  pro:
+    change: "Standardise the toss release and height. Check the toss landing zone without swinging."
+    feel: "The toss should feel identical every time."
+    check: "Track the serve sweet-spot rate over your next serves."
+drill_focus: serve
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

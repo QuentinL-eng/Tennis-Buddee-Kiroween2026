@@ -189,6 +189,8 @@ public struct PipelineEvents: Sendable {
     public let tapCount: Int?
     /// Sample index where that gesture's last tap ended.
     public let tapIndex: UInt32
+    /// Side that gesture hit (0 unknown, 1 face = wide side, 2 edge = short side; rk_tap_side_t).
+    public let tapSide: Int
 
     init(_ e: rk_pipeline_events_t) {
         impact = e.impact ? Impact(e.impact_event) : nil
@@ -197,6 +199,7 @@ public struct PipelineEvents: Sendable {
         orientRestarted = e.orient_restarted
         tapCount = e.tap ? Int(e.tap_event.count) : nil
         tapIndex = e.tap_event.last_tap_index
+        tapSide = Int(e.tap_event.side)
     }
 }
 

@@ -86,7 +86,9 @@
  * Ported once from the old firmware's tapStep (main.cpp) and single-jolt detector (tap.cpp), reference only. Tap
  * LOCATION (wide/narrow side, along the handle) is a separate, later feature and is not part of this. All values are
  * the old tuning, never fitted on labelled gesture recordings (none exist): "assumed" until a labelled session does. */
-#define RK_TAP_TRIGGER_MG 400 /* mg | assumed | jolt of the low-g vector from its resting baseline that opens a tap (old TAP_TRIG_MG) */
+#define RK_TAP_TRIGGER_MG 200 /* mg | measured | jolt of the low-g vector from its resting baseline that opens a tap. Racket 2026-11-22, light taps by hand: face 400-930 mg, edge 230-390 mg (the edge moves less), so the old 400 (TAP_TRIG_MG) missed light edge taps. A flat 300 counted the shake after each tap; RK_TAP_SHADOW_RATIO handles that */
+#define RK_TAP_SHADOW_RATIO 0.55f /* ratio | measured | within the gesture gap, the next jolt must exceed this share of the last one. Racket 2026-11-22: the shake after a tap reached 0.45 of it, the second tap of a light double 0.72-0.9 */
+#define RK_TAP_QUIET_MG 133 /* mg | assumed | an open jolt ends when the deviation falls under this (old firmware: a third of its 400 mg trigger, kept when the trigger dropped) */
 #define RK_TAP_MAX_LEN_SAMPLES 25 /* samples | assumed | a tap's jolt may last this long, 25 ms at 1 kHz (old TAP_MAX_LEN) */
 #define RK_TAP_REFRACTORY_MS 100 /* ms | assumed | ignore a new tap this soon after one ended (old TAP_REFRACTORY_MS) */
 #define RK_TAP_BASELINE_SHIFT 7 /* shift | assumed | running resting baseline follows the vector with weight 1/128 (old cfg_base_shift) */
@@ -96,6 +98,7 @@
 #define RK_TAP_SWING_HOLD_MS 300 /* ms | assumed | taps are ignored until it has been calm this long after a swing (old TAP_SWING_HOLD_MS) */
 #define RK_TAP_RALLY_HOLD_MS 2500 /* ms | assumed | no taps this soon after a ball hit: a rally is still going (old TAP_RALLY_HOLD_MS) */
 #define RK_TAP_MAX_GESTURE 3 /* taps | defined | single, double, triple are the protocol gestures; more taps are refused, not truncated (old firmware allowed 5) */
+#define RK_TAP_SIDE_RATIO 1.5f /* ratio | assumed | a tap's jolt is on the face (z) or edge (y) when that axis is this much bigger than the other; no labelled side taps yet */
 
 /* --- window history (rk_window) --------------------------------------------------------------------------- */
 #define RK_HISTORY_SAMPLES 512 /* samples | assumed | ring size: the 448-sample window plus 64 samples of pipeline latency */
@@ -138,6 +141,20 @@
 
 /* --- BLE link (firmware/components/link) ------------------------------------------------------------------ */
 #define RK_LINK_RESEND_MS 2000 /* ms | assumed | no AckShot this long after the last packet of a shot: send it again */
+#define RK_EXT_STORE_SAMPLES 1024 /* samples | measured | middle-out store depth (24 KB), a power of two. Racket 2026-11-17 with BLE and the mic: 2048 (48 KB) left 68 KB before BLE, BLE init failed (Malloc failed) and the mic failed; 1024 leaves 93 KB before BLE and 26 KB after it, both start */
+#define RK_EXT_RESERVED_BUFFERS 6 /* buffers | assumed | of the 12 NimBLE message buffers, these stay free for shots, acks, pose and status: the extension sends only while more than this many are free (CONFIG_BT_NIMBLE_MSYS_1_BLOCK_COUNT) */
+#define RK_LINK_ATT_RESERVED_BUFFERS 3 /* buffers | assumed | shot packets send only while more than this many NimBLE buffers are free, so the app's Status read and subscriptions always get an answer (bench 2026-11-22: a 91-shot backlog took them all, rc=6) */
+#define RK_LINK_PACKETS_PER_STEP 2 /* packets | assumed | shot packets sent per 5 ms link step (400/s, a shot in ~65 ms); a whole-shot burst starved the app's ATT requests while a 91-shot backlog drained (bench 2026-11-22) */
+#define RK_EXT_TIME_LIMIT_SAMPLES 10000 /* samples | assumed | the extension after a shot stops this long after the impact (10 s) if no new shot came */
+
+/* --- clock alignment (rk/clock.h, capture spec CAP-17) -------------------------------------------------------- */
+#define RK_VIDEO_FPS 240 /* frames/s | defined | capture video frame rate (CAP-2); the real rate is measured from frame timestamps and stored in the session manifest */
+#define RK_CLOCK_BIN_S 2.0f /* s | assumed | racket-to-phone fit keeps the fastest packet of every bin this long (about 60 pose packets) */
+#define RK_CLOCK_MIN_SPAN_S 60.0f /* s | assumed | shorter data cannot separate drift from offset */
+#define RK_CLOCK_MIN_POINTS 20 /* bins | assumed | fewer fastest packets than this: no fit */
+#define RK_CLOCK_OUTLIER_SIGMA 3.0f /* sigma | assumed | a fastest packet further than this from the first fit is dropped and the line fitted again */
+#define RK_CLOCK_OK_RMS_S 0.001f /* s | assumed | fit residual RMS at or below this: status ok */
+#define RK_CLOCK_WEAK_RMS_S 0.004f /* s | assumed | at or below this (about one video frame, 1/240 s): status weak; above: no fit */
 
 #define RK_ROTATION_TOLERANCE 1e-3f /* ratio | assumed | max error of R R^T vs identity and of det vs 1; protocol sends entries at 1/32767 (~1e-4) */
 

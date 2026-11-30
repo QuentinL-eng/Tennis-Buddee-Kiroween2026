@@ -1,34 +1,34 @@
 import SwiftUI
 
-/// All sessions (APP-12). Swipe or long-press to rename or delete.
+/// All sessions (APP-12). Long-press a session to rename or delete it.
 struct HistoryView: View {
     let stores: AppStores
     @State private var renaming: SessionSummary?
     @State private var newTitle = ""
 
     var body: some View {
-        List {
+        DetailScreen("Sessions", eyebrow: "\(stores.history.sessions.count) saved") {
             if stores.history.sessions.isEmpty {
-                ContentUnavailableView("No sessions yet", systemImage: "figure.tennis",
-                                       description: Text("Start a session on Home or Live."))
+                Card(padding: 20) {
+                    Text("No sessions yet").font(Theme.Fonts.sectionTitle).foregroundStyle(Theme.Palette.ink)
+                    Text("Start a session on Home or Live.").font(Theme.Fonts.caption)
+                        .foregroundStyle(Theme.Palette.inkMuted).padding(.top, 4)
+                }
             }
-            ForEach(stores.history.sessions) { s in
-                NavigationLink(value: HomeRoute.session(s.id)) {
-                    SessionRow(session: s, speedUnit: stores.settings.speedUnit)
-                }
-                .listRowSeparator(.hidden)
-                .swipeActions {
-                    Button("Delete", systemImage: "trash", role: .destructive) { stores.history.delete(s.id) }
-                    Button("Rename", systemImage: "pencil") { beginRename(s) }
-                }
-                .contextMenu {
-                    Button("Rename session", systemImage: "pencil") { beginRename(s) }
-                    Button("Delete", systemImage: "trash", role: .destructive) { stores.history.delete(s.id) }
+            VStack(spacing: 10) {
+                ForEach(stores.history.sessions) { s in
+                    NavigationLink(value: HomeRoute.session(s.id)) {
+                        SessionRow(session: s, speedUnit: stores.settings.speedUnit)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("history.session")
+                    .contextMenu {
+                        Button("Rename session", systemImage: "pencil") { beginRename(s) }
+                        Button("Delete", systemImage: "trash", role: .destructive) { stores.history.delete(s.id) }
+                    }
                 }
             }
         }
-        .listStyle(.plain)
-        .navigationTitle("Sessions")
         .renameAlert(item: $renaming, title: $newTitle) { stores.history.rename($0.id, to: newTitle) }
     }
 
@@ -51,34 +51,35 @@ struct SessionDetailView: View {
         let unit = stores.settings.speedUnit
         let summary = stores.history.sessions.first { $0.id == sessionId } ?? stores.history.summary(sessionId)
         let shots = stores.history.shots(in: sessionId)
-        List {
+        DetailScreen(summary?.title ?? "Session",
+                     eyebrow: summary?.date.formatted(date: .abbreviated, time: .shortened),
+                     trailing: { menu(summary) }) {
             if let s = summary {
-                Section {
-                    LabeledContent("Date", value: s.date.formatted(date: .abbreviated, time: .shortened))
-                    LabeledContent("Swings", value: "\(s.swingCount)")
-                    LabeledContent("Average swing", value: s.averageSwingSpeed.map { "\(unit.format($0)) \(unit.label)" } ?? "--")
-                    if s.simulated { Label("Recorded with the simulated racket", systemImage: "wand.and.stars") }
+                let columns = [GridItem(.flexible(), spacing: Theme.Spacing.gridGap),
+                               GridItem(.flexible(), spacing: Theme.Spacing.gridGap),
+                               GridItem(.flexible(), spacing: Theme.Spacing.gridGap)]
+                LazyVGrid(columns: columns, spacing: Theme.Spacing.gridGap) {
+                    StatTile(label: "Swings", value: "\(s.swingCount)")
+                    StatTile(label: "Avg swing", value: s.averageSwingSpeed.map(unit.format) ?? "--", unit: unit.label)
+                    StatTile(label: "Time", value: "\(Int((s.durationSeconds / 60).rounded()))", unit: "min")
+                }
+                if s.simulated {
+                    Label("Recorded with the simulated racket", systemImage: "wand.and.stars")
+                        .font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted).padding(.top, 10)
                 }
             }
-            Section("Shots") {
-                if shots.isEmpty { Text("No shots in this session.").foregroundStyle(Theme.Palette.inkMuted) }
+            SectionTitle("Shots", trailing: "\(shots.count)")
+            if shots.isEmpty {
+                Text("No shots in this session.").font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted)
+            }
+            VStack(spacing: 10) {
                 ForEach(shots) { shot in
                     NavigationLink(value: HomeRoute.shot(session: sessionId, shot: shot.id)) {
                         ShotRow(shot: shot, speedUnit: unit)
                     }
+                    .buttonStyle(.plain)
                 }
             }
-        }
-        .navigationTitle(summary?.title ?? "Session")
-        .toolbar {
-            Menu("More", systemImage: "ellipsis.circle") {
-                Button("Rename session", systemImage: "pencil") {
-                    newTitle = summary?.title ?? ""
-                    renaming = summary
-                }
-                Button("Delete session", systemImage: "trash", role: .destructive) { confirmDelete = true }
-            }
-            .accessibilityIdentifier("session.more")
         }
         .renameAlert(item: $renaming, title: $newTitle) { stores.history.rename($0.id, to: newTitle) }
         .confirmationDialog("Delete this session and its shots?", isPresented: $confirmDelete) {
@@ -87,6 +88,25 @@ struct SessionDetailView: View {
                 dismiss()
             }
         }
+    }
+
+    private func menu(_ summary: SessionSummary?) -> some View {
+        Menu {
+            Button("Rename session", systemImage: "pencil") {
+                newTitle = summary?.title ?? ""
+                renaming = summary
+            }
+            Button("Delete session", systemImage: "trash", role: .destructive) { confirmDelete = true }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 16, weight: .bold))
+                .foregroundStyle(Theme.Palette.ink)
+                .frame(width: 38, height: 38)
+                .background(Circle().fill(Theme.Palette.surface))
+                .overlay(Circle().strokeBorder(Theme.Palette.hairline))
+        }
+        .accessibilityLabel("More")
+        .accessibilityIdentifier("session.more")
     }
 }
 

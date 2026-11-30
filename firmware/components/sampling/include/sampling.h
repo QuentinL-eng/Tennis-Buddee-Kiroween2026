@@ -20,6 +20,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "extension.h"
 #include "lsm6dsv320x.h"
 #include "ringbuf.h"
 #include "rk/config.h"
@@ -38,6 +39,7 @@ typedef struct {
 
 typedef struct {
     ringbuf_t *ring;
+    ext_store_t *ext;  /* optional: every complete sample is also kept here, as raw counts, for the raw extension */
     rk_scales_t scales;
     bool started;      /* the first slot fixes index 0 */
     uint8_t slot_cnt;  /* TAG_CNT of the slot being assembled */
@@ -53,6 +55,9 @@ typedef struct {
 } sampling_t;
 
 void sampling_init(sampling_t *s, ringbuf_t *ring, const rk_scales_t *scales);
+
+/* Also keep every complete sample (raw counts, its index) in `store`. NULL = off (the default). */
+void sampling_set_extension(sampling_t *s, ext_store_t *store);
 
 /* Feed one FIFO read. `level` (words the FIFO held before the read, >= n) and `overrun` from lsm_fifo_read;
  * `now_index` = the caller's clock in samples since the first sample: the index of the newest slot the FIFO held

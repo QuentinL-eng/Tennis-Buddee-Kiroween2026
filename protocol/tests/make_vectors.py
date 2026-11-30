@@ -63,7 +63,7 @@ def values() -> list[tuple[str, object]]:
                                            gyro_scale=GYRO, highg_scale=HIGHG, samples=[])),
         ("raw_block", p.RawBlock(seq=9, first_sample=123456, gaps_total=2, accel_scale=ACCEL, gyro_scale=GYRO,
                                  highg_scale=HIGHG, samples=full[:3])),
-        ("tap_triple", p.TapEvent(tap_id=3, gesture=p.TapGesture.TRIPLE, uptime_ms=90210)),
+        ("tap_triple", p.TapEvent(tap_id=3, gesture=p.TapGesture.TRIPLE, side=p.TapSide.EDGE, uptime_ms=90210)),
         ("pose", p.Pose(seq=65535, uptime_ms=5000, q=[p._si(r, 1 / 32767) for r in (32767, 0, -32767, 12345)])),
         ("status_fitted", p.Status(
             fw_major=2, fw_minor=0, fw_patch=1, protocol_major=2, protocol_minor=0, core_version=0x000100,

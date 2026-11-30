@@ -7,7 +7,7 @@
 # sensor-to-racket matrix lives in SetShotConfig and is identified per shot by `config_crc`.
 # OTA transfer messages are added with OTA itself (Phase 4, minor version bump), so no dead feature ships.
 
-protocol: { major: 2, minor: 0 }
+protocol: { major: 2, minor: 1 }  # 2.1: TapEvent.side
 
 # P-8: a client refuses a racket whose Status reports a different protocol major.
 handshake: { message: Status, major_field: protocol_major, minor_field: protocol_minor }
@@ -32,6 +32,9 @@ enums:
   Detector:   { type: u8, values: { highg_jump: 0, mic_confirmed: 1 } }
   Mode:       { type: u8, values: { production: 0, raw_debug: 1 } }
   TapGesture: { type: u8, values: { single: 1, double: 2, triple: 3 } }
+  # Which side of the racket a tap gesture hit (racket frame): face = along the face normal (z, the wide side),
+  # edge = across the face (y, the short side, 90 deg from the face). unknown = taps disagreed or no clear axis.
+  TapSide: { type: u8, values: { unknown: 0, face: 1, edge: 2 } }
   Handedness: { type: u8, values: { right: 0, left: 1 } }
   Provenance: { type: u8, values: { measured: 0, fitted: 1, assumed: 2 } }
   ResetReason:
@@ -126,11 +129,15 @@ messages:
   RawBlock:
     id: 0x03
     characteristic: shots
-    doc: Debug mode only. Consecutive samples with a running sample index and gap counter.
+    doc: >-
+      Debug mode only (raw_debug). Up to 8 consecutive samples starting at the running sample index first_sample, in
+      raw counts with their scales. Blocks are not in time order: after each shot the racket sends the samples nearest
+      the impact first, alternating before and after, then outward until the next shot (middle out). Best effort, never
+      acknowledged or resent. gaps_total counts the samples the racket wanted to send but did not, since boot.
     fields:
       - { name: seq, type: u32, unit: none }
       - { name: first_sample, type: u32, unit: none }
-      - { name: gaps_total, type: u32, unit: none }
+      - { name: gaps_total, type: u32, unit: none, doc: "samples wanted but never sent (abandoned for the next shot, or overwritten before they could go), since boot" }
       - { name: accel_scale, type: f32, unit: m/s2/count }
       - { name: gyro_scale, type: f32, unit: rad/s/count }
       - { name: highg_scale, type: f32, unit: m/s2/count }
@@ -142,6 +149,7 @@ messages:
     fields:
       - { name: tap_id, type: u32, unit: none }
       - { name: gesture, type: TapGesture }
+      - { name: side, type: TapSide }
       - { name: uptime_ms, type: u32, unit: ms, scale: 1 }
 
   # ---------------------------------------------------------------- pose (notify, ~30 Hz)

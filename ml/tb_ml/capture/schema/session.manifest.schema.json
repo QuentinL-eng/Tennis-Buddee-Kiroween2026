@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tennis Buddee capture session manifest",
+  "description": "One per capture session (capture spec CAP-13, principle 6). Written by the app, completed by ml/tb_ml/capture/align.py (clock). No consumer may guess a scale, a frame rate or an offset.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest_version", "session_id", "status", "created_utc", "app_version", "device", "racket", "video",
+               "audio", "clock", "balls", "setup", "storage", "players", "files", "shot_counts", "raw"],
+  "properties": {
+    "manifest_version": { "const": 1 },
+    "session_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "status": { "enum": ["complete", "incomplete"], "description": "incomplete: the app was cut off and repaired on the next launch" },
+    "created_utc": { "type": "string", "format": "date-time" },
+    "app_version": { "type": "string", "minLength": 1 },
+    "device": {
+      "type": "object", "additionalProperties": false, "required": ["model", "os"],
+      "properties": { "model": { "type": "string" }, "os": { "type": "string" } }
+    },
+    "racket": {
+      "type": "object", "additionalProperties": false,
+      "required": ["firmware_version", "protocol_version", "sample_rate_hz", "scales", "sensor_to_racket", "link"],
+      "properties": {
+        "firmware_version": { "type": "string" },
+        "protocol_version": { "type": "integer", "minimum": 1 },
+        "sample_rate_hz": { "type": "number", "exclusiveMinimum": 0 },
+        "scales": {
+          "type": "object", "additionalProperties": false, "required": ["accel_range_g", "gyro_range_dps", "highg_range_g"],
+          "properties": {
+            "accel_range_g": { "type": "number", "exclusiveMinimum": 0 },
+            "gyro_range_dps": { "type": "number", "exclusiveMinimum": 0 },
+            "highg_range_g": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "sensor_to_racket": {
+          "type": "array", "minItems": 3, "maxItems": 3,
+          "items": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } }
+        },
+        "link": {
+          "description": "What the BLE link really got (CAP-39), read back, never assumed.",
+          "type": "object", "additionalProperties": false, "required": ["mtu"],
+          "properties": {
+            "mtu": { "type": "integer", "minimum": 23 },
+            "phy": { "type": ["string", "null"] },
+            "connection_interval_ms": { "type": ["number", "null"] }
+          }
+        },
+        "mode": { "enum": ["production", "raw_debug"] }
+      }
+    },
+    "video": {
+      "type": "object", "additionalProperties": false,
+      "required": ["width", "height", "fps_nominal", "fps_measured", "shutter_s", "iso", "focus_locked", "white_balance_locked"],
+      "properties": {
+        "width": { "const": 1920 }, "height": { "const": 1080 },
+        "fps_nominal": { "const": 240 },
+        "fps_measured": { "type": "number", "exclusiveMinimum": 0, "description": "from the frame timestamps, never the nominal rate" },
+        "shutter_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.0005, "description": "1/2000 s or shorter (CAP-3)" },
+        "iso": { "type": "number", "exclusiveMinimum": 0 },
+        "focus_locked": { "const": true },
+        "lens_position": { "type": ["number", "null"] },
+        "white_balance_locked": { "const": true },
+        "white_balance_gains": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "segment_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "dropped_frames": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "audio": {
+      "type": "object", "additionalProperties": false, "required": ["sample_rate_hz", "channels", "processing_off"],
+      "properties": {
+        "sample_rate_hz": { "type": "number", "exclusiveMinimum": 0 },
+        "channels": { "type": "integer", "minimum": 1 },
+        "processing_off": { "const": true, "description": "automatic gain and noise suppression off (CAP-4)" }
+      }
+    },
+    "clock": {
+      "description": "null until ml/tb_ml/capture/align.py has fitted it (CAP-17, CAP-20).",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["offset_s", "drift_ppm", "points_used", "residual_rms_s", "status"],
+          "properties": {
+            "offset_s": { "type": "number" }, "drift_ppm": { "type": "number" },
+            "points_used": { "type": "integer", "minimum": 0 },
+            "residual_rms_s": { "type": "number", "minimum": 0 },
+            "status": { "enum": ["ok", "weak", "failed"] }
+          }
+        }
+      ]
+    },
+    "balls": {
+      "type": "object", "additionalProperties": false, "required": ["pattern_id", "can_ids", "ball_ids"],
+      "properties": {
+        "pattern_id": { "type": "string", "minLength": 1 },
+        "can_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "ball_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      }
+    },
+    "setup": {
+      "type": "object", "additionalProperties": false, "required": ["camera_to_contact_m", "air_temperature_c", "scale_reference"],
+      "properties": {
+        "camera_to_contact_m": { "type": "number", "exclusiveMinimum": 0, "description": "for the sound-travel correction (CAP-19)" },
+        "air_temperature_c": { "type": "number" },
+        "scale_reference": { "type": "string", "description": "court lines or a marked distance, how the pixel scale is set (CAP-22)" },
+        "notes": { "type": "string" }
+      }
+    },
+    "storage": {
+      "type": "object", "additionalProperties": false, "required": ["target"],
+      "properties": { "target": { "enum": ["internal", "external"] } }
+    },
+    "players": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "files": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["path", "sha256", "bytes"],
+        "properties": {
+          "path": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "shot_counts": {
+      "description": "Shot completeness (CAP-36).",
+      "type": "object", "additionalProperties": false, "required": ["reported", "window_complete", "re_requested", "missing"],
+      "properties": {
+        "reported": { "type": "integer", "minimum": 0 }, "window_complete": { "type": "integer", "minimum": 0 },
+        "re_requested": { "type": "integer", "minimum": 0 }, "missing": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "raw": {
+      "type": "object", "additionalProperties": false, "required": ["blocks", "samples", "abandoned"],
+      "properties": {
+        "blocks": { "type": "integer", "minimum": 0 }, "samples": { "type": "integer", "minimum": 0 },
+        "abandoned": { "type": "integer", "minimum": 0, "description": "RawBlock.gaps_total, the last value seen" }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["at_sample", "missing_samples"],
+        "properties": { "at_sample": { "type": "integer", "minimum": 0 }, "missing_samples": { "type": "integer", "minimum": 1 } }
+      }
+    }
+  }
+}

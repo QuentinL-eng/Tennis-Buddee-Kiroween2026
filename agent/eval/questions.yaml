@@ -1,0 +1,26 @@
+# Coach eval set (CO-9). Each question names the tool call a good coach makes first.
+# `make agent-eval MODEL=<path to the pinned GGUF>` runs them through the real model with canned tool results and
+# reports how often the model picked the right call itself, how often its wording was refused for numbers, and
+# how often the app had to write the answer. Pass bar (design.md): call accuracy >= 0.80, fallback rate <= 0.20.
+# An argument written a|b accepts either value (both drills fit the problem).
+questions:
+  - { q: "How is my forehand?", call: "stroke_lab", args: { stroke: forehand } }
+  - { q: "Where do my backhands hit the strings?", call: "stroke_lab", args: { stroke: backhand } }
+  - { q: "Am I hitting the sweet spot on my serve?", call: "stroke_lab", args: { stroke: serve } }
+  - { q: "How is my game overall?", call: "stroke_lab", args: { stroke: all } }
+  - { q: "Do my volleys land in the middle?", call: "stroke_lab", args: { stroke: volley } }
+  - { q: "How was my last shot?", call: "last_shot", args: {} }
+  - { q: "What happened on that last hit?", call: "last_shot", args: {} }
+  - { q: "Was my latest shot any good?", call: "last_shot", args: {} }
+  - { q: "How was my last session?", call: "session_summary", args: {} }
+  - { q: "Sum up today's practice for me.", call: "session_summary", args: {} }
+  - { q: "Is my forehand getting better this month?", call: "compare_periods", args: { stroke: forehand, period: month } }
+  - { q: "Did my serve improve this week?", call: "compare_periods", args: { stroke: serve, period: week } }
+  - { q: "Am I getting better this month?", call: "compare_periods", args: { stroke: all, period: month } }
+  - { q: "Make me a sweet spot drill for my forehand.", call: "make_drill", args: { focus: sweet_spot, stroke: forehand } }
+  - { q: "Give me a drill for more topspin on my forehand.", call: "make_drill", args: { focus: topspin, stroke: forehand } }
+  - { q: "I get tired late in sessions. Drill?", call: "make_drill", args: { focus: late_fade } }
+  - { q: "Make me a serve drill.", call: "make_drill", args: { focus: serve } }
+  - { q: "I want a slice backhand drill.", call: "make_drill", args: { focus: slice, stroke: backhand } }
+  - { q: "Help me be more consistent on my backhand with a drill.", call: "make_drill", args: { focus: consistency, stroke: backhand } }
+  - { q: "My forehands hit near the tip. Give me a drill.", call: "make_drill", args: { focus: contact_height|sweet_spot, stroke: forehand } }

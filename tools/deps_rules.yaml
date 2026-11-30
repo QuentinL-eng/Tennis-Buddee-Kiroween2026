@@ -19,7 +19,7 @@ exports:
   apple/RacketKit:
     swift_modules: ["RacketKit"]
   apple/AgentKit:
-    swift_modules: ["AgentKit"]
+    swift_modules: ["AgentKit", "AgentKitLlama"]
   apple/Glasses:
     swift_modules: ["GlassesHUD"]
   agent:

@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 COMP = REPO / "firmware" / "components"
 MODULE_SOURCES = ["ringbuf/ringbuf.c", "sampling/sampling.c", "storage/storage.c", "storage/storage_fake.c",
-                  "backlog/backlog.c", "link/link_sm.c"]
+                  "backlog/backlog.c", "link/link_sm.c", "extension/extension.c"]
 INCLUDES = [HERE, REPO / "core" / "include", REPO / "protocol" / "generated" / "c" / "include",
             *sorted(p for p in COMP.glob("*/include"))]
 

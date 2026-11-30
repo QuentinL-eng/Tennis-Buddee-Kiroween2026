@@ -11,7 +11,7 @@ final class Persistence {
     var context: ModelContext { container.mainContext }
 
     init(inMemory: Bool = false) throws {
-        let schema = Schema([SessionRecord.self, ShotRecord.self, PlayerRecord.self, MatchRecord.self])
+        let schema = Schema([SessionRecord.self, ShotRecord.self, PlayerRecord.self, MatchRecord.self, TipCheckRecord.self])
         let config = inMemory
             ? ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
             : ModelConfiguration(schema: schema)
@@ -19,6 +19,25 @@ final class Persistence {
     }
 
     func save() throws { try context.save() }
+
+    // MARK: Tip checks
+
+    /// The stat at the latest check of this tip on a day before `day`, if there was one.
+    func lastTipCheck(tipId: String, stroke: String, before day: Date) -> Double? {
+        var d = FetchDescriptor<TipCheckRecord>(predicate: #Predicate { $0.tipId == tipId && $0.stroke == stroke && $0.day < day },
+                                                sortBy: [SortDescriptor(\.day, order: .reverse)])
+        d.fetchLimit = 1
+        return (try? context.fetch(d))?.first?.value
+    }
+
+    /// One record per tip, stroke and day: asking again the same day updates it.
+    func recordTipCheck(tipId: String, stroke: String, day: Date, value: Double) {
+        let existing = FetchDescriptor<TipCheckRecord>(predicate: #Predicate { $0.tipId == tipId && $0.stroke == stroke && $0.day == day })
+        if let r = (try? context.fetch(existing))?.first { r.value = value } else {
+            context.insert(TipCheckRecord(tipId: tipId, stroke: stroke, day: day, value: value))
+        }
+        try? save()
+    }
 
     // MARK: Sessions
 

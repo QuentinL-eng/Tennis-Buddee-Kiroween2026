@@ -74,14 +74,25 @@ static void test_shot_config_is_stored_and_bad_one_refused(void)
     TEST_ASSERT_FALSE(r.config_changed);
 }
 
-static void test_raw_mode_is_refused_not_ignored(void)
+/* FW-17, capture CAP-37: raw_debug is a real mode now, production the default, nothing else exists. */
+static void test_set_mode_switches_between_production_and_raw_debug_and_refuses_the_rest(void)
 {
+    TEST_ASSERT_EQUAL_INT(TB_MODE_PRODUCTION, ctx.mode);
     tb_set_mode_t m = { .seq = 1, .mode = TB_MODE_RAW_DEBUG };
     TEST_ASSERT_EQUAL_INT(TB_OK, tb_set_mode_encode(&m, buf, sizeof buf, &n));
-    TEST_ASSERT_EQUAL_INT(TB_COMMAND_RESULT_INVALID_STATE, run().resp.result);
+    TEST_ASSERT_EQUAL_INT(TB_COMMAND_RESULT_OK, run().resp.result);
+    TEST_ASSERT_EQUAL_INT(TB_MODE_RAW_DEBUG, ctx.mode);
     m.mode = TB_MODE_PRODUCTION;
     TEST_ASSERT_EQUAL_INT(TB_OK, tb_set_mode_encode(&m, buf, sizeof buf, &n));
     TEST_ASSERT_EQUAL_INT(TB_COMMAND_RESULT_OK, run().resp.result);
+    TEST_ASSERT_EQUAL_INT(TB_MODE_PRODUCTION, ctx.mode);
+    /* the encoder will not write a value that is not a mode, so build the bytes by hand: id, seq, mode 7 */
+    TEST_ASSERT_EQUAL_INT(TB_OK, tb_set_mode_encode(&m, buf, sizeof buf, &n));
+    TEST_ASSERT_EQUAL_UINT(3, n);
+    buf[2] = 7;
+    const tb_command_result_t r = run().resp.result;
+    TEST_ASSERT_TRUE(r != TB_COMMAND_RESULT_OK);
+    TEST_ASSERT_EQUAL_INT(TB_MODE_PRODUCTION, ctx.mode);
 }
 
 static void test_ack_frees_the_shot_and_unknown_shot_is_said(void)
@@ -141,7 +152,7 @@ int main(void)
     UNITY_BEGIN();
     RUN_TEST(test_set_time_sets_the_clock);
     RUN_TEST(test_shot_config_is_stored_and_bad_one_refused);
-    RUN_TEST(test_raw_mode_is_refused_not_ignored);
+    RUN_TEST(test_set_mode_switches_between_production_and_raw_debug_and_refuses_the_rest);
     RUN_TEST(test_ack_frees_the_shot_and_unknown_shot_is_said);
     RUN_TEST(test_crash_log_and_reboot_requests);
     RUN_TEST(test_garbage_and_non_commands_answer_out_of_range);

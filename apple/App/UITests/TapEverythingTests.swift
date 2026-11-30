@@ -13,11 +13,17 @@ final class TapEverythingTests: XCTestCase {
     }
 
     func tab(_ name: String) { app.tabBars.buttons[name].tap() }
+    func title(_ text: String) -> XCUIElement { app.staticTexts[text] }
+    func any(containing text: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+    func back() { app.buttons["nav.back"].firstMatch.tap() }
+    func scrollTo(_ e: XCUIElement) { for _ in 0..<6 where !e.isHittable { app.swipeUp() } }
 
     func testHomeButtons() {
         XCTAssertTrue(app.buttons["Open profile"].waitForExistence(timeout: 30))
         app.buttons["Open profile"].tap()
-        XCTAssertTrue(app.navigationBars["Players"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["players.name"].waitForExistence(timeout: 5))
         app.textFields["players.name"].tap()
         app.textFields["players.name"].typeText("Quentin Lynch")
         app.buttons["players.add"].tap()
@@ -25,31 +31,35 @@ final class TapEverythingTests: XCTestCase {
         app.buttons["players.done"].tap()
 
         app.buttons["View insights"].tap()
-        XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["chip.All"].waitForExistence(timeout: 3))
         tab("Home")
         app.buttons["See all"].tap()
-        XCTAssertTrue(app.navigationBars["Sessions"].waitForExistence(timeout: 3))
-        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(title("Sessions").waitForExistence(timeout: 3))
+        back()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Simulated racket, connected'")).firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Racket"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["racket.disconnect"].waitForExistence(timeout: 5))
     }
 
     func testStartSessionSwingAndOpenShot() {
         let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start a session'")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 30))
         start.tap()
-        XCTAssertTrue(app.navigationBars["Live"].waitForExistence(timeout: 3))
         let swing = app.buttons["live.simulateSwing"]
         XCTAssertTrue(swing.waitForExistence(timeout: 5))
         swing.tap()
-        XCTAssertTrue(app.staticTexts["Last shot"].waitForExistence(timeout: 10))
+        XCTAssertTrue(title("Last shot").waitForExistence(timeout: 10))
         app.buttons["live.recenter"].tap()
-        app.buttons["live.stop"].tap()
+        let stop = app.buttons["live.stop"]
+        scrollTo(stop)
+        stop.tap()
         XCTAssertTrue(app.buttons["live.start"].waitForExistence(timeout: 3))
+
+        tab("Insights")
+        XCTAssertTrue(title("Swing speed through a session").exists || any(containing: "land").waitForExistence(timeout: 5))
 
         tab("Home")
         app.buttons["See all"].tap()
-        app.cells.firstMatch.tap()
+        app.buttons["history.session"].firstMatch.tap()
         XCTAssertTrue(app.buttons["session.more"].waitForExistence(timeout: 3))
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH '#1'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["shot.replay"].waitForExistence(timeout: 5))
@@ -59,45 +69,96 @@ final class TapEverythingTests: XCTestCase {
     func testMatchFlow() {
         XCTAssertTrue(app.tabBars.buttons["Match"].waitForExistence(timeout: 30))
         tab("Match")
-        app.buttons["match.start"].tap()
+        app.buttons["chip.1 set"].tap()
+        let start = app.buttons["match.start"]
+        scrollTo(start)
+        start.tap()
         app.buttons["match.iWon"].tap()
-        XCTAssertTrue(app.staticTexts["15"].waitForExistence(timeout: 2))
+        XCTAssertTrue(any(containing: "15").waitForExistence(timeout: 2))
         app.buttons["match.theyWon"].tap()
         app.buttons["match.undo"].tap()
-        app.buttons["match.tap1"].tap()
-        XCTAssertTrue(app.staticTexts["30"].waitForExistence(timeout: 2))
+        let tap1 = app.buttons["match.tapFace"]
+        scrollTo(tap1)
+        tap1.tap()
+        XCTAssertTrue(any(containing: "30").waitForExistence(timeout: 2))
         app.buttons["match.end"].tap()
         app.buttons["End and save"].tap()
-        XCTAssertTrue(app.staticTexts["Past matches"].waitForExistence(timeout: 3))
+        XCTAssertTrue(title("Past matches").waitForExistence(timeout: 3))
     }
 
-    func testRacketTools() {
-        XCTAssertTrue(app.tabBars.buttons["Racket"].waitForExistence(timeout: 30))
-        tab("Racket")
+    /// CO-6: every coach button opens the coach. The Dev build has no on-device model, so the coach shows its
+    /// setup card, whose button leads to Settings > Coach.
+    func testCoachButtons() {
+        let homeCoach = app.buttons["home.coach"]
+        XCTAssertTrue(homeCoach.waitForExistence(timeout: 30))
+        homeCoach.tap()
+        XCTAssertTrue(app.buttons["coach.close"].waitForExistence(timeout: 5))
+        app.buttons["coach.close"].tap()
+
+        let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start a session'")).firstMatch
+        start.tap()
+        app.buttons["live.simulateSwing"].tap()
+        let askShot = app.buttons["shot.askCoach"]
+        XCTAssertTrue(askShot.waitForExistence(timeout: 10))
+        scrollTo(askShot)
+        askShot.tap()
+        XCTAssertTrue(app.buttons["coach.close"].waitForExistence(timeout: 5))
+        app.buttons["coach.close"].tap()
+
+        tab("Insights")
+        XCTAssertTrue(app.buttons["insights.askCoach"].waitForExistence(timeout: 5))
+        app.buttons["insights.askCoach"].tap()
+        let open = app.buttons["coach.openSettings"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        open.tap()
+        XCTAssertTrue(app.textFields["coach.server"].waitForExistence(timeout: 5))
+        back()
+        app.buttons["settings.coach"].tap()
+        XCTAssertTrue(app.textFields["coach.server"].waitForExistence(timeout: 5))
+        // CQ-1: the player level picker changes the level line under it
+        let level = app.segmentedControls["coach.level"]
+        XCTAssertTrue(level.waitForExistence(timeout: 5))
+        level.buttons["New"].tap()
+        XCTAssertTrue(app.staticTexts["New to tennis"].waitForExistence(timeout: 3))
+        level.buttons["Pro"].tap()
+        XCTAssertTrue(app.staticTexts["Advanced or pro"].waitForExistence(timeout: 3))
+    }
+
+    func testSettingsTools() {
+        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 30))
+        tab("Settings")
+        app.buttons["settings.racket"].tap()
         XCTAssertTrue(app.buttons["racket.disconnect"].waitForExistence(timeout: 5))
         app.buttons["racket.simSwing"].tap()
         let crash = app.buttons["racket.crashLog"]
-        for _ in 0..<4 where !crash.isHittable { app.swipeUp() }
+        scrollTo(crash)
         crash.tap()
-        XCTAssertTrue(app.staticTexts["No crash recorded."].waitForExistence(timeout: 3))
-        for _ in 0..<4 where !app.buttons["racket.taps"].isHittable { app.swipeDown() }
-        app.buttons["racket.taps"].tap()
-        app.buttons["taps.sim2"].tap()
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH '2 taps'")).firstMatch
-            .waitForExistence(timeout: 3))
-        app.navigationBars.buttons.firstMatch.tap()
-        app.buttons["racket.calibrate"].tap()
+        XCTAssertTrue(any(containing: "No crash recorded.").waitForExistence(timeout: 3))
+        back()
+
+        app.buttons["settings.taps"].tap()
+        app.buttons["taps.simFace"].tap()
+        XCTAssertTrue(title("2 taps").waitForExistence(timeout: 3))
+        back()
+
+        app.buttons["settings.calibrate"].tap()
         app.buttons["cal.start"].tap()
         XCTAssertTrue(app.buttons["cal.redo"].waitForExistence(timeout: 8))
-        app.navigationBars.buttons.firstMatch.tap()
-        app.buttons["racket.record"].tap()
+        back()
+
+        app.buttons["settings.recordings"].tap()
         app.buttons["rec.start"].tap()
         sleep(1)
         app.buttons["rec.stop"].tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'rec_'")).firstMatch
             .waitForExistence(timeout: 3))
-        app.navigationBars.buttons.firstMatch.tap()
-        for _ in 0..<4 where !app.buttons["racket.disconnect"].isHittable { app.swipeDown() }
+        back()
+
+        app.buttons["settings.players"].tap()
+        XCTAssertTrue(app.buttons["players.done"].waitForExistence(timeout: 3))
+        app.buttons["players.done"].tap()
+
+        app.buttons["settings.racket"].tap()
         app.buttons["racket.disconnect"].tap()
         XCTAssertTrue(app.buttons["racket.connect"].waitForExistence(timeout: 3))
         app.buttons["racket.connect"].tap()

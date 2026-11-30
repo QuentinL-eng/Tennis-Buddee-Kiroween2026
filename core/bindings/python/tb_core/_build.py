@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 CORE = HERE.parents[2]
 INCLUDE = CORE / "include"
 HEADERS = ["rk/status.h", "rk/units.h", "rk/frame.h", "rk/orient.h", "rk/impact.h", "rk/window.h", "rk/tap.h",
-           "rk/pipeline.h", "rk/shot.h", "rk/crc32.h", "rk/version.h"]
+           "rk/pipeline.h", "rk/shot.h", "rk/crc32.h", "rk/clock.h", "rk/version.h"]
 SOURCES = sorted(str(p) for p in (CORE / "src").glob("*.c"))
 
 

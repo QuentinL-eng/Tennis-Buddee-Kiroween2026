@@ -35,5 +35,5 @@ def test_ts_typechecks(tmp_path):
 
 
 def test_python_version_constants():
-    assert (tb_proto.MAJOR, tb_proto.MINOR) == (2, 0)
+    assert (tb_proto.MAJOR, tb_proto.MINOR) == (2, 1)
     assert len(tb_proto.SCHEMA_SHA256) == 64

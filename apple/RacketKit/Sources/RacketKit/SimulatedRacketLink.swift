@@ -13,6 +13,7 @@ public final class SimulatedRacketLink: RacketLink {
     }
     public let isSimulated = true
     public var onPacket: ((RacketPacket) -> Void)?
+    public var onStampedPacket: ((StampedPacket) -> Void)?
     public var onStateChange: ((LinkState) -> Void)?
 
     public static let name = "Simulated racket"
@@ -31,6 +32,7 @@ public final class SimulatedRacketLink: RacketLink {
     private var unacked: [UInt32: (summary: ShotSummary, chunks: [WindowChunk])] = [:]
     private var timeSetUnixMs: UInt64?
     private let bootDate = Date()
+    private let hostClock: any HostClock
     private var config: SetShotConfig?
     private var mode: Mode = .production
     private var tasks: [Task<Void, Never>] = []
@@ -39,7 +41,8 @@ public final class SimulatedRacketLink: RacketLink {
     public var shotConfig: SetShotConfig? { config }
 
     /// - Parameter firstShotId: continue after shots already stored, like a racket whose ids survive reboots.
-    public init(fixtures: [Data], firstShotId: UInt32 = 1) throws {
+    public init(fixtures: [Data], firstShotId: UInt32 = 1, hostClock: any HostClock = SystemHostClock()) throws {
+        self.hostClock = hostClock
         nextShotId = max(1, firstShotId)
         windows = try fixtures.flatMap { try FixtureWindows.load($0) }.filter { $0.analysis != nil }
     }
@@ -148,9 +151,9 @@ public final class SimulatedRacketLink: RacketLink {
     }
 
     /// A tap gesture, as the racket reports it.
-    public func tap(_ gesture: TapGesture) {
+    public func tap(_ gesture: TapGesture, side: TapSide = .face) {
         guard state.isConnected else { return }
-        emit(try? TapEvent(tapId: nextTapId, gesture: gesture, uptimeMs: uptimeMs).encode())
+        emit(try? TapEvent(tapId: nextTapId, gesture: gesture, side: side, uptimeMs: uptimeMs).encode())
         nextTapId += 1
     }
 
@@ -211,6 +214,8 @@ public final class SimulatedRacketLink: RacketLink {
     /// Bytes -> generated decoder -> app, exactly the path a BLE notification takes.
     private func emit(_ bytes: [UInt8]?) {
         guard state.isConnected, let bytes, let p = try? RacketPacket.decode(bytes) else { return }
+        let hostNs = hostClock.nowNs()  // once per packet, at delivery, like the BLE link
         onPacket?(p)
+        onStampedPacket?(StampedPacket(packet: p, bytes: bytes, hostNs: hostNs))
     }
 }

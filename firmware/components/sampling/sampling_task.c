@@ -123,12 +123,13 @@ static void sampling_main(void *arg)
     }
 }
 
-bool sampling_task_start(lsm_t *imu, ringbuf_t *ring, unsigned priority)
+bool sampling_task_start(lsm_t *imu, ringbuf_t *ring, ext_store_t *ext, unsigned priority)
 {
     if (imu == NULL || ring == NULL || !imu->streaming || s_imu != NULL) return false;
     s_done = xSemaphoreCreateBinaryStatic(&s_done_buf);
     s_imu = imu;
     sampling_init(&s_sampling, ring, &imu->scales);
+    sampling_set_extension(&s_sampling, ext);
     return xTaskCreateStatic(sampling_main, "sampling", sizeof s_stack / sizeof s_stack[0], NULL, priority,
                              s_stack, &s_tcb) != NULL;
 }

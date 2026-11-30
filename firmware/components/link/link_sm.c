@@ -63,11 +63,18 @@ static size_t summary_len(const link_sm_t *l)
     return (size_t)l->payload[0] | ((size_t)l->payload[1] << 8);
 }
 
+static bool emit(link_sm_t *l, const uint8_t *msg, size_t len)
+{
+    const bool ok = l->tx.send(l->tx.ctx, msg, len) == 0;
+    if (!ok) l->tx_blocked = true; /* the transmit queue is full: the raw extension must not push in behind us */
+    return ok;
+}
+
 /* Encode packet `n` (0 = summary, 1.. = chunk n-1) and try to send it. True if the transmit queue took it. */
 static bool send_packet(link_sm_t *l, uint32_t n)
 {
     const size_t slen = summary_len(l);
-    if (n == 0) return l->tx.send(l->tx.ctx, l->payload + 2, slen) == 0;
+    if (n == 0) return emit(l, l->payload + 2, slen);
     const uint32_t chunk = n - 1u;
     const uint8_t *sc = l->payload + 2 + slen;
     const uint8_t *w = sc + SCALES_BYTES + (size_t)chunk * LINK_SAMPLES_PER_CHUNK * 9u * 2u;
@@ -91,7 +98,7 @@ static bool send_packet(link_sm_t *l, uint32_t n)
     uint8_t buf[TB_WINDOW_CHUNK_MAX_SIZE];
     size_t len = 0;
     if (tb_window_chunk_encode(&m, buf, sizeof buf, &len) != TB_OK) return true; /* cannot happen; skip, never loop */
-    return l->tx.send(l->tx.ctx, buf, len) == 0;
+    return emit(l, buf, len);
 }
 
 /* A record can be delivered only if its payload is a whole packed shot whose ShotSummary carries the shot id the
@@ -128,6 +135,7 @@ static bool load_next_record(link_sm_t *l, uint32_t now_ms)
 
 void link_sm_poll(link_sm_t *l, uint32_t now_ms)
 {
+    l->tx_blocked = false;
     if (!l->connected) return;
     if (!l->in_flight && !load_next_record(l, now_ms)) return;
     for (;;) {
@@ -166,4 +174,9 @@ tb_command_result_t link_sm_on_request_chunks(link_sm_t *l, uint32_t shot_id, co
     }
     for (size_t i = 0; i < n; i++) l->resend |= (uint64_t)1 << chunks[i];
     return TB_COMMAND_RESULT_OK;
+}
+
+bool link_sm_drained(const link_sm_t *l)
+{
+    return l->connected && !l->tx_blocked && l->resend == 0 && (!l->in_flight || l->next > LINK_CHUNKS);
 }

@@ -1,0 +1,1041 @@
+{
+  "cases": [
+    {
+      "expect": {
+        "fallback": "Your forehand: 318 shots, ball speed 51 mph, 48% on the sweet spot.",
+        "numbers": {
+          "across_cm": "2 cm",
+          "along_cm": "4 cm",
+          "ball_speed": "51 mph",
+          "fade_after_shot": "60",
+          "fade_pct": "8%",
+          "shots": "318",
+          "spin_rpm": "1600 rpm",
+          "sweet_pct": "48%"
+        },
+        "tips": [],
+        "words": {
+          "across_dir": "left of center",
+          "along_dir": "toward the tip",
+          "stroke": "forehand",
+          "top_spin_type": "flat"
+        }
+      },
+      "lab": {
+        "average_across": 0.02,
+        "average_along": 0.04,
+        "average_ball": 22.8,
+        "average_spin_rpm": 1600.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": [
+          60,
+          0.08
+        ],
+        "flat_share": 0.4,
+        "most_spin": [
+          "Flat",
+          0.5
+        ],
+        "shot_count": 318,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.48
+      },
+      "level": "club",
+      "name": "stroke lab forehand",
+      "stroke": "forehand",
+      "tool": "stroke_lab",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Your shots: 90 shots, ball speed 72 km/h.",
+        "numbers": {
+          "across_cm": "1 cm",
+          "along_cm": "3 cm",
+          "ball_speed": "72 km/h",
+          "shots": "90",
+          "spin_rpm": "1500 rpm"
+        },
+        "tips": [],
+        "words": {
+          "across_dir": "right of center",
+          "along_dir": "toward the throat",
+          "fade": "swing speed holds up",
+          "stroke": "all strokes",
+          "top_spin_type": "topspin"
+        }
+      },
+      "lab": {
+        "average_across": -0.0125,
+        "average_along": -0.025,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 90,
+        "spin_change_rpm": null,
+        "sweet_rate": null
+      },
+      "level": "club",
+      "name": "stroke lab all in km/h, no fade, half rounds up",
+      "stroke": "all",
+      "tool": "stroke_lab",
+      "unit": "kmh"
+    },
+    {
+      "expect": {
+        "fallback": "Your backhand: 60 shots, ball speed 45 mph, 60% on the middle of the strings.",
+        "numbers": {
+          "across_cm": "0 cm",
+          "along_cm": "0 cm",
+          "ball_speed": "45 mph",
+          "shots": "60",
+          "spin_rpm": "1500 rpm",
+          "sweet_pct": "60%"
+        },
+        "tips": [],
+        "words": {
+          "across_dir": "left of center",
+          "along_dir": "toward the tip",
+          "fade": "swing speed holds up",
+          "stroke": "backhand",
+          "top_spin_type": "forward spin"
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.55
+        ],
+        "shot_count": 60,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "new",
+      "name": "stroke lab, new level swaps words",
+      "stroke": "backhand",
+      "tool": "stroke_lab",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Last shot: backhand, forward spin, 63 km/h, 2 cm toward the throat.",
+        "numbers": {
+          "across_cm": "0 cm",
+          "along_cm": "2 cm",
+          "ball_speed": "63 km/h"
+        },
+        "tips": [],
+        "words": {
+          "across_dir": "left of center",
+          "along_dir": "toward the throat",
+          "spin_type": "forward spin",
+          "stroke": "backhand"
+        }
+      },
+      "level": "new",
+      "name": "last shot, new level swaps words",
+      "shot": {
+        "across": 0.004,
+        "along": -0.021,
+        "ball_speed": 17.5,
+        "spin": 0,
+        "stroke": 1
+      },
+      "tool": "last_shot",
+      "unit": "kmh"
+    },
+    {
+      "expect": {
+        "fallback": "There are no backhands yet. Hit a few balls and ask again.",
+        "numbers": {},
+        "tips": [],
+        "words": {
+          "note": "no shots yet"
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 0,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "club",
+      "name": "stroke lab empty",
+      "stroke": "backhand",
+      "tool": "stroke_lab",
+      "unit": "mph"
+    },
+    {
+      "days": 30,
+      "expect": {
+        "fallback": "This month vs before: ball speed 47 mph (+3 mph).",
+        "numbers": {
+          "ball_change": "+3 mph",
+          "ball_speed": "47 mph",
+          "spin_change": "-90 rpm",
+          "spin_rpm": "1500 rpm",
+          "sweet_pct": "55%"
+        },
+        "tips": [],
+        "words": {
+          "direction": "better",
+          "period": "this month"
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 21.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": 1.2,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 40,
+        "spin_change_rpm": -90.0,
+        "sweet_rate": 0.55
+      },
+      "level": "club",
+      "name": "compare month, better",
+      "stroke": "backhand",
+      "tool": "compare_periods",
+      "unit": "mph"
+    },
+    {
+      "days": 7,
+      "expect": {
+        "fallback": "This week vs before: ball speed 108 km/h (-5 km/h).",
+        "numbers": {
+          "ball_change": "-5 km/h",
+          "ball_speed": "108 km/h",
+          "spin_change": "+40 rpm",
+          "spin_rpm": "1500 rpm",
+          "sweet_pct": "60%"
+        },
+        "tips": [],
+        "words": {
+          "direction": "worse",
+          "period": "this week"
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 30.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": -1.5,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 40,
+        "spin_change_rpm": 40.0,
+        "sweet_rate": 0.6
+      },
+      "level": "club",
+      "name": "compare week, worse",
+      "stroke": "serve",
+      "tool": "compare_periods",
+      "unit": "kmh"
+    },
+    {
+      "days": 30,
+      "expect": {
+        "fallback": "This month vs before: ball speed 45 mph (no change data).",
+        "numbers": {
+          "ball_speed": "45 mph",
+          "spin_rpm": "1500 rpm",
+          "sweet_pct": "60%"
+        },
+        "tips": [],
+        "words": {
+          "direction": "nothing to compare with yet",
+          "period": "this month"
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 40,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "club",
+      "name": "compare, nothing to compare with",
+      "stroke": "all",
+      "tool": "compare_periods",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Last shot: forehand, flat, 43 mph, 4 cm toward the tip.",
+        "numbers": {
+          "across_cm": "1 cm",
+          "along_cm": "4 cm",
+          "ball_speed": "43 mph"
+        },
+        "tips": [],
+        "words": {
+          "across_dir": "right of center",
+          "along_dir": "toward the tip",
+          "spin_type": "flat",
+          "stroke": "forehand"
+        }
+      },
+      "level": "club",
+      "name": "last shot",
+      "shot": {
+        "across": -0.012,
+        "along": 0.035,
+        "ball_speed": 19.0,
+        "spin": 1,
+        "stroke": 0
+      },
+      "tool": "last_shot",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Evening practice: 64 shots in 39 min.",
+        "numbers": {
+          "ball_speed": "45 mph",
+          "minutes": "39 min",
+          "shots": "64",
+          "swing_speed": "33 mph"
+        },
+        "tips": [],
+        "words": {
+          "title": "Evening practice",
+          "top_stroke": "forehand"
+        }
+      },
+      "level": "club",
+      "name": "session summary",
+      "session": {
+        "ball": 20.1,
+        "seconds": 2310.0,
+        "shots": 64,
+        "swing": 14.7,
+        "title": "Evening practice",
+        "top_stroke": "forehand"
+      },
+      "tool": "session_summary",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Quick hit: 3 shots in 2 min.",
+        "numbers": {
+          "minutes": "2 min",
+          "shots": "3"
+        },
+        "tips": [],
+        "words": {
+          "title": "Quick hit"
+        }
+      },
+      "level": "new",
+      "name": "session summary, thin data, km/h",
+      "session": {
+        "ball": null,
+        "seconds": 90.0,
+        "shots": 3,
+        "swing": null,
+        "title": "Quick hit",
+        "top_stroke": null
+      },
+      "tool": "session_summary",
+      "unit": "kmh"
+    },
+    {
+      "expect": {
+        "fallback": "Your shots hit 3 cm too far toward the top of the racket. Take a small step so the ball comes closer to you before you swing. Aim to move your hits 3 cm closer to the middle of the strings. Try this: Move your feet toward the ball so you do not stretch your arm to reach it. Your arm should feel bent and relaxed when you hit. Watch your hit spot on your next shots. It should move toward the middle. Tap Start drill to practise it.",
+        "numbers": {
+          "along_cm": "3 cm",
+          "target_change": "3 cm"
+        },
+        "tips": [
+          "tip.hits_toward_tip"
+        ],
+        "words": {
+          "advice": "Your shots hit {along_cm} too far toward the top of the racket. Take a small step so the ball comes closer to you before you swing.",
+          "steps": "Try this: Move your feet toward the ball so you do not stretch your arm to reach it. Your arm should feel bent and relaxed when you hit. Watch your hit spot on your next shots. It should move toward the middle.",
+          "target": "Aim to move your hits {target_change} closer to the middle of the strings."
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.03,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 40,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "new",
+      "name": "diagnose tip side, new",
+      "stroke": "forehand",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Contact is 3 cm toward the tip. Get your feet set earlier so the ball comes closer to your body. Target: bring your contact 3 cm closer to the middle. Try this: Get your feet set earlier and step toward the ball so contact comes closer to your body. At contact your elbow should stay soft and slightly bent, not stretched. Watch your hit spot on your next shots. It should move toward the middle. Tap Start drill to practise it.",
+        "numbers": {
+          "along_cm": "3 cm",
+          "target_change": "3 cm"
+        },
+        "tips": [
+          "tip.hits_toward_tip"
+        ],
+        "words": {
+          "advice": "Contact is {along_cm} toward the tip. Get your feet set earlier so the ball comes closer to your body.",
+          "steps": "Try this: Get your feet set earlier and step toward the ball so contact comes closer to your body. At contact your elbow should stay soft and slightly bent, not stretched. Watch your hit spot on your next shots. It should move toward the middle.",
+          "target": "Target: bring your contact {target_change} closer to the middle."
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.03,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 40,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "club",
+      "name": "diagnose tip side, club",
+      "stroke": "forehand",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Contact averages 3 cm toward the tip. Check spacing and preparation, you are likely reaching. Target: cut the contact offset by 3 cm. Try this: Start the unit turn earlier and use small adjustment steps so contact is not at full reach. Contact should feel just in front of the body with the arm still bent. Track the along-racket offset on your next shots. It should converge on the sweet spot. Tap Start drill to practise it.",
+        "numbers": {
+          "along_cm": "3 cm",
+          "target_change": "3 cm"
+        },
+        "tips": [
+          "tip.hits_toward_tip"
+        ],
+        "words": {
+          "advice": "Contact averages {along_cm} toward the tip. Check spacing and preparation, you are likely reaching.",
+          "steps": "Try this: Start the unit turn earlier and use small adjustment steps so contact is not at full reach. Contact should feel just in front of the body with the arm still bent. Track the along-racket offset on your next shots. It should converge on the sweet spot.",
+          "target": "Target: cut the contact offset by {target_change}."
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.03,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 40,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "pro",
+      "name": "diagnose tip side, pro",
+      "stroke": "forehand",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Swing speed drops 8% after shot 60. Play shorter sets with rest in between. Target: keep the late drop under 3%. Try this: Play shorter sets with full rest in between, and stop a set when your swing speed drops. Late in a set your legs should still feel springy. The swing speed line in Insights should stay level through a session. Tap Start drill to practise it.",
+        "numbers": {
+          "fade_after_shot": "60",
+          "fade_pct": "8%",
+          "target_goal": "3%"
+        },
+        "tips": [
+          "tip.late_fade"
+        ],
+        "words": {
+          "advice": "Swing speed drops {fade_pct} after shot {fade_after_shot}. Play shorter sets with rest in between.",
+          "steps": "Try this: Play shorter sets with full rest in between, and stop a set when your swing speed drops. Late in a set your legs should still feel springy. The swing speed line in Insights should stay level through a session.",
+          "target": "Target: keep the late drop under {target_goal}."
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": [
+          60,
+          0.08
+        ],
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 40,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "club",
+      "name": "diagnose fade",
+      "stroke": "all",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Your shots have little spin, about 700 rpm. Swing from low to high, like brushing up the back of the ball. Aim for about 1200 rpm of spin on the ball. Try this: Start with the racket low and swing up to finish high, brushing up the back of the ball. It should feel like brushing the ball upward and not pushing it forward. The spin number in the app should climb over your next shots. Tap Start drill to practise it.",
+        "numbers": {
+          "spin_rpm": "700 rpm",
+          "target_goal": "1200 rpm"
+        },
+        "tips": [
+          "tip.low_spin"
+        ],
+        "words": {
+          "advice": "Your shots have little spin, about {spin_rpm}. Swing from low to high, like brushing up the back of the ball.",
+          "steps": "Try this: Start with the racket low and swing up to finish high, brushing up the back of the ball. It should feel like brushing the ball upward and not pushing it forward. The spin number in the app should climb over your next shots.",
+          "target": "Aim for about {target_goal} of spin on the ball."
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 20.0,
+        "average_spin_rpm": 700.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 40,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "new",
+      "name": "diagnose low spin",
+      "stroke": "backhand",
+      "tool": "diagnose",
+      "unit": "kmh"
+    },
+    {
+      "expect": {
+        "fallback": "Ball speed is down 4 mph on the previous period. Check grip tension and lower-body drive. Target: recover the lost ball speed. Try this: Check grip pressure and lower-body drive. Let the racket accelerate through contact. The swing should feel like it starts from the ground. Track ball speed on your next shots against the period before. Tap Start drill to practise it.",
+        "numbers": {
+          "ball_change": "4 mph"
+        },
+        "tips": [
+          "tip.speed_down"
+        ],
+        "words": {
+          "advice": "Ball speed is down {ball_change} on the previous period. Check grip tension and lower-body drive.",
+          "steps": "Try this: Check grip pressure and lower-body drive. Let the racket accelerate through contact. The swing should feel like it starts from the ground. Track ball speed on your next shots against the period before.",
+          "target": "Target: recover the lost ball speed."
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": -2.0,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 40,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "pro",
+      "name": "diagnose slower ball",
+      "stroke": "forehand",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Contact is 3 cm toward the tip. Get your feet set earlier so the ball comes closer to your body. Target: bring your contact 3 cm closer to the middle. Your data shows: on your shots near the middle, your racket face angle is 6\u00b0 more open and your swing speed is 4 mph slower than on your shots far from the middle. Try this: Get your feet set earlier and step toward the ball so contact comes closer to your body. At contact your elbow should stay soft and slightly bent, not stretched. Watch your hit spot on your next shots. It should move toward the middle. Since I last checked, your contact offset went from 5 cm to 3 cm, which is better. Tap Start drill to practise it.",
+        "numbers": {
+          "along_cm": "3 cm",
+          "gap1_by": "6\u00b0",
+          "gap2_by": "4 mph",
+          "now_value": "3 cm",
+          "prev_value": "5 cm",
+          "target_change": "3 cm"
+        },
+        "tips": [
+          "tip.hits_toward_tip"
+        ],
+        "words": {
+          "advice": "Contact is {along_cm} toward the tip. Get your feet set earlier so the ball comes closer to your body.",
+          "measured": "Your data shows: on your shots near the middle, your racket face angle is {gap1_by} more open and your swing speed is {gap2_by} slower than on your shots far from the middle.",
+          "progress": "Since I last checked, your contact offset went from {prev_value} to {now_value}, which is better.",
+          "steps": "Try this: Get your feet set earlier and step toward the ball so contact comes closer to your body. At contact your elbow should stay soft and slightly bent, not stretched. Watch your hit spot on your next shots. It should move toward the middle.",
+          "target": "Target: bring your contact {target_change} closer to the middle."
+        }
+      },
+      "gaps": [
+        [
+          "swing_speed",
+          -2.0
+        ],
+        [
+          "swing_path",
+          3.0
+        ],
+        [
+          "face_angle",
+          5.5
+        ],
+        [
+          "ball_spin",
+          100.0
+        ]
+      ],
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.03,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 80,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "club",
+      "name": "diagnose with measured gaps and progress, club",
+      "prev": 4.5,
+      "stroke": "forehand",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Your shots hit 3 cm too far toward the handle. Give yourself more room and step a little back from the ball. Aim to move your hits 3 cm closer to the middle of the strings. The racket data does not explain what changes between your shots near the middle and your shots far from the middle. Try this: Stay a little further from the ball and let it come to you before you swing. Your arm should have room to swing out and not feel cramped. Watch your hit spot on your next shots. It should move toward the middle. Tap Start drill to practise it.",
+        "numbers": {
+          "along_cm": "3 cm",
+          "target_change": "3 cm"
+        },
+        "tips": [
+          "tip.hits_toward_throat"
+        ],
+        "words": {
+          "advice": "Your shots hit {along_cm} too far toward the handle. Give yourself more room and step a little back from the ball.",
+          "measured": "The racket data does not explain what changes between your shots near the middle and your shots far from the middle.",
+          "steps": "Try this: Stay a little further from the ball and let it come to you before you swing. Your arm should have room to swing out and not feel cramped. Watch your hit spot on your next shots. It should move toward the middle.",
+          "target": "Aim to move your hits {target_change} closer to the middle of the strings."
+        }
+      },
+      "gaps": [
+        [
+          "swing_speed",
+          0.4
+        ],
+        [
+          "swing_path",
+          -1.0
+        ],
+        [
+          "face_angle",
+          2.0
+        ],
+        [
+          "ball_spin",
+          50.0
+        ]
+      ],
+      "lab": {
+        "average_across": 0.002,
+        "average_along": -0.03,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 45,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "new",
+      "name": "diagnose gaps all under their floors, new",
+      "prev": null,
+      "stroke": "forehand",
+      "tool": "diagnose",
+      "unit": "kmh"
+    },
+    {
+      "expect": {
+        "fallback": "Contact is 3 cm toward the tip. Get your feet set earlier so the ball comes closer to your body. Target: bring your contact 3 cm closer to the middle. Try this: Get your feet set earlier and step toward the ball so contact comes closer to your body. At contact your elbow should stay soft and slightly bent, not stretched. Watch your hit spot on your next shots. It should move toward the middle. Since I last checked, your contact offset went from 3 cm to 3 cm, which is about the same. Tap Start drill to practise it.",
+        "numbers": {
+          "along_cm": "3 cm",
+          "now_value": "3 cm",
+          "prev_value": "3 cm",
+          "target_change": "3 cm"
+        },
+        "tips": [
+          "tip.hits_toward_tip"
+        ],
+        "words": {
+          "advice": "Contact is {along_cm} toward the tip. Get your feet set earlier so the ball comes closer to your body.",
+          "progress": "Since I last checked, your contact offset went from {prev_value} to {now_value}, which is about the same.",
+          "steps": "Try this: Get your feet set earlier and step toward the ball so contact comes closer to your body. At contact your elbow should stay soft and slightly bent, not stretched. Watch your hit spot on your next shots. It should move toward the middle.",
+          "target": "Target: bring your contact {target_change} closer to the middle."
+        }
+      },
+      "gaps": null,
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.03,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 25,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "club",
+      "name": "diagnose gaps need 30 shots",
+      "prev": 3.0,
+      "stroke": "forehand",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Mean spin is 700 rpm. Steepen the swing path from low to high and let the racket release through contact. Target: lift mean spin to 1200 rpm. Your data shows: on your shots with the most spin, your swing path is 6\u00b0 flatter than on your shots with the least spin. Try this: Increase the low-to-high path and let the racket release freely. Keep the wrist relaxed. The head should accelerate upward through contact. Track mean spin and swing path on your next shots. Since I last checked, mean spin went from 900 rpm to 700 rpm, which is worse. Tap Start drill to practise it.",
+        "numbers": {
+          "gap1_by": "6\u00b0",
+          "now_value": "700 rpm",
+          "prev_value": "900 rpm",
+          "spin_rpm": "700 rpm",
+          "target_goal": "1200 rpm"
+        },
+        "tips": [
+          "tip.low_spin"
+        ],
+        "words": {
+          "advice": "Mean spin is {spin_rpm}. Steepen the swing path from low to high and let the racket release through contact.",
+          "measured": "Your data shows: on your shots with the most spin, your swing path is {gap1_by} flatter than on your shots with the least spin.",
+          "progress": "Since I last checked, mean spin went from {prev_value} to {now_value}, which is worse.",
+          "steps": "Try this: Increase the low-to-high path and let the racket release freely. Keep the wrist relaxed. The head should accelerate upward through contact. Track mean spin and swing path on your next shots.",
+          "target": "Target: lift mean spin to {target_goal}."
+        }
+      },
+      "gaps": [
+        [
+          "swing_path",
+          -6.0
+        ],
+        [
+          "swing_speed",
+          0.2
+        ]
+      ],
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 20.0,
+        "average_spin_rpm": 700.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 60,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "pro",
+      "name": "diagnose progress worse, pro, spin gap only",
+      "prev": 900.0,
+      "stroke": "backhand",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Only 40% of your shots hit the middle of the strings. Swing slower and watch the ball until you hit it. Aim for 60% of your shots in the middle of the strings. Try this: Swing slower and smoother. Keep your eyes on the ball until you hit it. A smooth swing should feel easy and not hurried. Your middle-of-the-strings rate in the app should rise over your next shots. Since I last checked, the share of shots in the middle of the strings went from 39% to 40%, which is about the same. Tap Start drill to practise it.",
+        "numbers": {
+          "now_value": "40%",
+          "prev_value": "39%",
+          "sweet_pct": "40%",
+          "target_goal": "60%"
+        },
+        "tips": [
+          "tip.low_sweet_rate"
+        ],
+        "words": {
+          "advice": "Only {sweet_pct} of your shots hit the middle of the strings. Swing slower and watch the ball until you hit it.",
+          "progress": "Since I last checked, the share of shots in the middle of the strings went from {prev_value} to {now_value}, which is about the same.",
+          "steps": "Try this: Swing slower and smoother. Keep your eyes on the ball until you hit it. A smooth swing should feel easy and not hurried. Your middle-of-the-strings rate in the app should rise over your next shots.",
+          "target": "Aim for {target_goal} of your shots in the middle of the strings."
+        }
+      },
+      "gaps": null,
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 50,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.4
+      },
+      "level": "new",
+      "name": "diagnose progress about the same, new",
+      "prev": 39.0,
+      "stroke": "forehand",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "85% of your shots hit the sweet spot. Keep that rhythm and start adding pace. Try this: Keep that rhythm and start adding pace gradually. Centred contact should still feel solid at higher speed. Watch that your sweet-spot rate holds as you add pace. Tap Start drill to practise it.",
+        "numbers": {
+          "sweet_pct": "85%"
+        },
+        "tips": [
+          "tip.sweet_rate_up"
+        ],
+        "words": {
+          "advice": "{sweet_pct} of your shots hit the sweet spot. Keep that rhythm and start adding pace.",
+          "steps": "Try this: Keep that rhythm and start adding pace gradually. Centred contact should still feel solid at higher speed. Watch that your sweet-spot rate holds as you add pace."
+        }
+      },
+      "gaps": null,
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 50,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.85
+      },
+      "level": "club",
+      "name": "diagnose praise tip has no target",
+      "prev": null,
+      "stroke": "forehand",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "I need at least 20 forehands to find a pattern, and you have 5. Keep hitting and ask again.",
+        "numbers": {},
+        "tips": [],
+        "words": {
+          "note": "too few shots to see a pattern yet"
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.05,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 5,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "club",
+      "name": "diagnose too few shots",
+      "stroke": "forehand",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Nothing stands out in your forehands right now. Keep hitting, or ask me for a drill.",
+        "numbers": {},
+        "tips": [],
+        "words": {
+          "note": "nothing stands out; offer a drill or more practice"
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 40,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.6
+      },
+      "level": "club",
+      "name": "diagnose nothing stands out",
+      "stroke": "forehand",
+      "tool": "diagnose",
+      "unit": "mph"
+    },
+    {
+      "expect": {
+        "fallback": "Only 40% of your serves hit the middle of the strings. Throw the ball up the same way every time. Aim for 60% of your serves in the middle of the strings. Try this: Toss the ball to the same height and the same place every time, a little in front of you. The ball should hang for a moment at the top, right where you can reach it. Your serves in the middle of the strings should go up over your next serves. Tap Start drill to practise it.",
+        "numbers": {
+          "sweet_pct": "40%",
+          "target_goal": "60%"
+        },
+        "tips": [
+          "tip.serve_off_middle"
+        ],
+        "words": {
+          "advice": "Only {sweet_pct} of your serves hit the middle of the strings. Throw the ball up the same way every time.",
+          "steps": "Try this: Toss the ball to the same height and the same place every time, a little in front of you. The ball should hang for a moment at the top, right where you can reach it. Your serves in the middle of the strings should go up over your next serves.",
+          "target": "Aim for {target_goal} of your serves in the middle of the strings."
+        }
+      },
+      "lab": {
+        "average_across": 0.002,
+        "average_along": 0.002,
+        "average_ball": 20.0,
+        "average_spin_rpm": 1500.0,
+        "ball_change": null,
+        "ball_spread": 0.1,
+        "drop": null,
+        "flat_share": 0.4,
+        "most_spin": [
+          "Topspin",
+          0.6
+        ],
+        "shot_count": 40,
+        "spin_change_rpm": null,
+        "sweet_rate": 0.4
+      },
+      "level": "new",
+      "name": "diagnose serve",
+      "stroke": "serve",
+      "tool": "diagnose",
+      "unit": "mph"
+    }
+  ],
+  "note": "Written by agent/dataset/golden.py. The app's CoachAppTests must reproduce every expect."
+}

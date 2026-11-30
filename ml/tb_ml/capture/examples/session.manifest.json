@@ -1,0 +1,35 @@
+{
+  "manifest_version": 1,
+  "session_id": "example_session",
+  "status": "complete",
+  "created_utc": "2026-11-20T17:30:00Z",
+  "app_version": "0.3.0 (12)",
+  "device": { "model": "iPhone 16", "os": "iOS 18.1" },
+  "racket": {
+    "firmware_version": "2.0.0",
+    "protocol_version": 2,
+    "sample_rate_hz": 1000,
+    "scales": { "accel_range_g": 16, "gyro_range_dps": 4000, "highg_range_g": 320 },
+    "sensor_to_racket": [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    "link": { "mtu": 185, "phy": null, "connection_interval_ms": null },
+    "mode": "raw_debug"
+  },
+  "video": {
+    "width": 1920, "height": 1080, "fps_nominal": 240, "fps_measured": 239.97,
+    "shutter_s": 0.0005, "iso": 640, "focus_locked": true, "lens_position": 0.5,
+    "white_balance_locked": true, "white_balance_gains": [1.8, 1.0, 1.6],
+    "segment_seconds": 60, "dropped_frames": 0
+  },
+  "audio": { "sample_rate_hz": 48000, "channels": 1, "processing_off": true },
+  "clock": null,
+  "balls": { "pattern_id": "pattern_a", "can_ids": ["can-001"], "ball_ids": ["b1", "b2", "b3"] },
+  "setup": { "camera_to_contact_m": 2.5, "air_temperature_c": 21, "scale_reference": "service line to baseline, 5.49 m" },
+  "storage": { "target": "internal" },
+  "players": ["player_a"],
+  "files": [
+    { "path": "player_a/racket.rkstamp", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "bytes": 0 }
+  ],
+  "shot_counts": { "reported": 0, "window_complete": 0, "re_requested": 0, "missing": 0 },
+  "raw": { "blocks": 0, "samples": 0, "abandoned": 0 },
+  "gaps": []
+}

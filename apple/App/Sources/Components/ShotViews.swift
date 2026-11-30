@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One shot as a list row.
+/// One shot as a card row.
 struct ShotRow: View {
     let shot: ShotItem
     let speedUnit: SpeedUnit
@@ -10,54 +10,109 @@ struct ShotRow: View {
             Text("#\(shot.index)")
                 .font(Theme.Fonts.captionHeavy)
                 .foregroundStyle(Theme.Palette.inkMuted)
-                .frame(width: 36, alignment: .leading)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(shot.analysed ? "\(shot.stroke) · \(shot.spin)" : "Hit (no analysis)")
+                .frame(width: 46, height: 48)
+                .background(RoundedRectangle(cornerRadius: Theme.Radius.badge, style: .continuous)
+                    .fill(MetricAccent.lime.background))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(shot.analysed ? "\(shot.stroke) · \(shot.spin)" : "Hit")
                     .font(Theme.Fonts.rowTitle)
                     .foregroundStyle(Theme.Palette.ink)
                 Text(shot.receivedAt.formatted(date: .omitted, time: .standard))
                     .font(Theme.Fonts.caption)
                     .foregroundStyle(Theme.Palette.inkMuted)
             }
-            Spacer()
-            if let sweet = shot.isSweet {
-                Image(systemName: sweet ? "target" : "circle.dashed")
-                    .foregroundStyle(sweet ? Theme.Palette.limeDeep : Theme.Palette.amber)
-                    .accessibilityLabel(sweet ? "Sweet spot" : "Off the sweet spot")
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if shot.analysed {
-                Text("\(speedUnit.format(shot.swingSpeed)) \(speedUnit.label)")
-                    .font(Theme.Fonts.button)
-                    .foregroundStyle(Theme.Palette.limeDeep)
+                VStack(spacing: 0) {
+                    Text(speedUnit.format(shot.ballSpeed))
+                        .font(Theme.Fonts.sectionTitle)
+                        .foregroundStyle(Theme.Palette.limeDeep)
+                    Text("ball \(speedUnit.label)").font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted)
+                }
             }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.Palette.ink)
         }
-        .contentShape(Rectangle())
+        .padding(12)
+        .cardSurface(cornerRadius: Theme.Radius.row)
+        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.row))
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// All numbers of one shot, labelled, estimates marked.
+/// The last shot at a glance (Live): stroke, spin type, ball speed and where it hit the strings.
+struct LastShotCard: View {
+    let shot: ShotItem
+    let speedUnit: SpeedUnit
+    var onAskCoach: (() -> Void)?
+
+    var body: some View {
+        Card(padding: 18) {
+            HStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .leading, spacing: 14) {
+                    big("Stroke", shot.analysed ? shot.stroke : "Hit")
+                    big("Spin", shot.analysed ? shot.spin : "--")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Ball speed").font(Theme.Fonts.label).foregroundStyle(Theme.Palette.inkMuted)
+                        HStack(alignment: .firstTextBaseline, spacing: 5) {
+                            Text(shot.analysed ? speedUnit.format(shot.ballSpeed) : "--")
+                                .font(.system(size: 40, weight: .heavy)).tracking(-1.5)
+                                .foregroundStyle(Theme.Palette.limeDeep)
+                            Text(speedUnit.label).font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.inkMuted)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                HitSpotView(hits: shot.analysed ? [HitSpotView.Hit(along: shot.impactAlong, across: shot.impactAcross)] : [])
+                    .frame(width: 128, height: 210)
+            }
+            if let onAskCoach {
+                AskCoachButton("Ask coach about this shot", action: onAskCoach)
+                    .padding(.top, 12)
+                    .accessibilityIdentifier("shot.askCoach")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("live.lastShot")
+    }
+
+    private func big(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(Theme.Fonts.label).foregroundStyle(Theme.Palette.inkMuted)
+            Text(value).font(Theme.Fonts.title).tracking(-0.9).foregroundStyle(Theme.Palette.ink)
+        }
+    }
+}
+
+/// All numbers of one shot (shot detail).
 struct ShotNumbers: View {
     let shot: ShotItem
     let speedUnit: SpeedUnit
 
     var body: some View {
-        if shot.analysed {
-            LabeledContent("Stroke", value: shot.stroke)
-            LabeledContent("Spin type", value: shot.spin)
-            LabeledContent("Swing speed", value: "\(speedUnit.format(shot.swingSpeed)) \(speedUnit.label)")
-            LabeledContent("Ball speed (estimate)", value: "\(speedUnit.format(shot.ballSpeed)) \(speedUnit.label)")
-            LabeledContent("Ball spin (estimate)", value: "\(Int((shot.ballSpin * 60 / (2 * .pi)).rounded())) rpm")
-            LabeledContent("Face angle", value: Self.degrees(shot.faceAngle) + (shot.faceAngle >= 0 ? " open" : " closed"))
-            LabeledContent("Swing path", value: Self.degrees(shot.swingPath) + (shot.swingPath >= 0 ? " low to high" : " high to low"))
-            LabeledContent("Hit spot (estimate)", value: Self.spot(shot))
-        } else {
-            Text("The racket could not analyse this hit (a gap in the samples).")
-                .foregroundStyle(Theme.Palette.inkMuted)
-        }
-        LabeledContent("Sweet spot (audio)", value: shot.isSweet.map { $0 ? "Yes" : "No" } ?? "No audio")
-        if shot.saturated {
-            Label("A sensor hit its limit on this shot; numbers may read low.", systemImage: "exclamationmark.triangle")
-                .foregroundStyle(Theme.Palette.amber)
+        VStack(spacing: 0) {
+            if shot.analysed {
+                InfoRow("Stroke", shot.stroke)
+                InfoRow("Spin type", shot.spin)
+                InfoRow("Ball speed", "\(speedUnit.format(shot.ballSpeed)) \(speedUnit.label)")
+                InfoRow("Swing speed", "\(speedUnit.format(shot.swingSpeed)) \(speedUnit.label)")
+                InfoRow("Ball spin", "\(Int((shot.ballSpin * 60 / (2 * .pi)).rounded())) rpm")
+                InfoRow("Face angle", Self.degrees(shot.faceAngle) + (shot.faceAngle >= 0 ? " open" : " closed"))
+                InfoRow("Swing path", Self.degrees(shot.swingPath) + (shot.swingPath >= 0 ? " low to high" : " high to low"))
+                InfoRow("Hit spot", Self.spot(shot))
+            } else {
+                Text("The racket could not read this hit.")
+                    .font(Theme.Fonts.caption)
+                    .foregroundStyle(Theme.Palette.inkMuted)
+            }
+            InfoRow("Sweet spot", shot.isSweet.map { $0 ? "Yes" : "No" } ?? "No audio")
+            if shot.saturated {
+                Label("A sensor hit its limit on this shot.", systemImage: "exclamationmark.triangle")
+                    .font(Theme.Fonts.caption)
+                    .foregroundStyle(Theme.Palette.amber)
+                    .padding(.top, 6)
+            }
         }
     }
 

@@ -33,6 +33,8 @@ struct TennisBuddeeApp: App {
             let s = try AppStores(inMemory: uiTest, defaults: defaults)
             stores = s
             s.racket.connect()
+            s.startWatchLink()
+            if !uiTest { s.startLiveActivity() }
         } catch {
             startupError = "\(error)"
         }

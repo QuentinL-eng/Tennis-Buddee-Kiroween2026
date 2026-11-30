@@ -1,10 +1,10 @@
 // GENERATED, DO NOT EDIT. Source: protocol/racket.proto.yaml
-// schema sha256 5df9a2709ffa7542ec533c3027a1f8cb78c68ef1c8f08c55f52fe39241dbb9fe
+// schema sha256 7bd8a87cdeaf6b6f2acd9c9638b3c4905b9d160a8f177fabed51387970a401f2
 // Regenerate with `make protocol`.
 
 export const MAJOR = 2;
-export const MINOR = 0;
-export const SCHEMA_SHA256 = "5df9a2709ffa7542ec533c3027a1f8cb78c68ef1c8f08c55f52fe39241dbb9fe";
+export const MINOR = 1;
+export const SCHEMA_SHA256 = "7bd8a87cdeaf6b6f2acd9c9638b3c4905b9d160a8f177fabed51387970a401f2";
 export const MTU_PAYLOAD = 182;
 
 export class ProtoError extends Error {
@@ -130,6 +130,14 @@ const TapGestureValues: ReadonlySet<number> = new Set(Object.values(TapGesture))
 function asTapGesture(v: number): TapGesture {
   if (!TapGestureValues.has(v)) throw new ProtoError("ERR_ENUM", `TapGesture=${v}`);
   return v as TapGesture;
+}
+
+export const TapSide = { unknown: 0, face: 1, edge: 2 } as const;
+export type TapSide = (typeof TapSide)[keyof typeof TapSide];
+const TapSideValues: ReadonlySet<number> = new Set(Object.values(TapSide));
+function asTapSide(v: number): TapSide {
+  if (!TapSideValues.has(v)) throw new ProtoError("ERR_ENUM", `TapSide=${v}`);
+  return v as TapSide;
 }
 
 export const Handedness = { right: 0, left: 1 } as const;
@@ -454,7 +462,7 @@ export interface RawBlock {
   samples: Sample9[];
 }
 
-/** Debug mode only. Consecutive samples with a running sample index and gap counter. (characteristic "shots"). */
+/** Debug mode only (raw_debug). Up to 8 consecutive samples starting at the running sample index first_sample, in raw counts with their scales. Blocks are not in time order: after each shot the racket sends the samples nearest the impact first, alternating before and after, then outward until the next shot (middle out). Best effort, never acknowledged or resent. gaps_total counts the samples the racket wanted to send but did not, since boot. (characteristic "shots"). */
 export const RawBlock = {
   id: 0x03,
   maxSize: 170,
@@ -493,18 +501,20 @@ export const RawBlock = {
 export interface TapEvent {
   tapId: number;
   gesture: TapGesture;
+  side: TapSide;
   uptimeMs: number;  // ms
 }
 
 /** TapEvent (characteristic "shots"). */
 export const TapEvent = {
   id: 0x04,
-  maxSize: 10,
+  maxSize: 11,
   encode(m: TapEvent): Uint8Array {
     const w = new W();
     w.put("Uint8", 1, 0x04);
     w.int("Uint32", 4, 0, 4294967295, m.tapId);
     if (!TapGestureValues.has(m.gesture)) throw new ProtoError("ERR_ENUM", `${m.gesture}`); w.put("Uint8", 1, m.gesture);
+    if (!TapSideValues.has(m.side)) throw new ProtoError("ERR_ENUM", `${m.side}`); w.put("Uint8", 1, m.side);
     w.int("Uint32", 4, 0, 4294967295, m.uptimeMs);
     return w.done();
   },
@@ -513,9 +523,10 @@ export const TapEvent = {
     if (r.get("Uint8", 1) !== 0x04) throw new ProtoError("ERR_ID");
     const v56_tapId = r.get("Uint32", 4);
     const v57_gesture = asTapGesture(r.get("Uint8", 1));
-    const v58_uptimeMs = r.get("Uint32", 4);
+    const v58_side = asTapSide(r.get("Uint8", 1));
+    const v59_uptimeMs = r.get("Uint32", 4);
     r.end();
-    return { tapId: v56_tapId, gesture: v57_gesture, uptimeMs: v58_uptimeMs };
+    return { tapId: v56_tapId, gesture: v57_gesture, side: v58_side, uptimeMs: v59_uptimeMs };
   },
 } as const;
 
@@ -541,13 +552,13 @@ export const Pose = {
   decode(buf: Uint8Array): Pose {
     const r = new R(buf);
     if (r.get("Uint8", 1) !== 0x10) throw new ProtoError("ERR_ID");
-    const v59_seq = r.get("Uint16", 2);
-    const v60_uptimeMs = r.get("Uint32", 4);
-    const v62_n = 4;
-    const v61_q: number[] = [];
-    for (let i = 0; i < v62_n; i++) v61_q.push(si(r.get("Int16", 2), 3.051850947599719e-05));
+    const v60_seq = r.get("Uint16", 2);
+    const v61_uptimeMs = r.get("Uint32", 4);
+    const v63_n = 4;
+    const v62_q: number[] = [];
+    for (let i = 0; i < v63_n; i++) v62_q.push(si(r.get("Int16", 2), 3.051850947599719e-05));
     r.end();
-    return { seq: v59_seq, uptimeMs: v60_uptimeMs, q: v61_q };
+    return { seq: v60_seq, uptimeMs: v61_uptimeMs, q: v62_q };
   },
 } as const;
 
@@ -644,49 +655,49 @@ export const Status = {
   decode(buf: Uint8Array): Status {
     const r = new R(buf);
     if (r.get("Uint8", 1) !== 0x20) throw new ProtoError("ERR_ID");
-    const v63_fwMajor = r.get("Uint8", 1);
-    const v64_fwMinor = r.get("Uint8", 1);
-    const v65_fwPatch = r.get("Uint8", 1);
-    const v66_protocolMajor = r.get("Uint8", 1);
-    const v67_protocolMinor = r.get("Uint8", 1);
-    const v68_coreVersion = r.get("Uint32", 4);
-    const v69_mode = asMode(r.get("Uint8", 1));
-    const v70_resetReason = asResetReason(r.get("Uint8", 1));
-    const v71_uptimeMs = r.get("Uint32", 4);
-    const v72_timeSet = r.bool();
-    let v73_battery: StatusBattery;
+    const v64_fwMajor = r.get("Uint8", 1);
+    const v65_fwMinor = r.get("Uint8", 1);
+    const v66_fwPatch = r.get("Uint8", 1);
+    const v67_protocolMajor = r.get("Uint8", 1);
+    const v68_protocolMinor = r.get("Uint8", 1);
+    const v69_coreVersion = r.get("Uint32", 4);
+    const v70_mode = asMode(r.get("Uint8", 1));
+    const v71_resetReason = asResetReason(r.get("Uint8", 1));
+    const v72_uptimeMs = r.get("Uint32", 4);
+    const v73_timeSet = r.bool();
+    let v74_battery: StatusBattery;
     switch (r.get("Uint8", 1)) {
       case 0: {
-        v73_battery = { kind: "notFitted" };
+        v74_battery = { kind: "notFitted" };
         break;
       }
       case 1: {
-        const v74_voltage = si(r.get("Uint16", 2), 0.001);
-        v73_battery = { kind: "fitted", voltage: v74_voltage };
+        const v75_voltage = si(r.get("Uint16", 2), 0.001);
+        v74_battery = { kind: "fitted", voltage: v75_voltage };
         break;
       }
       default: throw new ProtoError("ERR_TAG");
     }
-    const v75_imuOk = r.bool();
-    const v76_imuReinitCount = r.get("Uint16", 2);
-    const v77_micOk = r.bool();
-    const v78_accelFullScale = r.get("Float32", 4);
-    const v79_gyroFullScale = r.get("Float32", 4);
-    const v80_highgFullScale = r.get("Float32", 4);
-    const v81_sampleGapCount = r.get("Uint32", 4);
-    const v82_fifoOverrunCount = r.get("Uint32", 4);
-    const v83_worstFifoLatencyUs = r.get("Uint16", 2);
-    const v84_backlogRam = r.get("Uint8", 1);
-    const v85_backlogFlash = r.get("Uint16", 2);
-    const v86_backlogDropped = r.get("Uint32", 4);
-    const v87_backlogCrcErrors = r.get("Uint16", 2);
-    const v88_lastComputeUs = r.get("Uint32", 4);
-    const v89_bleQueueDepth = r.get("Uint8", 1);
-    const v90_bleQueueMax = r.get("Uint8", 1);
-    const v91_configCrc = r.get("Uint32", 4);
-    const v92_crashLogAvailable = r.bool();
+    const v76_imuOk = r.bool();
+    const v77_imuReinitCount = r.get("Uint16", 2);
+    const v78_micOk = r.bool();
+    const v79_accelFullScale = r.get("Float32", 4);
+    const v80_gyroFullScale = r.get("Float32", 4);
+    const v81_highgFullScale = r.get("Float32", 4);
+    const v82_sampleGapCount = r.get("Uint32", 4);
+    const v83_fifoOverrunCount = r.get("Uint32", 4);
+    const v84_worstFifoLatencyUs = r.get("Uint16", 2);
+    const v85_backlogRam = r.get("Uint8", 1);
+    const v86_backlogFlash = r.get("Uint16", 2);
+    const v87_backlogDropped = r.get("Uint32", 4);
+    const v88_backlogCrcErrors = r.get("Uint16", 2);
+    const v89_lastComputeUs = r.get("Uint32", 4);
+    const v90_bleQueueDepth = r.get("Uint8", 1);
+    const v91_bleQueueMax = r.get("Uint8", 1);
+    const v92_configCrc = r.get("Uint32", 4);
+    const v93_crashLogAvailable = r.bool();
     r.end();
-    return { fwMajor: v63_fwMajor, fwMinor: v64_fwMinor, fwPatch: v65_fwPatch, protocolMajor: v66_protocolMajor, protocolMinor: v67_protocolMinor, coreVersion: v68_coreVersion, mode: v69_mode, resetReason: v70_resetReason, uptimeMs: v71_uptimeMs, timeSet: v72_timeSet, battery: v73_battery, imuOk: v75_imuOk, imuReinitCount: v76_imuReinitCount, micOk: v77_micOk, accelFullScale: v78_accelFullScale, gyroFullScale: v79_gyroFullScale, highgFullScale: v80_highgFullScale, sampleGapCount: v81_sampleGapCount, fifoOverrunCount: v82_fifoOverrunCount, worstFifoLatencyUs: v83_worstFifoLatencyUs, backlogRam: v84_backlogRam, backlogFlash: v85_backlogFlash, backlogDropped: v86_backlogDropped, backlogCrcErrors: v87_backlogCrcErrors, lastComputeUs: v88_lastComputeUs, bleQueueDepth: v89_bleQueueDepth, bleQueueMax: v90_bleQueueMax, configCrc: v91_configCrc, crashLogAvailable: v92_crashLogAvailable };
+    return { fwMajor: v64_fwMajor, fwMinor: v65_fwMinor, fwPatch: v66_fwPatch, protocolMajor: v67_protocolMajor, protocolMinor: v68_protocolMinor, coreVersion: v69_coreVersion, mode: v70_mode, resetReason: v71_resetReason, uptimeMs: v72_uptimeMs, timeSet: v73_timeSet, battery: v74_battery, imuOk: v76_imuOk, imuReinitCount: v77_imuReinitCount, micOk: v78_micOk, accelFullScale: v79_accelFullScale, gyroFullScale: v80_gyroFullScale, highgFullScale: v81_highgFullScale, sampleGapCount: v82_sampleGapCount, fifoOverrunCount: v83_fifoOverrunCount, worstFifoLatencyUs: v84_worstFifoLatencyUs, backlogRam: v85_backlogRam, backlogFlash: v86_backlogFlash, backlogDropped: v87_backlogDropped, backlogCrcErrors: v88_backlogCrcErrors, lastComputeUs: v89_lastComputeUs, bleQueueDepth: v90_bleQueueDepth, bleQueueMax: v91_bleQueueMax, configCrc: v92_configCrc, crashLogAvailable: v93_crashLogAvailable };
   },
 } as const;
 
@@ -711,11 +722,11 @@ export const CommandResponse = {
   decode(buf: Uint8Array): CommandResponse {
     const r = new R(buf);
     if (r.get("Uint8", 1) !== 0x21) throw new ProtoError("ERR_ID");
-    const v93_seq = r.get("Uint8", 1);
-    const v94_commandId = r.get("Uint8", 1);
-    const v95_result = asCommandResult(r.get("Uint8", 1));
+    const v94_seq = r.get("Uint8", 1);
+    const v95_commandId = r.get("Uint8", 1);
+    const v96_result = asCommandResult(r.get("Uint8", 1));
     r.end();
-    return { seq: v93_seq, commandId: v94_commandId, result: v95_result };
+    return { seq: v94_seq, commandId: v95_commandId, result: v96_result };
   },
 } as const;
 
@@ -765,27 +776,27 @@ export const CrashLog = {
   decode(buf: Uint8Array): CrashLog {
     const r = new R(buf);
     if (r.get("Uint8", 1) !== 0x22) throw new ProtoError("ERR_ID");
-    let v96_entry: CrashLogEntry;
+    let v97_entry: CrashLogEntry;
     switch (r.get("Uint8", 1)) {
       case 0: {
-        v96_entry = { kind: "empty" };
+        v97_entry = { kind: "empty" };
         break;
       }
       case 1: {
-        const v97_reason = asResetReason(r.get("Uint8", 1));
-        const v99_n = 16;
-        const v98_taskName: number[] = [];
-        for (let i = 0; i < v99_n; i++) v98_taskName.push(r.get("Uint8", 1));
-        const v100_pc = r.get("Uint32", 4);
-        const v101_uptimeMs = r.get("Uint32", 4);
-        const v102_bootCount = r.get("Uint32", 4);
-        v96_entry = { kind: "record", reason: v97_reason, taskName: v98_taskName, pc: v100_pc, uptimeMs: v101_uptimeMs, bootCount: v102_bootCount };
+        const v98_reason = asResetReason(r.get("Uint8", 1));
+        const v100_n = 16;
+        const v99_taskName: number[] = [];
+        for (let i = 0; i < v100_n; i++) v99_taskName.push(r.get("Uint8", 1));
+        const v101_pc = r.get("Uint32", 4);
+        const v102_uptimeMs = r.get("Uint32", 4);
+        const v103_bootCount = r.get("Uint32", 4);
+        v97_entry = { kind: "record", reason: v98_reason, taskName: v99_taskName, pc: v101_pc, uptimeMs: v102_uptimeMs, bootCount: v103_bootCount };
         break;
       }
       default: throw new ProtoError("ERR_TAG");
     }
     r.end();
-    return { entry: v96_entry };
+    return { entry: v97_entry };
   },
 } as const;
 
@@ -808,10 +819,10 @@ export const SetTime = {
   decode(buf: Uint8Array): SetTime {
     const r = new R(buf);
     if (r.get("Uint8", 1) !== 0x40) throw new ProtoError("ERR_ID");
-    const v103_seq = r.get("Uint8", 1);
-    const v104_unixMs = r.u64();
+    const v104_seq = r.get("Uint8", 1);
+    const v105_unixMs = r.u64();
     r.end();
-    return { seq: v103_seq, unixMs: v104_unixMs };
+    return { seq: v104_seq, unixMs: v105_unixMs };
   },
 } as const;
 
@@ -853,24 +864,24 @@ export const SetShotConfig = {
   decode(buf: Uint8Array): SetShotConfig {
     const r = new R(buf);
     if (r.get("Uint8", 1) !== 0x41) throw new ProtoError("ERR_ID");
-    const v105_seq = r.get("Uint8", 1);
-    const v106_configVersion = r.get("Uint16", 2);
-    const v108_n = 9;
-    const v107_sensorToRacket: number[] = [];
-    for (let i = 0; i < v108_n; i++) v107_sensorToRacket.push(si(r.get("Int16", 2), 3.051850947599719e-05));
-    const v109_handedness = asHandedness(r.get("Uint8", 1));
-    const v110_racketLength = si(r.get("Uint16", 2), 0.0001);
-    const v111_sweetSpotDistance = si(r.get("Uint16", 2), 0.0001);
-    const v112_swingRadius = si(r.get("Uint16", 2), 0.0001);
-    const v113_swingRadiusProvenance = asProvenance(r.get("Uint8", 1));
-    const v115_n = 3;
-    const v114_gyroBias: number[] = [];
-    for (let i = 0; i < v115_n; i++) v114_gyroBias.push(si(r.get("Int16", 2), 0.0001));
-    const v117_n = 3;
-    const v116_accelBias: number[] = [];
-    for (let i = 0; i < v117_n; i++) v116_accelBias.push(si(r.get("Int16", 2), 0.001));
+    const v106_seq = r.get("Uint8", 1);
+    const v107_configVersion = r.get("Uint16", 2);
+    const v109_n = 9;
+    const v108_sensorToRacket: number[] = [];
+    for (let i = 0; i < v109_n; i++) v108_sensorToRacket.push(si(r.get("Int16", 2), 3.051850947599719e-05));
+    const v110_handedness = asHandedness(r.get("Uint8", 1));
+    const v111_racketLength = si(r.get("Uint16", 2), 0.0001);
+    const v112_sweetSpotDistance = si(r.get("Uint16", 2), 0.0001);
+    const v113_swingRadius = si(r.get("Uint16", 2), 0.0001);
+    const v114_swingRadiusProvenance = asProvenance(r.get("Uint8", 1));
+    const v116_n = 3;
+    const v115_gyroBias: number[] = [];
+    for (let i = 0; i < v116_n; i++) v115_gyroBias.push(si(r.get("Int16", 2), 0.0001));
+    const v118_n = 3;
+    const v117_accelBias: number[] = [];
+    for (let i = 0; i < v118_n; i++) v117_accelBias.push(si(r.get("Int16", 2), 0.001));
     r.end();
-    return { seq: v105_seq, configVersion: v106_configVersion, sensorToRacket: v107_sensorToRacket, handedness: v109_handedness, racketLength: v110_racketLength, sweetSpotDistance: v111_sweetSpotDistance, swingRadius: v112_swingRadius, swingRadiusProvenance: v113_swingRadiusProvenance, gyroBias: v114_gyroBias, accelBias: v116_accelBias };
+    return { seq: v106_seq, configVersion: v107_configVersion, sensorToRacket: v108_sensorToRacket, handedness: v110_handedness, racketLength: v111_racketLength, sweetSpotDistance: v112_sweetSpotDistance, swingRadius: v113_swingRadius, swingRadiusProvenance: v114_swingRadiusProvenance, gyroBias: v115_gyroBias, accelBias: v117_accelBias };
   },
 } as const;
 
@@ -893,10 +904,10 @@ export const SetMode = {
   decode(buf: Uint8Array): SetMode {
     const r = new R(buf);
     if (r.get("Uint8", 1) !== 0x42) throw new ProtoError("ERR_ID");
-    const v118_seq = r.get("Uint8", 1);
-    const v119_mode = asMode(r.get("Uint8", 1));
+    const v119_seq = r.get("Uint8", 1);
+    const v120_mode = asMode(r.get("Uint8", 1));
     r.end();
-    return { seq: v118_seq, mode: v119_mode };
+    return { seq: v119_seq, mode: v120_mode };
   },
 } as const;
 
@@ -919,10 +930,10 @@ export const AckShot = {
   decode(buf: Uint8Array): AckShot {
     const r = new R(buf);
     if (r.get("Uint8", 1) !== 0x43) throw new ProtoError("ERR_ID");
-    const v120_seq = r.get("Uint8", 1);
-    const v121_shotId = r.get("Uint32", 4);
+    const v121_seq = r.get("Uint8", 1);
+    const v122_shotId = r.get("Uint32", 4);
     r.end();
-    return { seq: v120_seq, shotId: v121_shotId };
+    return { seq: v121_seq, shotId: v122_shotId };
   },
 } as const;
 
@@ -949,14 +960,14 @@ export const RequestChunks = {
   decode(buf: Uint8Array): RequestChunks {
     const r = new R(buf);
     if (r.get("Uint8", 1) !== 0x44) throw new ProtoError("ERR_ID");
-    const v122_seq = r.get("Uint8", 1);
-    const v123_shotId = r.get("Uint32", 4);
-    const v125_n = r.get("Uint8", 1);
-    if (v125_n > 56) throw new ProtoError("ERR_COUNT", "chunks");
-    const v124_chunks: number[] = [];
-    for (let i = 0; i < v125_n; i++) v124_chunks.push(r.get("Uint8", 1));
+    const v123_seq = r.get("Uint8", 1);
+    const v124_shotId = r.get("Uint32", 4);
+    const v126_n = r.get("Uint8", 1);
+    if (v126_n > 56) throw new ProtoError("ERR_COUNT", "chunks");
+    const v125_chunks: number[] = [];
+    for (let i = 0; i < v126_n; i++) v125_chunks.push(r.get("Uint8", 1));
     r.end();
-    return { seq: v122_seq, shotId: v123_shotId, chunks: v124_chunks };
+    return { seq: v123_seq, shotId: v124_shotId, chunks: v125_chunks };
   },
 } as const;
 
@@ -977,9 +988,9 @@ export const ReadCrashLog = {
   decode(buf: Uint8Array): ReadCrashLog {
     const r = new R(buf);
     if (r.get("Uint8", 1) !== 0x45) throw new ProtoError("ERR_ID");
-    const v126_seq = r.get("Uint8", 1);
+    const v127_seq = r.get("Uint8", 1);
     r.end();
-    return { seq: v126_seq };
+    return { seq: v127_seq };
   },
 } as const;
 
@@ -1000,9 +1011,9 @@ export const Reboot = {
   decode(buf: Uint8Array): Reboot {
     const r = new R(buf);
     if (r.get("Uint8", 1) !== 0x46) throw new ProtoError("ERR_ID");
-    const v127_seq = r.get("Uint8", 1);
+    const v128_seq = r.get("Uint8", 1);
     r.end();
-    return { seq: v127_seq };
+    return { seq: v128_seq };
   },
 } as const;
 

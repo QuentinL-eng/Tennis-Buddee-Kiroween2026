@@ -89,3 +89,36 @@ private func trace(rate: Float, hit: UInt32, stepG: Float, _ i: UInt32) -> Sampl
     #expect(CoreConfig.windowSamples == 448 && History.windowSamples == 448)
     #expect(Core.version == 0x000100)
 }
+
+// Clock fit (capture spec CAP-17, CAP-21): the same integer-only data and the same exact bits as core/tests/test_clock.c
+// and core/bindings/python/tests/test_clock.py.
+private func goldenClockPoints() -> [(uptimeMs: UInt32, hostNs: Int64)] {
+    var st: UInt32 = 12345
+    var u: UInt32 = 1000
+    var pts: [(uptimeMs: UInt32, hostNs: Int64)] = []
+    while u - 1000 < 300_000 {
+        st = st &* 1_664_525 &+ 1_013_904_223
+        let r16 = UInt64(st >> 16)
+        let q = (r16 * r16) >> 16
+        let q2 = (q * q) >> 16
+        pts.append((u, 5_000_000_000_000 + Int64(u) * 1_000_000 + Int64(u) * 37 + 4_000_000 + Int64(q2 * 458)))
+        u += 33
+    }
+    return pts
+}
+
+@Test func clockFitHasTheSameBitsAsCAndPython() throws {
+    let f = try Core.clockFit(points: goldenClockPoints())
+    #expect(f.refUptimeMs == 1000 && f.refHostNs == 5_001_004_038_680 && f.pointsUsed == 147 && f.status == .ok)
+    #expect(f.rate.bitPattern == 0x3ff0_0026_cc4d_27c2)
+    #expect(f.driftPpm.bitPattern == 0x4042_8017_225f_3fa4)
+    #expect(f.residualRmsS.bitPattern == 0x3ec8_9159_8000_0000)
+    #expect(f.hostNs(uptimeMs: 301_000) == 5_301_015_138_892)
+}
+
+@Test func clockFitRefusesShortAndJumpingData() {
+    let pts = goldenClockPoints()
+    #expect(throws: CoreError(code: "ERR_NOT_READY")) { try Core.clockFit(points: Array(pts.prefix(600))) }
+    let jumped = pts.enumerated().map { ($1.uptimeMs, $1.hostNs + ($0 > pts.count / 2 ? 80_000_000 : 0)) }
+    #expect(throws: CoreError(code: "ERR_NO_DATA")) { try Core.clockFit(points: jumped) }
+}

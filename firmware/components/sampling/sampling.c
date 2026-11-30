@@ -15,6 +15,11 @@ void sampling_init(sampling_t *s, ringbuf_t *ring, const rk_scales_t *scales)
     s->scales = *scales;
 }
 
+void sampling_set_extension(sampling_t *s, ext_store_t *store)
+{
+    s->ext = store;
+}
+
 uint32_t sampling_next_index(const sampling_t *s)
 {
     return s->index;
@@ -40,6 +45,7 @@ static void complete(sampling_t *s)
 {
     ring_sample_t r = { .index = s->index };
     rk_sample_from_raw(s->raw, &s->scales, &r.s); /* FW-4: the one place counts become SI */
+    if (s->ext != NULL) ext_store_push(s->ext, s->index, s->raw); /* exact counts: no float round trip */
     if (!ringbuf_push(s->ring, &r)) s->stats.ring_full++; /* the pipeline sees the index jump */
     s->stats.samples++;
     s->index++;

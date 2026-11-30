@@ -33,6 +33,7 @@ typedef struct {
     link_tx_t tx;
     bool connected;
     bool in_flight;
+    bool tx_blocked;           /* the last poll met a full transmit queue */
     backlog_entry_t rec;       /* the shot being delivered */
     uint8_t payload[BACKLOG_MAX_PAYLOAD];
     uint32_t len;
@@ -59,6 +60,11 @@ void link_sm_connected(link_sm_t *l, bool up, uint32_t now_ms);
 
 /* Send as much as the transmit queue accepts. Call often (and after every command). */
 void link_sm_poll(link_sm_t *l, uint32_t now_ms);
+
+/* True when the last poll left nothing waiting to go out: connected, the queue accepted everything, no chunk is
+ * re-requested, and the shot in flight (if any) is fully sent and only waits for its ack. Only then may lower-priority
+ * traffic (the raw extension, link_ext.h) use the link (CAP-41). */
+bool link_sm_drained(const link_sm_t *l);
 
 /* App commands. Return the protocol CommandResult. */
 tb_command_result_t link_sm_on_ack(link_sm_t *l, uint32_t shot_id);

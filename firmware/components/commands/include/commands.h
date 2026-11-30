@@ -1,8 +1,8 @@
 /* App -> racket commands on the control characteristic (FW-17..FW-20). Pure, host-tested; the link task calls
  * cmd_handle for every write and carries out what the result asks (send, reboot).
  * Every command gets exactly one CommandResponse with its seq. A message that is not a control command, or does
- * not decode, is answered with out_of_range and changes nothing. Raw debug mode is refused (invalid_state) until
- * the raw stream exists, rather than accepted and silently ignored. */
+ * not decode, is answered with out_of_range and changes nothing. SetMode takes production or raw_debug; any other value is
+ * refused. raw_debug adds the raw extension (link_ext.h); the mode is production at every boot. */
 #ifndef COMMANDS_H
 #define COMMANDS_H
 

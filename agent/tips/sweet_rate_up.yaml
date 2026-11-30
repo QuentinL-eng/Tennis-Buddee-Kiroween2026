@@ -1,0 +1,30 @@
+id: tip.sweet_rate_up
+title: Most hits in the middle
+strokes: [all, forehand, backhand, serve, volley]
+kind: praise
+priority: 2
+when:
+  - { stat: sweet_pct, op: ">=", value: 70 }
+cause: "Most shots meet the middle of the strings. Contact is solid."
+fix: "Keep the same easy swing and start adding pace."
+cue:
+  new: "Nice work. {sweet_pct} of your shots hit the middle of the strings. Keep the same easy swing."
+  club: "{sweet_pct} of your shots hit the sweet spot. Keep that rhythm and start adding pace."
+  pro: "Sweet-spot rate is {sweet_pct}. Start adding pace while holding that centring."
+coached:
+  new:
+    change: "Keep the same easy swing. Add pace a little at a time."
+    feel: "Contact in the middle of the strings should still feel solid."
+    check: "Watch that your hits stay in the middle as you swing faster."
+  club:
+    change: "Keep that rhythm and start adding pace gradually."
+    feel: "Centred contact should still feel solid at higher speed."
+    check: "Watch that your sweet-spot rate holds as you add pace."
+  pro:
+    change: "Add pace gradually while holding that centring."
+    feel: "Contact should stay quiet as speed rises."
+    check: "Watch the sweet-spot rate as you raise swing speed."
+drill_focus: sweet_spot
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

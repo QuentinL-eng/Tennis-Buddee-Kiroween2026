@@ -1,0 +1,213 @@
+{
+  "note": "Shared cases for the two diagnose evaluators (Swift and Python). Stat names are those in config.yaml. Both run against the whole library, drafts included.",
+  "cases": [
+    {
+      "name": "tip side only",
+      "stroke": "forehand",
+      "stats": {
+        "shots": 40,
+        "along_signed_cm": 2.0,
+        "sweet_pct": 60
+      },
+      "expect": [
+        "tip.hits_toward_tip"
+      ]
+    },
+    {
+      "name": "too few shots gives nothing",
+      "stroke": "forehand",
+      "stats": {
+        "shots": 10,
+        "along_signed_cm": 3.0,
+        "sweet_pct": 20
+      },
+      "expect": []
+    },
+    {
+      "name": "throat and low sweet rate, highest priority first",
+      "stroke": "backhand",
+      "stats": {
+        "shots": 50,
+        "along_signed_cm": -2.5,
+        "sweet_pct": 45
+      },
+      "expect": [
+        "tip.hits_toward_throat",
+        "tip.low_sweet_rate"
+      ]
+    },
+    {
+      "name": "serve uses the serve tip, not the groundstroke one",
+      "stroke": "serve",
+      "stats": {
+        "shots": 30,
+        "sweet_pct": 40
+      },
+      "expect": [
+        "tip.serve_off_middle"
+      ]
+    },
+    {
+      "name": "all strokes, low sweet rate",
+      "stroke": "all",
+      "stats": {
+        "shots": 80,
+        "along_signed_cm": 0.5,
+        "sweet_pct": 40
+      },
+      "expect": [
+        "tip.low_sweet_rate"
+      ]
+    },
+    {
+      "name": "progress tips",
+      "stroke": "all",
+      "stats": {
+        "shots": 80,
+        "sweet_pct": 75,
+        "ball_change_pct": 6
+      },
+      "expect": [
+        "tip.sweet_rate_up",
+        "tip.speed_up"
+      ]
+    },
+    {
+      "name": "spin tips only for forehand and backhand",
+      "stroke": "forehand",
+      "stats": {
+        "shots": 40,
+        "spin_rpm": 800,
+        "flat_pct": 80
+      },
+      "expect": [
+        "tip.low_spin",
+        "tip.mostly_flat"
+      ]
+    },
+    {
+      "name": "no spin tips for the volley",
+      "stroke": "volley",
+      "stats": {
+        "shots": 40,
+        "spin_rpm": 800,
+        "flat_pct": 80
+      },
+      "expect": []
+    },
+    {
+      "name": "nothing stands out",
+      "stroke": "forehand",
+      "stats": {
+        "shots": 40,
+        "sweet_pct": 55,
+        "along_signed_cm": 0.3,
+        "across_abs_cm": 0.5,
+        "spin_rpm": 1500,
+        "flat_pct": 40,
+        "fade_pct": 0,
+        "ball_change_pct": 1,
+        "spread_pct": 10
+      },
+      "expect": []
+    },
+    {
+      "name": "fade and slower ball",
+      "stroke": "all",
+      "stats": {
+        "shots": 90,
+        "fade_pct": 8,
+        "ball_change_pct": -7
+      },
+      "expect": [
+        "tip.late_fade",
+        "tip.speed_down"
+      ]
+    },
+    {
+      "name": "edges: tip rule is >=, sweet rule is <",
+      "stroke": "forehand",
+      "stats": {
+        "shots": 20,
+        "along_signed_cm": 1.5,
+        "sweet_pct": 50
+      },
+      "expect": [
+        "tip.hits_toward_tip"
+      ]
+    },
+    {
+      "name": "a missing stat never matches",
+      "stroke": "forehand",
+      "stats": {
+        "shots": 30
+      },
+      "expect": []
+    },
+    {
+      "name": "side drift plus good sweet rate",
+      "stroke": "forehand",
+      "stats": {
+        "shots": 60,
+        "across_abs_cm": 2.0,
+        "along_signed_cm": 0.0,
+        "sweet_pct": 80
+      },
+      "expect": [
+        "tip.hits_off_side",
+        "tip.sweet_rate_up"
+      ]
+    },
+    {
+      "name": "uneven speed",
+      "stroke": "backhand",
+      "stats": {
+        "shots": 60,
+        "spread_pct": 25,
+        "sweet_pct": 60
+      },
+      "expect": [
+        "tip.uneven_speed"
+      ]
+    },
+    {
+      "name": "the bigger gap wins over the higher fixed priority",
+      "stroke": "forehand",
+      "stats": {
+        "shots": 50,
+        "along_signed_cm": 1.6,
+        "sweet_pct": 20
+      },
+      "expect": [
+        "tip.low_sweet_rate",
+        "tip.hits_toward_tip"
+      ]
+    },
+    {
+      "name": "an issue comes before praise even with a smaller gap",
+      "stroke": "forehand",
+      "stats": {
+        "shots": 50,
+        "along_signed_cm": 1.6,
+        "sweet_pct": 90
+      },
+      "expect": [
+        "tip.hits_toward_tip",
+        "tip.sweet_rate_up"
+      ]
+    },
+    {
+      "name": "equal gaps fall back to the fixed priority",
+      "stroke": "forehand",
+      "stats": {
+        "shots": 50,
+        "along_signed_cm": 2.5,
+        "across_abs_cm": 2.5
+      },
+      "expect": [
+        "tip.hits_toward_tip",
+        "tip.hits_off_side"
+      ]
+    }
+  ]
+}

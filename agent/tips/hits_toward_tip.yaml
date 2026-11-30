@@ -1,0 +1,41 @@
+id: tip.hits_toward_tip
+title: Hits land toward the tip
+strokes: [all, forehand, backhand, volley]
+kind: issue
+priority: 10
+when:
+  - { stat: along_signed_cm, op: ">=", value: 1.5 }
+cause: "The ball meets the racket too far from the body or the player is late, so the arm reaches and contact moves toward the tip."
+fix: "Move the feet so the ball arrives closer to the body and start the racket back earlier."
+cue:
+  new: "Your shots hit {along_cm} too far toward the top of the racket. Take a small step so the ball comes closer to you before you swing."
+  club: "Contact is {along_cm} toward the tip. Get your feet set earlier so the ball comes closer to your body."
+  pro: "Contact averages {along_cm} toward the tip. Check spacing and preparation, you are likely reaching."
+target:
+  stat: along_signed_cm
+  goal: 0.5
+  unit: cm
+  provenance: assumed
+  noun: { new: "how far your hits are from the middle", club: "your contact offset", pro: "the contact offset" }
+  cue:
+    new: "Aim to move your hits {target_change} closer to the middle of the strings."
+    club: "Target: bring your contact {target_change} closer to the middle."
+    pro: "Target: cut the contact offset by {target_change}."
+measure: { metric: along_abs, best: "shots near the middle", worst: "shots far from the middle" }
+coached:
+  new:
+    change: "Move your feet toward the ball so you do not stretch your arm to reach it."
+    feel: "Your arm should feel bent and relaxed when you hit."
+    check: "Watch your hit spot on your next shots. It should move toward the middle."
+  club:
+    change: "Get your feet set earlier and step toward the ball so contact comes closer to your body."
+    feel: "At contact your elbow should stay soft and slightly bent, not stretched."
+    check: "Watch your hit spot on your next shots. It should move toward the middle."
+  pro:
+    change: "Start the unit turn earlier and use small adjustment steps so contact is not at full reach."
+    feel: "Contact should feel just in front of the body with the arm still bent."
+    check: "Track the along-racket offset on your next shots. It should converge on the sweet spot."
+drill_focus: contact_height
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

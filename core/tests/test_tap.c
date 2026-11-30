@@ -102,9 +102,10 @@ static void test_four_taps_are_refused_whole_not_cut_to_a_triple(void)
 static void test_small_jolts_and_slow_drift_are_not_taps(void)
 {
     rest(2000);
-    tap(300.0f); rest(600); /* under the 400 mg trigger */
+    tap(0.75f * (float)RK_TAP_TRIGGER_MG); rest(600); /* under the trigger */
     TEST_ASSERT_EQUAL_INT(0, gestures);
     for (int i = 0; i < 3000; i++) step((float)i * 0.1f, 0.0f); /* posture drifts by 300 mg over 3 s */
+    for (int i = 3000; i > 0; i--) step((float)i * 0.1f, 0.0f); /* and back */
     rest(600);
     TEST_ASSERT_EQUAL_INT(0, gestures);
 }

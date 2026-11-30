@@ -1,0 +1,125 @@
+# Coach tool schemas: the single source (requirement CO-3). `make agent-tools` generates
+#   agent/generated/swift/AgentTools/AgentTools.swift   (apple/AgentKit and the app)
+#   agent/generated/python/tb_agent_tools.py            (eval harness)
+# and `make agent-tools-check` fails if they are stale.
+#
+# Arguments are strings from closed lists: the model picks words, never numbers (principle 9, CO-2).
+# `facts` are what a tool's result offers the model, each with what it means. Numbers reach the model only as
+# `{name}` placeholders that code fills in; `about` tells the model what the placeholder stands for.
+
+version: 1
+
+model:
+  # ADR 0011. The coach downloads this file once (CO-7) and checks its SHA-256 before loading it.
+  name: LFM2.5-1.2B-Instruct (QAD Q4_0)
+  repo: LiquidAI/LFM2.5-1.2B-Instruct-GGUF
+  file: LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf
+  url: https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/main/LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf
+  bytes: 695755488
+  sha256: bb741ebb106d543e9de114b843a3d3d73d51c74b5801e69da2abde821a0cb3e1
+  license: LFM Open License v1.0
+  temperature: 0.1
+  top_k: 50
+  repeat_penalty: 1.05
+  context: 4096
+
+enums:
+  stroke: [all, forehand, backhand, serve, volley]
+  period: [week, month]
+  focus: [sweet_spot, contact_height, late_fade, topspin, slice, serve, consistency]
+
+tools:
+  - name: stroke_lab
+    description: Facts about one stroke over the last month - where it hits the strings, sweet spot rate, ball speed, spin, and whether swing speed fades late. Use for "how is my forehand", "where do I hit the strings", "am I hitting the sweet spot". Never use it for drills.
+    args:
+      - { name: stroke, type: stroke, description: "Which stroke; all for every stroke" }
+    facts:
+      - { name: shots, about: "number of shots" }
+      - { name: sweet_pct, about: "share of shots on the sweet spot" }
+      - { name: along_cm, about: "how far from the sweet spot the average hit is, along the racket" }
+      - { name: along_dir, about: "which way along the racket: toward the tip or the throat" }
+      - { name: across_cm, about: "how far from the centre line the average hit is" }
+      - { name: across_dir, about: "which side of centre" }
+      - { name: ball_speed, about: "average ball speed" }
+      - { name: spin_rpm, about: "average ball spin" }
+      - { name: top_spin_type, about: "the most common spin type" }
+      - { name: fade_pct, about: "how much swing speed drops late in a session" }
+      - { name: fade_after_shot, about: "the shot number after which swing speed drops" }
+
+  - name: last_shot
+    description: Facts about the single most recent shot - stroke, spin type, ball speed and where it hit the strings. Use for "my last shot", "that hit", "latest shot".
+    args: []
+    facts:
+      - { name: stroke, about: "the stroke" }
+      - { name: spin_type, about: "the spin type" }
+      - { name: ball_speed, about: "the ball speed" }
+      - { name: along_cm, about: "how far from the sweet spot it hit, along the racket" }
+      - { name: along_dir, about: "toward the tip or the throat" }
+      - { name: across_cm, about: "how far from the centre line it hit" }
+      - { name: across_dir, about: "which side of centre" }
+
+  - name: session_summary
+    description: A summary of the most recent practice session - shots, time, swing and ball speed, most used stroke. Use for "how was my session", "sum up today", "how did practice go".
+    args: []
+    facts:
+      - { name: title, about: "the session name" }
+      - { name: shots, about: "number of shots in the session" }
+      - { name: minutes, about: "how long the session lasted" }
+      - { name: swing_speed, about: "average racket swing speed" }
+      - { name: ball_speed, about: "average ball speed" }
+      - { name: top_stroke, about: "the stroke hit most" }
+
+  - name: compare_periods
+    description: Compares a stroke this week or month with the week or month before. Use for "am I getting better", "did I improve", "how does this week compare".
+    args:
+      - { name: stroke, type: stroke, description: "Which stroke; all for every stroke" }
+      - { name: period, type: period, description: "week or month" }
+    facts:
+      - { name: period, about: "this week or this month" }
+      - { name: direction, about: "better, worse or about the same, by ball speed" }
+      - { name: ball_speed, about: "average ball speed this period" }
+      - { name: ball_change, about: "change in ball speed from the period before" }
+      - { name: spin_rpm, about: "average spin this period" }
+      - { name: spin_change, about: "change in spin from the period before" }
+      - { name: sweet_pct, about: "share of shots on the sweet spot this period" }
+
+  - name: diagnose
+    description: Finds what to work on for one stroke and returns one vetted piece of advice. Use for "what should I work on", "what am I doing wrong", "how do I improve", "any tips", "why do I miss the middle". Never use it when the player asks for a drill.
+    args:
+      - { name: stroke, type: stroke, description: "Which stroke; all for every stroke" }
+    facts:
+      - { name: advice, about: "the main issue, from the tip library; say it in your own words and keep every {placeholder} exactly as written" }
+      - { name: target, about: "the exact change to aim for; keep every {placeholder} exactly as written" }
+      - { name: measured, about: "what the racket measured when the best and worst shots are compared; only say this as 'your data shows', keep every {placeholder}" }
+      - { name: steps, about: "the coached steps to try; give them as 'try this', do not add or change steps, keep every {placeholder}" }
+      - { name: progress, about: "how this has moved since the last check; keep every {placeholder} exactly as written" }
+      - { name: shots, about: "number of shots looked at" }
+      - { name: sweet_pct, about: "share of shots on the sweet spot" }
+      - { name: along_cm, about: "how far from the sweet spot the average hit is, along the racket" }
+      - { name: along_dir, about: "toward the tip or the throat" }
+      - { name: across_cm, about: "how far from the centre line the average hit is" }
+      - { name: across_dir, about: "which side of centre" }
+      - { name: spin_rpm, about: "average ball spin" }
+      - { name: flat_pct, about: "share of shots with no spin" }
+      - { name: fade_pct, about: "how much swing speed drops late in a session" }
+      - { name: fade_after_shot, about: "the shot number after which swing speed drops" }
+      - { name: ball_change, about: "how much the average ball speed moved from the period before" }
+      - { name: spread_pct, about: "how much ball speed varies from shot to shot" }
+      - { name: target_change, about: "how much to change to reach the target" }
+      - { name: target_goal, about: "the goal value to reach" }
+      - { name: gap1_by, about: "the size of the first gap between best and worst shots" }
+      - { name: gap2_by, about: "the size of the second gap between best and worst shots" }
+      - { name: prev_value, about: "the value at the last check" }
+      - { name: now_value, about: "the value now" }
+
+  - name: make_drill
+    description: Makes a practice drill. Use whenever the player asks for a drill, practice, exercise or plan, even if they also describe a problem. Pick the focus that matches the problem.
+    args:
+      - { name: focus, type: focus, description: "sweet_spot: hit the middle; contact_height: hits near the tip or throat; late_fade: tired late in sessions; topspin; slice; serve; consistency" }
+      - { name: stroke, type: stroke, description: "Which stroke to practise; all if not said" }
+    facts:
+      - { name: drill_title, about: "the drill's name" }
+      - { name: reps, about: "hits per set" }
+      - { name: sets, about: "number of sets" }
+      - { name: rest_s, about: "rest between sets" }
+      - { name: target, about: "the goal of the drill" }

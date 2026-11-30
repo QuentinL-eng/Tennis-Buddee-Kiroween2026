@@ -1,0 +1,41 @@
+id: tip.low_sweet_rate
+title: Few hits in the middle
+strokes: [all, forehand, backhand, volley]
+kind: issue
+priority: 9
+when:
+  - { stat: sweet_pct, op: "<", value: 50 }
+cause: "Fewer than half the shots meet the middle of the strings, usually from rushing or swinging too big."
+fix: "Use shorter, slower swings to find the middle, then add speed."
+cue:
+  new: "Only {sweet_pct} of your shots hit the middle of the strings. Swing slower and watch the ball until you hit it."
+  club: "Only {sweet_pct} of your shots reach the sweet spot. Slow the swing down and groove contact first, then add speed."
+  pro: "Sweet-spot rate is {sweet_pct}. Reduce swing speed until contact is centred, then rebuild pace."
+target:
+  stat: sweet_pct
+  goal: 60
+  unit: percent
+  provenance: assumed
+  noun: { new: "the share of shots in the middle of the strings", club: "your sweet-spot rate", pro: "the sweet-spot rate" }
+  cue:
+    new: "Aim for {target_goal} of your shots in the middle of the strings."
+    club: "Target: reach {target_goal} sweet-spot hits."
+    pro: "Target: raise the sweet-spot rate to {target_goal}."
+measure: { metric: distance, best: "shots near the middle", worst: "shots far from the middle" }
+coached:
+  new:
+    change: "Swing slower and smoother. Keep your eyes on the ball until you hit it."
+    feel: "A smooth swing should feel easy and not hurried."
+    check: "Your middle-of-the-strings rate in the app should rise over your next shots."
+  club:
+    change: "Slow your swing down and groove contact first. Add speed only when the middle feels easy."
+    feel: "Contact in the middle of the strings should feel solid and quiet in your hand."
+    check: "Your sweet-spot rate in the app should rise over your next shots."
+  pro:
+    change: "Reduce swing speed until contact is centred, then rebuild pace in small increments."
+    feel: "Centred contact should feel dead and vibration-free."
+    check: "Watch the sweet-spot rate over the next shots as you add pace back."
+drill_focus: sweet_spot
+provenance: assumed
+reviewed_by: null
+reviewed_on: null

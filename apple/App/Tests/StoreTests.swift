@@ -61,14 +61,59 @@ import Testing
         s.players.add(name: "Quentin Lynch", rightHanded: true)
         #expect(s.players.active?.firstName == "Quentin")
         s.match.start(opponent: "Sam", bestOf: 1)
-        for _ in 0..<24 { s.match.tap(1) }  // 6 games to love
+        var t = Date()
+        for _ in 0..<24 {  // 6 games to love, one double tap on the face per point, spaced past the score hold
+            t += TapScoring.holdAfterScore + 1
+            s.match.tap(RacketTap(count: 2, side: .face, uptimeMs: nil), at: t)
+        }
         #expect(s.match.score?.winner == .me)
-        s.match.tap(3)  // undo
+        s.match.undo()
         #expect(s.match.score?.winner == nil)
         s.match.point(.me)
         s.match.end()
         #expect(s.match.history.first?.won == true)
         #expect(s.match.history.first?.sets == "6-0")
+    }
+
+    @Test func tapsAreGuardedAgainstAccidents() throws {
+        let s = try makeStores()
+        s.match.start(opponent: "Sam", bestOf: 3, mode: .count)
+        func tap(_ n: Int, _ side: RacketTap.Side, ms: UInt32, at t: Date) {
+            s.match.tap(RacketTap(count: n, side: side, uptimeMs: ms), at: t)
+        }
+        let t = Date()
+        tap(1, .face, ms: 1_000, at: t)  // single tap never scores
+        tap(3, .face, ms: 1_000, at: t)  // nor a triple
+        tap(2, .unknown, ms: 1_000, at: t)  // nor an unclear side
+        #expect(s.match.count?.pointsPlayed == 0)
+        tap(2, .edge, ms: 1_000, at: t)  // edge = their point
+        #expect(s.match.count?.them == 1)
+        tap(2, .face, ms: 2_000, at: t + 1)  // same gesture read again: ignored
+        #expect(s.match.count?.me == 0)
+        s.match.noteHit(.uptimeMs(20_000), at: t + 10)
+        tap(2, .face, ms: 22_000, at: t + 12)  // rally still on
+        #expect(s.match.count?.me == 0)
+        tap(2, .face, ms: 30_000, at: t + 20)  // face = my point
+        #expect(s.match.count?.me == 1)
+    }
+
+    @Test func aTapFollowedByAHitIsTakenBack() throws {
+        let s = try makeStores()
+        s.match.start(opponent: "Sam", bestOf: 3, mode: .count)
+        let t = Date()
+        s.match.tap(RacketTap(count: 2, side: .face, uptimeMs: 50_000), at: t)
+        #expect(s.match.count?.me == 1)
+        // the hit 2.5 s after the tap on the racket clock reaches the phone later still: the point is undone
+        s.match.noteHit(.uptimeMs(52_500), at: t + 4)
+        #expect(s.match.count?.me == 0)
+
+        s.match.tap(RacketTap(count: 2, side: .edge, uptimeMs: 80_000), at: t + 30)
+        s.match.noteHit(.uptimeMs(83_500), at: t + 34)  // 3.5 s later: a new rally, the point stands
+        #expect(s.match.count?.them == 1)
+
+        s.match.tap(RacketTap(count: 2, side: .face, uptimeMs: nil), at: t + 60)
+        s.match.noteHit(.wallClock(t + 61), at: t + 62)  // wall-clock stamped hit 1 s after: undone
+        #expect(s.match.count?.me == 0)
     }
 
     @Test func homeButtonsRoute() throws {
