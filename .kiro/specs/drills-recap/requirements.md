@@ -7,7 +7,7 @@ Goal: finish what the coach drills (CO-8) start, and give a player something to 
 ## Drill result
 **DR-1 Result**
 WHEN a drill ends, THE APP SHALL show one of: passed, not passed, or "no data". Passed means the counted hits
-reached the target. "No data" means the drill counts sweet-spot hits and no shot of the session had sweet-spot
+reached the target. "No data" means the drill counts sweet-spot hits and no shot of the drill's stroke had sweet-spot
 data (`isSweet == nil`); the app SHALL NOT report that as a failure.
 
 **DR-2 Player target**
