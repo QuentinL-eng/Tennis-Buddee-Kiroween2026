@@ -1,3 +1,4 @@
+import AgentKit
 import SwiftUI
 
 @main
@@ -35,8 +36,22 @@ struct TennisBuddeeApp: App {
             s.racket.connect()
             s.startWatchLink()
             if !uiTest { s.startLiveActivity() }
+            if uiTest { Self.startTestDrill(s) }
         } catch {
             startupError = "\(error)"
         }
+    }
+
+    /// UI tests only: start a drill at launch so the Live drill card can be reached without the coach model.
+    /// `-uitest-drill`: steady forehands, target 3. `-uitest-drill-sweet`: sweet-spot forehands, the drill's own target.
+    private static func startTestDrill(_ s: AppStores) {
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-uitest-drill") {
+            s.settings.setDrillTarget(3)
+            s.session.startDrill(DrillLibrary.drill(focus: .consistency, stroke: .forehand), simulated: true, countdown: 25)
+        } else if args.contains("-uitest-drill-sweet") {
+            s.session.startDrill(DrillLibrary.drill(focus: .sweetSpot, stroke: .forehand), simulated: true, countdown: 1)
+        } else { return }
+        s.router.tab = .live
     }
 }

@@ -178,4 +178,61 @@ final class TapEverythingTests: XCTestCase {
         reset.tap()
         XCTAssertTrue(app.staticTexts["Each drill's own target"].waitForExistence(timeout: 3))
     }
+    // MARK: Drills (DR-1, DR-3). The app starts a drill itself under -uitest-drill, so no coach model is needed.
+    func relaunch(with flag: String) {
+        app.terminate()
+        app.launchArguments = ["-uitest", flag]
+        app.launch()
+    }
+    /// Saves a screenshot to the test report and to /tmp/drill-shots so it can be looked at.
+    func snap(_ name: String) {
+        let shot = XCUIScreen.main.screenshot()
+        let a = XCTAttachment(screenshot: shot)
+        a.name = name
+        a.lifetime = .keepAlways
+        add(a)
+        try? FileManager.default.createDirectory(atPath: "/tmp/drill-shots", withIntermediateDirectories: true)
+        try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/drill-shots/\(name).png"))
+    }
+    func swingAndWait(_ countText: String) {
+        app.buttons["live.simulateSwing"].tap()
+        XCTAssertTrue(app.staticTexts[countText].waitForExistence(timeout: 10), "expected \(countText)")
+    }
+    func testDrillCountdownProgressAndPassedResult() {
+        relaunch(with: "-uitest-drill")
+        let countdown = app.staticTexts["live.drillCountdown"]
+        XCTAssertTrue(countdown.waitForExistence(timeout: 30))
+        snap("1-countdown")
+        app.buttons["live.simulateSwing"].tap()  // during the countdown: saved, not counted
+        XCTAssertTrue(app.staticTexts["live.drillCountdown"].exists)
+        let progress = app.staticTexts["live.drillProgress"]
+        XCTAssertTrue(progress.waitForExistence(timeout: 40))
+        XCTAssertEqual(progress.label, "0 of 3")
+        snap("2-active")
+        swingAndWait("1 of 3")
+        swingAndWait("2 of 3")
+        snap("3-two-hits")
+        app.buttons["live.simulateSwing"].tap()
+        XCTAssertTrue(app.staticTexts["Passed: 3 of 3"].waitForExistence(timeout: 10))
+        snap("4-done")
+        app.buttons["live.endDrill"].tap()
+        let result = app.staticTexts["live.drillResult"]
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        XCTAssertEqual(result.label, "Passed: 3 of 3")
+        XCTAssertTrue(app.staticTexts["Your own target."].exists)
+        snap("5-result")
+        app.buttons["live.drillResultDone"].tap()
+        XCTAssertFalse(app.staticTexts["live.drillResult"].exists)
+    }
+    func testSweetSpotDrillWithNoAudioIsNoDataNotAFail() {
+        relaunch(with: "-uitest-drill-sweet")
+        XCTAssertTrue(app.staticTexts["live.drillProgress"].waitForExistence(timeout: 30))
+        app.buttons["live.simulateSwing"].tap()
+        XCTAssertTrue(app.staticTexts["Last shot"].waitForExistence(timeout: 10))
+        app.buttons["live.endDrill"].tap()
+        let result = app.staticTexts["live.drillResult"]
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        XCTAssertEqual(result.label, "No sweet-spot data")
+        snap("6-no-data")
+    }
 }
