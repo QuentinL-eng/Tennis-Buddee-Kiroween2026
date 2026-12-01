@@ -235,4 +235,23 @@ final class TapEverythingTests: XCTestCase {
         XCTAssertEqual(result.label, "No sweet-spot data")
         snap("6-no-data")
     }
+    /// DR-6: nothing shows with no sessions; after one saved session the bests appear.
+    func testPersonalBestsAppearAfterASession() {
+        XCTAssertTrue(app.tabBars.buttons["Insights"].waitForExistence(timeout: 30))
+        tab("Insights")
+        XCTAssertTrue(app.buttons["insights.askCoach"].waitForExistence(timeout: 5))
+        XCTAssertFalse(title("Personal bests").exists)
+        tab("Live")
+        app.buttons["live.start"].tap()
+        app.buttons["live.simulateSwing"].tap()
+        XCTAssertTrue(app.staticTexts["Last shot"].waitForExistence(timeout: 10))
+        app.buttons["live.stop"].tap()
+        tab("Insights")
+        XCTAssertTrue(title("Personal bests").waitForExistence(timeout: 10))
+        XCTAssertTrue(any(containing: "Current streak").exists)
+        XCTAssertTrue(any(containing: "1 day").exists)
+        app.swipeUp()
+        app.swipeUp()
+        snap("7-personal-bests")
+    }
 }

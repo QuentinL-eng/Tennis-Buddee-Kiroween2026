@@ -30,9 +30,11 @@ account. A field with no data SHALL be left off the card, not shown as 0.
 
 ## Personal bests
 **DR-6 Bests**
-THE APP SHALL show, from stored sessions only: the longest session, the best sweet-spot rate (sessions with
-sweet-spot data only), and the current and longest streak of days with a session. With no sessions it SHALL show
-nothing.
+THE APP SHALL show on Insights, from stored sessions only: the longest session, the best sweet-spot rate, and the
+current and longest streak of days with a session. A session counts for the best rate only with at least
+`PersonalBests.minJudgedShots` (10, assumed) sweet-spot verdicts, so one lucky hit is not a record. Simulated-racket
+and real-racket sessions SHALL NOT be mixed: the bests match the racket mode in use, and say "Simulated racket" when
+they come from it. Session length is start to end (paused time is not stored). With no sessions it SHALL show nothing.
 
 ## Out of scope here
 Leaderboards, accounts, Supabase, Watch drill screen (follow-up), any number written by the language model.

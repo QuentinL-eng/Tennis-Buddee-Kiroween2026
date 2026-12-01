@@ -70,3 +70,22 @@ import Testing
         #expect(a.drillTarget == nil && SettingsStore(defaults: defaults).drillTarget == nil)
     }
 }
+
+/// DR-6 through the store: simulated and real sessions are kept apart.
+@MainActor @Suite struct BestsStoreTests {
+    @Test func simulatedSessionsOnlyCountInSimulatedMode() async throws {
+        let s = try AppStores(inMemory: true, defaults: UserDefaults(suiteName: "test-\(UUID())")!)
+        s.bests.reload(simulated: true)
+        #expect(s.bests.bests.isEmpty)
+        s.racket.connect()
+        for _ in 0..<300 where !s.racket.isConnected { try await Task.sleep(for: .milliseconds(10)) }
+        s.session.start(simulated: true)
+        s.racket.simulateSwing()
+        for _ in 0..<1500 where s.session.liveShots.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        s.session.stop()
+        s.bests.reload(simulated: true)
+        #expect(s.bests.simulated && s.bests.bests.longestStreak == 1 && s.bests.bests.currentStreak == 1)
+        s.bests.reload(simulated: false)
+        #expect(!s.bests.simulated && s.bests.bests.isEmpty)
+    }
+}

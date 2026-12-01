@@ -14,6 +14,7 @@ final class AppStores {
     let match: MatchStore
     let players: PlayerStore
     let insights: InsightsStore
+    let bests: BestsStore
     let tools: ToolsStore
     let coach: CoachStore
     let router = Router()
@@ -35,6 +36,7 @@ final class AppStores {
         match = MatchStore(persistence: persistence, settings: settings, speech: speech)
         players = PlayerStore(persistence: persistence, settings: settings)
         insights = InsightsStore(persistence: persistence)
+        bests = BestsStore(persistence: persistence)
         tools = ToolsStore(racket: racket, settings: settings, players: players)
         coach = CoachStore(tools: CoachTools(insights: insights, history: history, settings: settings, tipLog: persistence),
                            settings: settings)
@@ -73,6 +75,7 @@ final class AppStores {
     func refreshDerived() {
         history.reload()
         insights.reload()
+        bests.reload(simulated: settings.useSimulatedRacket)
     }
 }
 

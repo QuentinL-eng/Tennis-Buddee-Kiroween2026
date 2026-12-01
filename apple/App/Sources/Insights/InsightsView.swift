@@ -25,6 +25,7 @@ struct InsightsView: View {
                     AdviceCard(advice: advice) { stores.router.askCoach($0) }
                 }
             }
+            if !stores.bests.bests.isEmpty { personalBests.padding(.top, 12) }
             SectionHeading(title: "Sessions", linkTitle: "See all") {
                 stores.router.tab = .home
                 stores.router.homePath = [.history]
@@ -32,7 +33,35 @@ struct InsightsView: View {
             .accessibilityIdentifier("insights.sessions")
         }
         .safeAreaInset(edge: .bottom) { askBar }
-        .onAppear { stores.insights.reload() }
+        .onAppear {
+            stores.insights.reload()
+            stores.bests.reload(simulated: stores.settings.useSimulatedRacket)
+        }
+    }
+
+    /// Longest session, best sweet-spot rate and streaks (DR-6). Only shown when there is something to show.
+    private var personalBests: some View {
+        let b = stores.bests.bests
+        return VStack(alignment: .leading, spacing: 0) {
+            SectionTitle("Personal bests", trailing: stores.bests.simulated ? "Simulated racket" : nil)
+            Card(padding: 16) {
+                if let l = b.longestSession {
+                    InfoRow("Longest session", Duration.seconds(l.seconds).formatted(.units(allowed: [.hours, .minutes, .seconds],
+                                                                                      width: .abbreviated)))
+                        .accessibilityIdentifier("bests.longest")
+                }
+                if let s = b.bestSweetRate {
+                    InfoRow("Best sweet-spot rate", "\(Int((s.rate * 100).rounded()))%")
+                        .accessibilityIdentifier("bests.sweet")
+                }
+                if b.longestStreak > 0 {
+                    InfoRow("Current streak", b.currentStreak == 1 ? "1 day" : "\(b.currentStreak) days")
+                        .accessibilityIdentifier("bests.currentStreak")
+                    InfoRow("Longest streak", b.longestStreak == 1 ? "1 day" : "\(b.longestStreak) days")
+                        .accessibilityIdentifier("bests.longestStreak")
+                }
+            }
+        }
     }
 
     /// "Ask coach about your backhand" (CO-6), above the tab bar.
