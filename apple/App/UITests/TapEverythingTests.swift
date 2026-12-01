@@ -254,4 +254,20 @@ final class TapEverythingTests: XCTestCase {
         app.swipeUp()
         snap("7-personal-bests")
     }
+    /// DR-5: finishing a session offers a recap image with a share button; Dismiss removes it.
+    func testRecapCardAfterFinishingASession() {
+        XCTAssertTrue(app.tabBars.buttons["Live"].waitForExistence(timeout: 30))
+        tab("Live")
+        app.buttons["live.start"].tap()
+        app.buttons["live.simulateSwing"].tap()
+        XCTAssertTrue(app.staticTexts["Last shot"].waitForExistence(timeout: 10))
+        app.buttons["live.stop"].tap()
+        let image = app.descendants(matching: .any)["live.recapImage"]
+        let found = image.waitForExistence(timeout: 20)
+        snap("8-recap-card")
+        XCTAssertTrue(found)
+        XCTAssertTrue(app.buttons["live.recapShare"].exists)
+        app.buttons["live.recapDismiss"].tap()
+        XCTAssertFalse(app.descendants(matching: .any)["live.recapImage"].exists)
+    }
 }

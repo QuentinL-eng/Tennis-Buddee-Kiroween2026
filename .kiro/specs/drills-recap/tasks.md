@@ -10,6 +10,6 @@ Commands: `make app-test`, `make app-uitest`, `make deps-check`. Each task ships
 - [x] 4. `PersonalBests` over stored sessions. _DR-6._ Test: in-memory store: none gives nothing; longest session;
       best rate ignores sessions without sweet-spot data; streak across a gap day and a midnight boundary.
 - [x] 5. Bests UI on Home or Insights. _DR-6._ Test: UI test; empty state shows nothing.
-- [ ] 6. Recap card image + share sheet after Finish. _DR-5._ Test: render test checks the card has hits and
+- [x] 6. Recap card image + share sheet after Finish. _DR-5._ Test: render test checks the card has hits and
       duration, omits missing fields, and does not fail with zero hits.
 - [ ] 7. Watch drill countdown (follow-up, after 1 to 6 are merged).

@@ -48,6 +48,7 @@ final class SessionStore {
         pausedAt = nil
         pausedTotal = 0
         lastEnded = nil
+        lastRecap = nil
         liveShots = []
     }
 
@@ -94,11 +95,16 @@ final class SessionStore {
         let sweetRate: Double?
     }
     private(set) var lastEnded: Ended?
+    /// The finished session's recap card data (DR-5), kept until dismissed or the next session starts.
+    private(set) var lastRecap: SessionRecap?
+    func dismissRecap() { lastRecap = nil }
 
     func stop() {
         guard let id = activeId, let s = persistence.session(id) else { activeId = nil; return }
         lastEnded = Ended(duration: elapsed(), swings: liveShots.count,
                           topBallSpeed: liveShots.filter(\.analysed).map(\.ballSpeed).max(), sweetRate: sweetSpotRate)
+        lastRecap = liveShots.isEmpty ? nil
+            : SessionRecap.make(sessionId: id, title: s.title, date: s.startedAt, durationSeconds: elapsed(), shots: liveShots)
         pausedAt = nil
         pausedTotal = 0
         s.endedAt = Date()

@@ -25,7 +25,7 @@ the rest early.
 ## Recap card
 **DR-5 Recap image**
 WHEN a session finishes, THE APP SHALL offer a recap image with hit count, duration (paused time excluded) and the
-swing-film still of the best-scoring hit, shared through the system share sheet. It SHALL work offline with no
+swing-film still of the fastest analysed swing (there is no per-hit score), shared through the system share sheet. It SHALL work offline with no
 account. A field with no data SHALL be left off the card, not shown as 0.
 
 ## Personal bests

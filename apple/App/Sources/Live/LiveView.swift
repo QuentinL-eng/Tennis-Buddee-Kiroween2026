@@ -5,6 +5,7 @@ import SwiftUI
 struct LiveView: View {
     let stores: AppStores
     @State private var reference = Orientation()
+    @State private var recapImage: CGImage?
 
     private var session: SessionStore { stores.session }
     private var racket: RacketStore { stores.racket }
@@ -16,6 +17,7 @@ struct LiveView: View {
             if let run = session.drillRun { drillCard(run).padding(.top, 14) }
             if let finished = session.finishedDrill { drillResultCard(finished).padding(.top, 14) }
             sessionButton.padding(.top, 14)
+            if let recap = session.lastRecap, !session.isRecording { recapCard(recap).padding(.top, 14) }
             stats.padding(.top, 10)
             if let last = session.lastShot {
                 SectionTitle("Last shot")
@@ -130,6 +132,44 @@ struct LiveView: View {
                 .buttonStyle(.plain).font(Theme.Fonts.link).foregroundStyle(Theme.Palette.limeDeep).padding(.top, 8)
                 .accessibilityIdentifier("live.drillResultDone")
         }
+    }
+    /// The finished session as a picture to share (DR-5).
+    private func recapCard(_ recap: SessionRecap) -> some View {
+        Card(padding: 16) {
+            HStack {
+                Text("SESSION RECAP").font(Theme.Fonts.eyebrow).tracking(1.4).foregroundStyle(Theme.Palette.inkMuted)
+                Spacer()
+                Button("Dismiss") { session.dismissRecap() }
+                    .buttonStyle(.plain).font(Theme.Fonts.link).foregroundStyle(Theme.Palette.limeDeep)
+                    .accessibilityIdentifier("live.recapDismiss")
+            }
+            if let image = recapImage {
+                Image(decorative: image, scale: 3).resizable().scaledToFit()
+                    .frame(maxWidth: .infinity).padding(.top, 8)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityElement()
+                    .accessibilityLabel("Session recap card, \(recap.hits) hits")
+                    .accessibilityIdentifier("live.recapImage")
+                ShareLink(item: Image(decorative: image, scale: 3),
+                          preview: SharePreview(recap.title, image: Image(decorative: image, scale: 3))) {
+                    Label("Share recap", systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(LimeButtonStyle())
+                .padding(.top, 10)
+                .accessibilityIdentifier("live.recapShare")
+            } else {
+                ProgressView().frame(maxWidth: .infinity).padding(.vertical, 20)
+            }
+        }
+        .task(id: recap.id) { recapImage = nil; recapImage = makeRecapImage(recap) }
+    }
+    private func makeRecapImage(_ recap: SessionRecap) -> CGImage? {
+        var still: CGImage?
+        if let best = recap.best, let film = stores.history.swingFilm(session: recap.sessionId, shotId: best.id),
+           film.impact < film.frames.count {
+            still = RacketScene.stillImage(film.frames[film.impact], pixelHeight: 340)
+        }
+        return RecapImage.render(recap, unit: unit, still: still)
     }
     @ViewBuilder private var sessionButton: some View {
         if session.isRecording {
