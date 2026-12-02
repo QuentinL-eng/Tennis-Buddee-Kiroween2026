@@ -7,6 +7,9 @@ struct HomeView: View {
     var speedUnit: SpeedUnit = .mph
     /// Set while a session records: the start button then opens it instead of starting another.
     var liveSession: (startedAt: Date, swings: Int)?
+    /// The Drill of the Day card (DC-2). Nil hides the card (previews only); the app always supplies it.
+    var daily: DailyDrillContent?
+    var onStartDaily: () -> Void = {}
     var onStartSession: () -> Void = {}
     var onOpenProfile: () -> Void = {}
     var onViewInsights: () -> Void = {}
@@ -31,6 +34,10 @@ struct HomeView: View {
                     .padding(.top, 14)
                 coachButton
                     .padding(.top, 10)
+                if let daily {
+                    DailyDrillCard(daily: daily, onStart: onStartDaily)
+                        .padding(.top, 14)
+                }
                 SectionHeading(title: "This week", linkTitle: "View insights", action: onViewInsights)
                 metricGrid
                 SectionHeading(title: "Recent session", linkTitle: "See all", action: onSeeAllSessions)

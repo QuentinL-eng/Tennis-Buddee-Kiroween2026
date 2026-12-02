@@ -73,6 +73,12 @@ struct HomeScreen: View {
             speedUnit: stores.settings.speedUnit,
             liveSession: stores.session.isRecording
                 ? (Date().addingTimeInterval(-stores.session.elapsed()), stores.session.liveShots.count) : nil,
+            daily: dailyDrill,
+            onStartDaily: {
+                stores.session.startDailyChallenge(simulated: stores.racket.isSimulated)
+                if !stores.racket.isConnected { stores.racket.connect() }
+                stores.router.tab = .live
+            },
             onStartSession: {
                 stores.session.start(simulated: stores.racket.isSimulated)
                 if !stores.racket.isConnected { stores.racket.connect() }
@@ -91,6 +97,22 @@ struct HomeScreen: View {
             }
         )
         .hiddenNavigationBar()
+        .onAppear { stores.challenge.reload(simulated: stores.racket.isSimulated) }
+    }
+
+    /// The Drill of the Day card's data (DC-2), from the stores only.
+    private var dailyDrill: DailyDrillContent {
+        let drill = DailyChallenge.drill(for: Date(), simulated: stores.racket.isSimulated)
+        return DailyDrillContent(
+            drillTitle: drill.title,
+            drillTarget: drill.target,
+            simulated: stores.racket.isSimulated,
+            streak: stores.challenge.streak,
+            done: stores.challenge.todayRecord != nil,
+            running: stores.session.drillRun?.challengeDate != nil,
+            noData: stores.session.finishedDrill.map { $0.isChallenge && $0.result.outcome == .noData } ?? false,
+            sessionRunning: stores.session.isRecording
+        )
     }
 }
 

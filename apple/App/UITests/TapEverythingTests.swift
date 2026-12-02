@@ -183,7 +183,56 @@ final class TapEverythingTests: XCTestCase {
         reset.tap()
         XCTAssertTrue(app.staticTexts["Each drill's own target"].waitForExistence(timeout: 3))
     }
-    // MARK: Drills (DR-1, DR-3). The app starts a drill itself under -uitest-drill, so no coach model is needed.
+    // MARK: Daily challenge (DC-2). The -uitest-daily flag shortens the target to 2 counted hits.
+    func testDailyChallengeCardStartDoneAndBlockedStart() {
+        relaunch(with: "-uitest-daily")
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 30))
+
+        // Blocked first: with a session already running, Start is disabled with the hint (DC-2).
+        let startSession = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start a session'")).firstMatch
+        XCTAssertTrue(startSession.waitForExistence(timeout: 10))
+        scrollTo(startSession)
+        startSession.tap()
+        XCTAssertTrue(app.buttons["live.simulateSwing"].waitForExistence(timeout: 10))
+        tab("Home")
+        let dailyStart = app.buttons["home.dailyStart"]
+        scrollTo(dailyStart)
+        XCTAssertTrue(app.staticTexts["home.dailyBlocked"].waitForExistence(timeout: 5))
+        XCTAssertFalse(dailyStart.isEnabled)
+
+        // End that session, then start today's challenge from the card.
+        tab("Live")
+        scrollTo(app.buttons["live.stop"])
+        app.buttons["live.stop"].tap()
+        XCTAssertTrue(app.buttons["live.start"].waitForExistence(timeout: 5))
+        tab("Home")
+        XCTAssertTrue(dailyStart.waitForExistence(timeout: 5))
+        XCTAssertTrue(dailyStart.isEnabled)
+        snap("daily-1-home-card")
+        dailyStart.tap()
+
+        // Live with the 3-second countdown, then swings (the short target makes 2 counted hits enough).
+        let countdown = app.staticTexts["live.drillCountdown"]
+        XCTAssertTrue(countdown.waitForExistence(timeout: 30))
+        let progress = app.staticTexts["live.drillProgress"]
+        XCTAssertTrue(progress.waitForExistence(timeout: 40))
+        for _ in 0..<40 {
+            app.buttons["live.simulateSwing"].tap()
+            if app.buttons["live.endDrill"].label == "Finish drill" { break }
+        }
+        snap("daily-2-challenge-run")
+        app.buttons["live.endDrill"].tap()
+        // The attempt is recorded (pass or fail, never "no data" with the simulated racket, DC-6).
+        tab("Home")
+        scrollTo(app.staticTexts["home.dailyDone"])
+        XCTAssertTrue(app.staticTexts["home.dailyDone"].waitForExistence(timeout: 10))
+        snap("daily-3-done")
+        tab("Live")
+        scrollTo(app.buttons["live.stop"])
+        app.buttons["live.stop"].tap()
+        XCTAssertTrue(app.buttons["live.start"].waitForExistence(timeout: 5))
+    }
+
     func relaunch(with flag: String) {
         app.terminate()
         app.launchArguments = ["-uitest", flag]
