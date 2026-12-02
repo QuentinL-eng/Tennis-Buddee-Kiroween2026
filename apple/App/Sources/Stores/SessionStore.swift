@@ -14,10 +14,29 @@ final class SessionStore {
     private(set) var revision = 0
     /// A coach drill being played (CO-8) and the hits that counted toward its target so far.
     private(set) var drillRun: DrillRun?
-    /// The result of the drill that just ended, shown until the player dismisses it (DR-1).
-    private(set) var finishedDrill: (drill: Drill, result: DrillResult)?
+    /// The result of the drill that just ended, shown until the player dismisses it (DR-1, DC-5). Carries
+    /// the challenge start day when the run was the Drill of the Day.
+    private(set) var finishedDrill: FinishedDrill?
     var drill: Drill? { drillRun?.drill }
     var drillCount: Int { drillRun?.counted ?? 0 }
+
+    /// A drill that just ended, with enough to route its result (DR-1) and, for a challenge run, the start
+    /// day the attempt counts for (DC-3a).
+    struct FinishedDrill: Equatable, Sendable {
+        let drill: Drill
+        let result: DrillResult
+        let challengeDate: Date?
+        var isChallenge: Bool { challengeDate != nil }
+    }
+
+    /// The counted hits a challenge needs under the `-uitest-daily` launch flag, so UI tests and the demo
+    /// video can finish in seconds. Unit: hits. Provenance: test-only, for UI tests and the demo video.
+    static let uitestDailyTarget = 2
+    /// The challenge target for a set of launch arguments: the short target only under `-uitest-daily`;
+    /// otherwise nil, so the challenge uses the drill library's own `reps × sets` (DC-1, DC-2).
+    static func challengeTarget(arguments: [String]) -> Int? {
+        arguments.contains("-uitest-daily") ? uitestDailyTarget : nil
+    }
 
     private var pausedAt: Date?
     @ObservationIgnored private var pausedTotal: TimeInterval = 0
@@ -58,11 +77,33 @@ final class SessionStore {
         finishedDrill = nil
         drillRun = DrillRun(drill: d, customTarget: settings.drillTarget, startsAt: now.addingTimeInterval(countdown))
     }
-    /// Ends the drill, keeping its result for the screen.
+
+    /// Starts today's Drill of the Day (DC-1): the pick and the attempt's calendar day both come from `now`.
+    /// The player's own drill-target setting (DR-2) never applies; the short target exists only under the
+    /// `-uitest-daily` launch flag (UI tests, demo video).
+    func startDailyChallenge(simulated: Bool, countdown: TimeInterval = DrillRun.countdownSeconds, now: Date = Date()) {
+        let drill = DailyChallenge.drill(for: now, simulated: simulated)
+        let target = Self.challengeTarget(arguments: ProcessInfo.processInfo.arguments)
+        start(simulated: simulated)
+        finishedDrill = nil
+        drillRun = DrillRun(drill: drill, customTarget: target,
+                            startsAt: now.addingTimeInterval(countdown), challengeDate: now)
+    }
+
+    /// Ends the drill, keeping its result for the screen. A challenge run with data is handed to the
+    /// challenge sink, which records the attempt against the run's start day (DC-3a; DC-3b: "no data" is
+    /// never recorded).
     func endDrill() {
-        if let run = drillRun { finishedDrill = (run.drill, run.result) }
+        guard let run = drillRun else { return }
+        finishedDrill = FinishedDrill(drill: run.drill, result: run.result, challengeDate: run.challengeDate)
+        if run.challengeDate != nil, run.result.outcome != .noData {
+            challengeEnded?(run.challengeDate!, run.drill, run.result)
+        }
         drillRun = nil
     }
+
+    /// Set by AppStores: records a finished challenge attempt (wiring, DC-3a).
+    var challengeEnded: ((Date, Drill, DrillResult) -> Void)?
     func dismissDrillResult() { finishedDrill = nil }
     func skipDrillRest() { drillRun?.skipRest() }
     var drillDone: Bool { drillRun?.isDone ?? false }

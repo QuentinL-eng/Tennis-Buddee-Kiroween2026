@@ -18,14 +18,19 @@ struct DrillRun: Equatable, Sendable {
     /// The player's own target (DR-2); nil means the drill's default.
     let customTarget: Int?
     let startsAt: Date
+    /// The moment a Drill of the Day run was started, nil for an ordinary drill (DC-3a). Both the flag that
+    /// the run is a challenge and the calendar day its attempt counts for: a run started at 23:58 and
+    /// finished at 00:02 counts for the start day.
+    let challengeDate: Date?
     /// Hits that arrived while the drill was active, counted or not. Hits during countdown and rest are not kept here.
     private(set) var activeShots: [ShotItem] = []
     private(set) var restEndsAt: Date?
 
-    init(drill: Drill, customTarget: Int?, startsAt: Date) {
+    init(drill: Drill, customTarget: Int?, startsAt: Date, challengeDate: Date? = nil) {
         self.drill = drill
         self.customTarget = (customTarget ?? 0) >= 1 ? customTarget : nil
         self.startsAt = startsAt
+        self.challengeDate = challengeDate
     }
 
     var target: Int { customTarget ?? drill.defaultTarget }

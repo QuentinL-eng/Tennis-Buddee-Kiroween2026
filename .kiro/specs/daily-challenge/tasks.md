@@ -8,7 +8,7 @@ runnable in the simulator. Status: TO DO — build only after the spec is approv
       valid pick from the filtered catalogue; no `.sweetSpot` / `.nearMiddle` entry in the simulated catalogue;
       stride coprime to each mode's size; for every day offset in `0..<365` the pick is inside the filtered
       catalogue (property test); sim and real can differ on the same date and both are valid picks.
-- [ ] 2. `DrillRun.challengeDate: Date?` and `SessionStore.startDailyChallenge(simulated:now:)`, including the
+- [x] 2. `DrillRun.challengeDate: Date?` and `SessionStore.startDailyChallenge(simulated:now:)`, including the
       `-uitest-daily` short target (2 hits, test-only constant; library target otherwise). _DC-1, DC-3a._ Test:
       `startDailyChallenge` picks the expected drill for `now` and stamps `challengeDate == now`; a plain
       `startDrill` leaves `challengeDate == nil`; without the launch flag the target is the library's own.

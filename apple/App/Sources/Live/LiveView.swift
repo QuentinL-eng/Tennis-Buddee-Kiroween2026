@@ -119,7 +119,7 @@ struct LiveView: View {
         }
     }
     /// What the drill that just ended came to.
-    private func drillResultCard(_ finished: (drill: Drill, result: DrillResult)) -> some View {
+    private func drillResultCard(_ finished: SessionStore.FinishedDrill) -> some View {
         Card(padding: 16) {
             Text("DRILL RESULT").font(Theme.Fonts.eyebrow).tracking(1.4).foregroundStyle(Theme.Palette.inkMuted)
             Text(finished.drill.title).font(Theme.Fonts.sectionTitle).foregroundStyle(Theme.Palette.ink).padding(.top, 4)
