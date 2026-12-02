@@ -14,6 +14,11 @@ struct DailyChallenge {
     // MUST NEVER CHANGE: changing it reshuffles every daily pick for every player.
     static let referenceDate: Date  // first day of November 2026 in the Gregorian calendar
 
+    // Strides, one per mode. Provenance: chosen at project start; coprime to the
+    // mode's catalogue size (asserted in tests). MUST NEVER CHANGE for the same reason.
+    static let strideReal: Int
+    static let strideSimulated: Int
+
     // The ordered, filtered catalogue for the given mode.
     static func catalogue(simulated: Bool) -> [Drill]
     // Drills excluded when simulated: .sweetSpot, .nearMiddle.
@@ -36,15 +41,26 @@ state.
 different drill for the same date in each mode. This is by design (DC-1 uses the filtered count as the
 modulus, so the pick is always measurable in the active mode), not a bug to fix.
 
-`drill(for:simulated:calendar:)` computes `daysSinceReference` using the calendar's `dateComponents(.day)`,
-then returns `catalogue(simulated:)[daysSinceReference % catalogue.count]`.
+`drill(for:simulated:calendar:)` computes `daysSinceReference` using the calendar's `dateComponents(.day)`.
+The catalogue is walked with a fixed stride, so consecutive days vary the drill's focus instead of stepping
+one entry at a time:
+
+```
+let n = catalogue(simulated: simulated).count
+let index = ((daysSinceReference * stride) % n + n) % n   // non-negative modulo
+```
+
+`daysSinceReference` can be negative (a device clock set before 2026-11-01), hence the `+ n) % n` guard; a
+pre-reference date still yields a valid pick. `stride` is a named constant per mode, chosen at project start,
+coprime to that mode's catalogue size (the sizes are build-time constants, so the coprimality is asserted in
+tests). The stride never changes after launch — changing it reshuffles every pick, like the reference date.
 
 ### `ChallengeRecord` (SwiftData)
 `apple/App/Sources/Services/Records.swift` (new `@Model` added to the existing file)
 
 ```swift
 @Model final class ChallengeRecord {
-    var day: Date          // start-of-day in the player's calendar, used as the key
+    var day: String        // "yyyy-MM-dd" in the player's LOCAL calendar, used as the key
     var simulated: Bool
     var passed: Bool
     var counted: Int       // how many hits the player got
@@ -52,8 +68,13 @@ then returns `catalogue(simulated:)[daysSinceReference % catalogue.count]`.
 }
 ```
 
-One record per calendar day per racket mode. A second attempt on the same day is ignored (DC-3a). "No data"
-results are never written (DC-3b).
+`day` is a `String`, not a `Date`: a "yyyy-MM-dd" key in the player's local calendar is stable across time
+zones and daylight-saving shifts when grouping by calendar day, and it is what the day-lookup compares. The
+string is derived once, in `ChallengeStore`, from the start `Date` and the current `Calendar`; nothing else
+formats it.
+
+One record per calendar day per racket mode, holding the **best** attempt of that day (DC-3a): a pass replaces
+a not-passed record; a not-passed attempt never replaces a pass. "No data" results are never written (DC-3b).
 
 ### `ChallengeStore` (`@MainActor @Observable`)
 `apple/App/Sources/Stores/ChallengeStore.swift`
@@ -73,18 +94,17 @@ var simulated: Bool                    // which mode these values are for
 
 func reload(simulated: Bool, today: Date, calendar: Calendar)
 func recordAttempt(passed: Bool, counted: Int, target: Int, startedAt: Date, simulated: Bool)
-// ^ the calendar day is taken from startedAt (the day the challenge was STARTED, not when it ended),
-//   so a run started at 23:58 and finished at 00:02 counts for the start day (DC-3a).
-//   No-op if a record already exists for that calendar day and mode.
+// ^ the calendar day ("yyyy-MM-dd") is taken from startedAt (the day the challenge was
+//   STARTED, not when it ended), so a run started at 23:58 and finished at 00:02 counts
+//   for the start day (DC-3a). Merge rule (DC-3a): if no record exists for that
+//   day+mode, write one; if one exists, a pass replaces it, a fail leaves it alone.
 ```
 
-Streak and longest-streak computation reuses the algorithm from `PersonalBests`, parameterised on a set of
-"qualifying days" (days with any non-no-data attempt for streak; days with passed == true for longest
-challenge streak of passed days is not needed — DC-4 only asks for longest streak and total passed).
-
-Actually, per DC-3c, streak = consecutive days with any attempt (pass or fail). So:
-- `streak`: consecutive days ending today (or yesterday) with a `ChallengeRecord`.
-- `longestStreak`: longest such consecutive run.
+Streak computation reuses the day-run algorithm from `PersonalBests`, parameterised on the set of qualifying
+days (days with a `ChallengeRecord` for the active mode):
+- `streak`: consecutive days ending today (or yesterday, if today has no record yet — DC-3c) with a record.
+  A day-0 gap does not reset the streak; the first gap at day 1 or earlier does.
+- `longestStreak`: longest such consecutive run over all history.
 - `totalPassed`: count of distinct days where `passed == true`.
 
 ### Extracted `RecapCard` components
@@ -122,12 +142,15 @@ Card size: same as `RecapCardView` (360 × 450 pt). Rendered at scale 3 (1080 ×
 A new view that `HomeView` slots above "This week". Takes a `ChallengeStore` and a closure for Start.
 
 States:
-- **Ready**: drill name, target, Start button, streak pill if streak > 0, "Streak at risk" if applicable.
+- **Ready**: drill name, target, Start button, streak pill if streak > 0, "Streak at risk — play today" when
+  the streak is > 0 and today has no attempt yet (a 5-day streak ending yesterday shows "🔥 5-day streak" and
+  the at-risk line, not 0). While a session is already running, Start is disabled and shows
+  "Finish your current session first".
 - **Done**: "Done ✓" badge instead of Start, streak pill.
 - **No data**: "No data — racket had no audio", retry hint.
 
-The card reads from `ChallengeStore` and calls `SessionStore.startDrill` + `Router.tab = .live` via the
-closure. It does not own state.
+The card reads from `ChallengeStore` and calls `SessionStore.startDailyChallenge` (never `startDrill` directly)
++ `Router.tab = .live` via the closure. It does not own state.
 
 ## Persistence
 
@@ -137,8 +160,11 @@ closure. It does not own state.
 
 ```swift
 func challengeRecords(simulated: Bool) -> [ChallengeRecord]
-func recordChallenge(day: Date, simulated: Bool, passed: Bool, counted: Int, target: Int) throws
-// no-op if a record already exists for that day+simulated pair
+func recordChallenge(day: String, simulated: Bool, passed: Bool, counted: Int, target: Int) throws
+// day is the "yyyy-MM-dd" key computed by ChallengeStore.
+// Merge rule (DC-3a): write if no record exists for that day+simulated pair;
+// otherwise overwrite only when the new attempt passes and the stored one does not;
+// a fail never replaces a pass. "No data" is never written.
 ```
 
 ## Wiring
@@ -162,9 +188,25 @@ existing flow, and stamps the run: `DrillRun` gains a `challengeDate: Date?` (ni
 
 ### Recording the attempt
 When a challenge run ends, `SessionStore` hands `(challengeDate, result)` to `ChallengeStore.recordAttempt`,
-which derives the calendar day from `challengeDate` — never from the finish time. "No data" results are never
-recorded (DC-3b). Only the first qualifying attempt per calendar day and racket mode is written (DC-3a). A
-midnight-crossing test pins this: start 23:58, finish 00:02 → the record's `day` is the start day.
+which derives the calendar day ("yyyy-MM-dd", local calendar) from `challengeDate` — never from the finish
+time. "No data" results are never recorded (DC-3b). The day keeps the best attempt: a pass replaces a fail, a
+fail never replaces a pass (DC-3a). A midnight-crossing test pins this: start 23:58, finish 00:02 → the
+record's `day` is the start day; a follow-up pass that same day replaces the earlier fail.
+
+### Live after a challenge run (card order)
+For a run with a `challengeDate`, the ordinary drill result card is suppressed. What the player sees, in
+order:
+1. The **challenge share card** on Live as soon as the drill ends (it carries the result line
+   "Passed 30/30" / "Not passed 18/30", the 7-day row, the streak line) with a `ShareButton`.
+2. After tapping Finish, the **session recap card** (`RecapCardView`) as for any session.
+A plain (non-challenge) drill keeps showing the `DrillResult` card exactly as today. `SessionStore` needs only
+one bit more than the date: `endDrill()` routes to the challenge card when `challengeDate != nil`.
+
+### `-uitest-daily` short target
+Under the `-uitest-daily` launch flag only, `SessionStore.startDailyChallenge` uses a short target (2 counted
+hits, a named constant with provenance "test-only, for UI tests and the demo video"). Without the flag the
+challenge always uses the drill library's own `reps × sets`, with no other override. Nothing else about the
+flow changes.
 
 ### Insights
 `InsightsView` reads `stores.challenge` directly for the two new "Personal bests" rows (DC-4):
@@ -175,10 +217,10 @@ when that mode is active. `BestsStore` is **not** changed; its DR-6 rows stay ex
 
 | Test file | Covers |
 |---|---|
-| `DailyChallengeTests.swift` | pick determinism, filtered catalogue, streak logic, edge cases |
-| `ChallengeStoreTests.swift` | recordAttempt idempotent, reload, streak/total computation, **midnight boundary: attempt started 23:58 and finished 00:02 is recorded against the start day** |
+| `DailyChallengeTests.swift` | pick determinism, filtered catalogue, stride coprimality and pre-reference-date picks (negative modulo), streak logic, edge cases |
+| `ChallengeStoreTests.swift` | recordAttempt merge (pass replaces fail, fail never replaces pass), reload, streak/total computation, **midnight boundary: attempt started 23:58 and finished 00:02 is recorded against the start day**, **5-day streak ending yesterday, no attempt today → streak 5** |
 | `ChallengeShareCardTests.swift` | card renders at correct size; week row correct symbols |
-| UI test in `TapEverythingTests` | `-uitest-daily` flag, Start → Done ✓ → share card |
+| UI test in `TapEverythingTests` | `-uitest-daily` flag (short target, Start disabled while a session runs, Start → Done ✓, challenge share card replaces the drill result card, Share button) |
 
 ## What is NOT changing
 
