@@ -1,7 +1,7 @@
 # Daily Challenge: tasks
 Commands: `make app-test`, `make app-uitest`, `make deps-check`. Each task ships with its test and ends
 runnable in the simulator. Status: TO DO — build only after the spec is approved.
-- [ ] 1. `DailyChallenge` pure type: `referenceDate` (with the never-change comment), per-mode strides
+- [x] 1. `DailyChallenge` pure type: `referenceDate` (with the never-change comment), per-mode strides
       (coprime to the catalogue size), `catalogue(simulated:)` (`.sweetSpot` / `.nearMiddle` excluded when
       simulated), `drill(for:simulated:calendar:)` with the non-negative modulo `((days * stride) % n + n) % n`,
       `weekRow(_:for:calendar:)`. _DC-1._ Test: same date → same drill; date before the reference date → a
