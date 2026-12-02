@@ -125,6 +125,9 @@ final class TapEverythingTests: XCTestCase {
     }
 
     func testSettingsTools() {
+        // Relaunch so the app is definitely running regardless of which test ran before.
+        app.terminate()
+        app.launch()
         XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 30))
         tab("Settings")
         app.buttons["settings.racket"].tap()
@@ -135,7 +138,9 @@ final class TapEverythingTests: XCTestCase {
         crash.tap()
         XCTAssertTrue(any(containing: "No crash recorded.").waitForExistence(timeout: 3))
         back()
-
+        // Wait for the Settings list to reappear after the navigation pop, then scroll to the row.
+        XCTAssertTrue(app.buttons["settings.racket"].waitForExistence(timeout: 5))
+        scrollTo(app.buttons["settings.taps"])
         app.buttons["settings.taps"].tap()
         app.buttons["taps.simFace"].tap()
         XCTAssertTrue(title("2 taps").waitForExistence(timeout: 3))
@@ -237,6 +242,9 @@ final class TapEverythingTests: XCTestCase {
     }
     /// DR-6: nothing shows with no sessions; after one saved session the bests appear.
     func testPersonalBestsAppearAfterASession() {
+        // Relaunch so the simulator is in a clean state regardless of which test ran before.
+        app.terminate()
+        app.launch()
         XCTAssertTrue(app.tabBars.buttons["Insights"].waitForExistence(timeout: 30))
         tab("Insights")
         XCTAssertTrue(app.buttons["insights.askCoach"].waitForExistence(timeout: 5))
