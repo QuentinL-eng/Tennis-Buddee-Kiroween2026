@@ -75,17 +75,21 @@ final class SessionStore {
     func startDrill(_ d: Drill, simulated: Bool, countdown: TimeInterval = DrillRun.countdownSeconds, now: Date = Date()) {
         start(simulated: simulated)
         finishedDrill = nil
+        challengeMode = nil
         drillRun = DrillRun(drill: d, customTarget: settings.drillTarget, startsAt: now.addingTimeInterval(countdown))
     }
 
     /// Starts today's Drill of the Day (DC-1): the pick and the attempt's calendar day both come from `now`.
     /// The player's own drill-target setting (DR-2) never applies; the short target exists only under the
-    /// `-uitest-daily` launch flag (UI tests, demo video).
-    func startDailyChallenge(simulated: Bool, countdown: TimeInterval = DrillRun.countdownSeconds, now: Date = Date()) {
+    /// `-uitest-daily` launch flag (UI tests, demo video). `arguments` defaults to the real launch
+    /// arguments; tests pass a simulated set.
+    func startDailyChallenge(simulated: Bool, countdown: TimeInterval = DrillRun.countdownSeconds, now: Date = Date(),
+                             arguments: [String] = ProcessInfo.processInfo.arguments) {
         let drill = DailyChallenge.drill(for: now, simulated: simulated)
-        let target = Self.challengeTarget(arguments: ProcessInfo.processInfo.arguments)
+        let target = Self.challengeTarget(arguments: arguments)
         start(simulated: simulated)
         finishedDrill = nil
+        challengeMode = simulated
         drillRun = DrillRun(drill: drill, customTarget: target,
                             startsAt: now.addingTimeInterval(countdown), challengeDate: now)
     }
@@ -96,14 +100,18 @@ final class SessionStore {
     func endDrill() {
         guard let run = drillRun else { return }
         finishedDrill = FinishedDrill(drill: run.drill, result: run.result, challengeDate: run.challengeDate)
-        if run.challengeDate != nil, run.result.outcome != .noData {
-            challengeEnded?(run.challengeDate!, run.drill, run.result)
+        if let startedAt = run.challengeDate, let mode = challengeMode, run.result.outcome != .noData {
+            challengeEnded?(startedAt, mode, run.drill, run.result)
         }
+        challengeMode = nil
         drillRun = nil
     }
 
-    /// Set by AppStores: records a finished challenge attempt (wiring, DC-3a).
-    var challengeEnded: ((Date, Drill, DrillResult) -> Void)?
+    /// Set by AppStores: records a finished challenge attempt (wiring, DC-3a). Takes the run's racket mode
+    /// (DC-3e), not the current setting.
+    var challengeEnded: ((Date, Bool, Drill, DrillResult) -> Void)?
+    /// The racket mode the running challenge was started in; nil when no challenge is running.
+    private(set) var challengeMode: Bool?
     func dismissDrillResult() { finishedDrill = nil }
     func skipDrillRest() { drillRun?.skipRest() }
     var drillDone: Bool { drillRun?.isDone ?? false }

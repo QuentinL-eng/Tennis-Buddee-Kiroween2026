@@ -15,6 +15,7 @@ final class AppStores {
     let players: PlayerStore
     let insights: InsightsStore
     let bests: BestsStore
+    let challenge: ChallengeStore
     let tools: ToolsStore
     let coach: CoachStore
     let router = Router()
@@ -37,9 +38,17 @@ final class AppStores {
         players = PlayerStore(persistence: persistence, settings: settings)
         insights = InsightsStore(persistence: persistence)
         bests = BestsStore(persistence: persistence)
+        challenge = ChallengeStore(persistence: persistence)
         tools = ToolsStore(racket: racket, settings: settings, players: players)
         coach = CoachStore(tools: CoachTools(insights: insights, history: history, settings: settings, tipLog: persistence),
                            settings: settings)
+        // A finished challenge attempt is recorded against the day the run started (DC-3a, task 5 wiring).
+        // The racket mode comes from the run itself (DC-3e), never from the current setting.
+        session.challengeEnded = { [challenge] startedAt, simulated, _, result in
+            guard result.outcome != .noData else { return }
+            challenge.recordAttempt(passed: result.outcome == .passed, counted: result.counted, target: result.target,
+                                     startedAt: startedAt, simulated: simulated)
+        }
 
         racket.saveShot = { [session, match] shot, simulated in
             try session.save(shot, simulated: simulated)
@@ -76,6 +85,7 @@ final class AppStores {
         history.reload()
         insights.reload()
         bests.reload(simulated: settings.useSimulatedRacket)
+        challenge.reload(simulated: settings.useSimulatedRacket)
     }
 }
 

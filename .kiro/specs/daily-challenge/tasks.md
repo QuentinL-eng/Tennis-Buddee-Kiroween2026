@@ -22,7 +22,7 @@ runnable in the simulator. Status: TO DO — build only after the spec is approv
       day 1 or earlier resets to 0; no attempt today does NOT reset (5-day streak ending yesterday → streak 5);
       N consecutive days → streak N; "no data" does not record, a retry the same day can; empty history →
       0/0/0; **midnight boundary: attempt started 23:58, finished 00:02, recorded against the start day**.
-- [ ] 5. `AppStores` wiring: `challenge` store, reload in `refreshDerived()`, `SessionStore` →
+- [x] 5. `AppStores` wiring: `challenge` store, reload in `refreshDerived()`, `SessionStore` →
       `ChallengeStore.recordAttempt` on a challenge run ending with data. _DC-3a._ Test: end-to-end store test —
       `startDailyChallenge`, feed shots, end → exactly one `ChallengeRecord` with the right day; a second,
       passing attempt the same day upgrades the record.
