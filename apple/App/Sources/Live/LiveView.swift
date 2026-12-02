@@ -153,14 +153,14 @@ struct LiveView: View {
                 ProgressView().frame(maxWidth: .infinity).padding(.vertical, 20)
             }
         }
-        .task(id: finished.drill.id) {
+        .task(id: finished.challengeDate) {
             challengeImage = nil
             challengeImage = ChallengeShareImage.render(
                 drillTitle: finished.drill.title,
                 result: finished.result,
                 weekRow: stores.challenge.recentWeek,
                 streak: stores.challenge.streak,
-                date: Date(),
+                date: finished.challengeDate ?? Date(),
                 simulated: stores.racket.isSimulated)
         }
     }
