@@ -50,23 +50,20 @@ struct PersonalBests: Equatable, Sendable {
     }
 
     private static func longestStreak(_ days: Set<Date>, calendar: Calendar) -> Int {
-        var best = 0
-        for day in days {
-            // Count only from the first day of a run.
-            if let before = calendar.date(byAdding: .day, value: -1, to: day), days.contains(before) { continue }
-            var length = 1
-            var next = day
-            while let n = calendar.date(byAdding: .day, value: 1, to: next), days.contains(n) {
-                length += 1
-                next = n
-            }
-            best = max(best, length)
-        }
-        return best
+        DayRuns.longest(days, calendar: calendar)
     }
 
     private static func currentStreak(_ days: Set<Date>, now: Date, calendar: Calendar) -> Int {
-        let today = calendar.startOfDay(for: now)
+        DayRuns.current(days, today: calendar.startOfDay(for: now), calendar: calendar)
+    }
+}
+
+/// Consecutive-day runs over a set of start-of-day dates: shared by session streaks (DR-6) and challenge
+/// streaks (DC-3c). "Current" counts a run ending today, or yesterday when today is not in the set.
+enum DayRuns {
+    /// Consecutive days ending today — or yesterday when today is absent, so a day-0 gap does not reset
+    /// the run. Never negative.
+    static func current(_ days: Set<Date>, today: Date, calendar: Calendar) -> Int {
         var cursor = today
         if !days.contains(cursor) {
             guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today), days.contains(yesterday) else { return 0 }
@@ -79,5 +76,20 @@ struct PersonalBests: Equatable, Sendable {
             cursor = before
         }
         return length
+    }
+
+    static func longest(_ days: Set<Date>, calendar: Calendar) -> Int {
+        var best = 0
+        for day in days {
+            if let before = calendar.date(byAdding: .day, value: -1, to: day), days.contains(before) { continue }
+            var length = 1
+            var next = day
+            while let n = calendar.date(byAdding: .day, value: 1, to: next), days.contains(n) {
+                length += 1
+                next = n
+            }
+            best = max(best, length)
+        }
+        return best
     }
 }

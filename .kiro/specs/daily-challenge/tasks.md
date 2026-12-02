@@ -17,7 +17,7 @@ runnable in the simulator. Status: TO DO — build only after the spec is approv
       Test: one record per day+mode (a pass replaces a fail; a fail never replaces a pass; counted/target
       update with the pass); sim and real records are kept apart; "no data" never written; the day key comes
       from the start date, not the end.
-- [ ] 4. `ChallengeStore`: `reload`, `recordAttempt(passed:counted:target:startedAt:simulated:)`, streak /
+- [x] 4. `ChallengeStore`: `reload`, `recordAttempt(passed:counted:target:startedAt:simulated:)`, streak /
       longest / totalPassed, with the day-0 exception. _DC-3b to DC-3e._ Test: streak never negative; a gap at
       day 1 or earlier resets to 0; no attempt today does NOT reset (5-day streak ending yesterday → streak 5);
       N consecutive days → streak N; "no data" does not record, a retry the same day can; empty history →
