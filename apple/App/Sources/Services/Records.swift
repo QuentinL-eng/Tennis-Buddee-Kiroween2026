@@ -100,3 +100,27 @@ final class TipCheckRecord {
         self.value = value
     }
 }
+
+/// One day's Drill of the Day outcome, best attempt kept (DC-3a). Real and simulated rackets are never
+/// mixed (DC-3e): `simulated` is part of the key with `day`.
+@Model
+final class ChallengeRecord {
+    /// "yyyy-MM-dd" in the player's LOCAL calendar, computed once by ChallengeStore (DC-3a). A string key
+    /// is stable across time-zone and DST changes when grouping by calendar day.
+    var day = ""
+    var simulated = false
+    /// Whether the best attempt of the day passed the drill's target (DC-3d).
+    var passed = false
+    /// Counted hits of the day's best attempt.
+    var counted = 0
+    /// The target that best attempt played to.
+    var target = 0
+
+    init(day: String, simulated: Bool, passed: Bool, counted: Int, target: Int) {
+        self.day = day
+        self.simulated = simulated
+        self.passed = passed
+        self.counted = counted
+        self.target = target
+    }
+}

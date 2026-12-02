@@ -12,7 +12,7 @@ runnable in the simulator. Status: TO DO — build only after the spec is approv
       `-uitest-daily` short target (2 hits, test-only constant; library target otherwise). _DC-1, DC-3a._ Test:
       `startDailyChallenge` picks the expected drill for `now` and stamps `challengeDate == now`; a plain
       `startDrill` leaves `challengeDate == nil`; without the launch flag the target is the library's own.
-- [ ] 3. `ChallengeRecord` model (day as a "yyyy-MM-dd" local-calendar `String`) +
+- [x] 3. `ChallengeRecord` model (day as a "yyyy-MM-dd" local-calendar `String`) +
       `Persistence.challengeRecords` / `recordChallenge` with the best-attempt merge. _DC-3a, DC-3d, DC-3e._
       Test: one record per day+mode (a pass replaces a fail; a fail never replaces a pass; counted/target
       update with the pass); sim and real records are kept apart; "no data" never written; the day key comes

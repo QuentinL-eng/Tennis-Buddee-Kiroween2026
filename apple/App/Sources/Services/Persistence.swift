@@ -11,7 +11,8 @@ final class Persistence {
     var context: ModelContext { container.mainContext }
 
     init(inMemory: Bool = false) throws {
-        let schema = Schema([SessionRecord.self, ShotRecord.self, PlayerRecord.self, MatchRecord.self, TipCheckRecord.self])
+        let schema = Schema([SessionRecord.self, ShotRecord.self, PlayerRecord.self, MatchRecord.self, TipCheckRecord.self,
+                             ChallengeRecord.self])
         let config = inMemory
             ? ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
             : ModelConfiguration(schema: schema)
@@ -123,6 +124,32 @@ final class Persistence {
                                hx: f(b + 24), hy: f(b + 28), hz: f(b + 32)))
         }
         return out
+    }
+
+    // MARK: Challenge records (DC-3)
+
+    /// Every recorded challenge day for one racket mode, oldest first (DC-3e: modes never mix).
+    func challengeRecords(simulated: Bool) -> [ChallengeRecord] {
+        (try? context.fetch(FetchDescriptor<ChallengeRecord>(
+            predicate: #Predicate { $0.simulated == simulated },
+            sortBy: [SortDescriptor(\.day)]))) ?? []
+    }
+
+    /// One record per calendar day and racket mode, keeping the day's best attempt (DC-3a): a passing
+    /// attempt replaces a not-passed record (counted and target move with it); a not-passed attempt never
+    /// replaces a pass. "No data" is never written — callers must not call this for a no-data result.
+    func recordChallenge(day: String, simulated: Bool, passed: Bool, counted: Int, target: Int) throws {
+        let existing = FetchDescriptor<ChallengeRecord>(
+            predicate: #Predicate { $0.day == day && $0.simulated == simulated })
+        if let r = (try? context.fetch(existing))?.first {
+            guard passed, !r.passed else { return }
+            r.passed = true
+            r.counted = counted
+            r.target = target
+        } else {
+            context.insert(ChallengeRecord(day: day, simulated: simulated, passed: passed, counted: counted, target: target))
+        }
+        try save()
     }
 
     // MARK: Players and matches
