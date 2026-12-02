@@ -20,7 +20,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     # app version shown in TestFlight / the App Store, and the build number (raise it for every upload)
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "2"
+    CURRENT_PROJECT_VERSION: "3"
     SWIFT_VERSION: "6.0"
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     GCC_TREAT_WARNINGS_AS_ERRORS: YES
@@ -63,6 +63,9 @@ targetTemplates:
         PRODUCT_MODULE_NAME: TennisBuddee
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # App Store upload needs orientations; iPad multitasking needs all four
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_CFBundleDisplayName: Tennis Buddee
         INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: Tennis Buddee connects to your racket over Bluetooth.
         ENABLE_APP_SANDBOX: YES
@@ -130,7 +133,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.quentinlynch.tennisbuddee
-        WKBackgroundModes: [workout-processing]
+        # WKBackgroundModes: [workout-processing] goes back with the HealthKit entitlement (see above);
+        # App Store upload refuses it without that entitlement.
         NSHealthShareUsageDescription: Tennis Buddee reads your heart rate and energy during a session.
         NSHealthUpdateUsageDescription: Tennis Buddee saves your tennis session as a workout.
     settings:
