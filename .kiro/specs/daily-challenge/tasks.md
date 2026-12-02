@@ -29,7 +29,7 @@ runnable in the simulator. Status: TO DO — build only after the spec is approv
 - [ ] 6. Extract `CardBackground`, `CardImageRenderer`, `ShareButton` into `apple/App/Sources/Recap/CardComponents.swift`
       and refactor `RecapCardView` onto them. _DC-5._ Test: existing recap card render test still passes,
       unchanged (no behaviour change).
-- [ ] 7. `DailyDrillCard` on Home, above "This week": ready (Start disabled with "Finish your current session
+- [x] 7. `DailyDrillCard` on Home, above "This week": ready (Start disabled with "Finish your current session
       first" while recording) / done / no-data / streak-at-risk states, Start through
       `startDailyChallenge`. _DC-2._ Test: UI test `-uitest-daily` — card shows drill name and Start; Start
       disabled while a session runs; Start opens Live; complete the drill via `simulateSwing`; Home card shows

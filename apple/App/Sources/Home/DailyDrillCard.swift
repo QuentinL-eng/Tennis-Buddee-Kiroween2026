@@ -41,7 +41,6 @@ struct DailyDrillCard: View {
             main.padding(.top, 10)
             if streakAtRisk { atRiskLine.padding(.top, 8) }
         }
-        .accessibilityIdentifier("home.dailyCard")
     }
 
     private var streakPill: some View {
