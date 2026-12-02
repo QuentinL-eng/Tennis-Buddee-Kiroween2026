@@ -34,7 +34,7 @@ runnable in the simulator. Status: TO DO — build only after the spec is approv
       `startDailyChallenge`. _DC-2._ Test: UI test `-uitest-daily` — card shows drill name and Start; Start
       disabled while a session runs; Start opens Live; complete the drill via `simulateSwing`; Home card shows
       "Done ✓".
-- [ ] 8. `ChallengeShareCard` replacing the drill result card on Live (challenge card, then the session recap
+- [x] 8. `ChallengeShareCard` replacing the drill result card on Live (challenge card, then the session recap
       after Finish), share sheet after a recorded attempt. _DC-5._ Test: render test — card size 360 × 450 pt,
       week row shows ⭐ / ✓ / · oldest-first, streak line, no number invented; UI test asserts the challenge
       share card appears with a Share button and the plain drill result card did not.

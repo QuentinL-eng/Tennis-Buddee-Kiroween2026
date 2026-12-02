@@ -6,6 +6,7 @@ struct LiveView: View {
     let stores: AppStores
     @State private var reference = Orientation()
     @State private var recapImage: CGImage?
+    @State private var challengeImage: CGImage?
 
     private var session: SessionStore { stores.session }
     private var racket: RacketStore { stores.racket }
@@ -15,7 +16,13 @@ struct LiveView: View {
         Screen("Live", eyebrow: session.isRecording ? "Session running" : "Ready when you are") {
             racketCard
             if let run = session.drillRun { drillCard(run).padding(.top, 14) }
-            if let finished = session.finishedDrill { drillResultCard(finished).padding(.top, 14) }
+            if let finished = session.finishedDrill {
+                if finished.isChallenge {
+                    challengeResultCard(finished).padding(.top, 14)
+                } else {
+                    drillResultCard(finished).padding(.top, 14)
+                }
+            }
             sessionButton.padding(.top, 14)
             if let recap = session.lastRecap, !session.isRecording { recapCard(recap).padding(.top, 14) }
             stats.padding(.top, 10)
@@ -118,7 +125,47 @@ struct LiveView: View {
                 .accessibilityIdentifier("live.drillProgress")
         }
     }
-    /// What the drill that just ended came to.
+    /// For a challenge run: the share card REPLACES the plain drill result card (DC-5).
+    private func challengeResultCard(_ finished: SessionStore.FinishedDrill) -> some View {
+        Card(padding: 16) {
+            HStack {
+                Text("DRILL OF THE DAY").font(Theme.Fonts.eyebrow).tracking(1.4).foregroundStyle(Theme.Palette.inkMuted)
+                Spacer()
+                Button("Done") { session.dismissDrillResult(); challengeImage = nil }
+                    .buttonStyle(.plain).font(Theme.Fonts.link).foregroundStyle(Theme.Palette.limeDeep)
+                    .accessibilityIdentifier("live.challengeDone")
+            }
+            if let image = challengeImage {
+                Image(decorative: image, scale: 3).resizable().scaledToFit()
+                    .frame(maxWidth: .infinity).padding(.top, 8)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityElement()
+                    .accessibilityLabel("Challenge result card, \(finished.drill.title)")
+                    .accessibilityIdentifier("live.challengeImage")
+                ShareLink(item: Image(decorative: image, scale: 3),
+                          preview: SharePreview("My daily challenge", image: Image(decorative: image, scale: 3))) {
+                    Label("Share", systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(LimeButtonStyle())
+                .padding(.top, 10)
+                .accessibilityIdentifier("live.challengeShare")
+            } else {
+                ProgressView().frame(maxWidth: .infinity).padding(.vertical, 20)
+            }
+        }
+        .task(id: finished.drill.id) {
+            challengeImage = nil
+            challengeImage = ChallengeShareImage.render(
+                drillTitle: finished.drill.title,
+                result: finished.result,
+                weekRow: stores.challenge.recentWeek,
+                streak: stores.challenge.streak,
+                date: Date(),
+                simulated: stores.racket.isSimulated)
+        }
+    }
+
+    /// What the drill that just ended came to (plain, non-challenge drill only).
     private func drillResultCard(_ finished: SessionStore.FinishedDrill) -> some View {
         Card(padding: 16) {
             Text("DRILL RESULT").font(Theme.Fonts.eyebrow).tracking(1.4).foregroundStyle(Theme.Palette.inkMuted)

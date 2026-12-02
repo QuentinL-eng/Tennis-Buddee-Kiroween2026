@@ -222,7 +222,9 @@ final class TapEverythingTests: XCTestCase {
         }
         snap("daily-2-challenge-run")
         app.buttons["live.endDrill"].tap()
-        // The attempt is recorded (pass or fail, never "no data" with the simulated racket, DC-6).
+        // The challenge share card appears (not the plain drill result card) (DC-5).
+        XCTAssertTrue(app.buttons["live.challengeShare"].waitForExistence(timeout: 10))
+        snap("daily-3-share-card")
         tab("Home")
         scrollTo(app.staticTexts["home.dailyDone"])
         XCTAssertTrue(app.staticTexts["home.dailyDone"].waitForExistence(timeout: 10))
