@@ -30,9 +30,6 @@ DerivedData/
 /firmware/host/pbt/_fw*
 /firmware/host/pbt/Users/
 
-# Kiro hook state (golden-update intent marker, commit message)
-/.kiro/state/
-
 # Model weights are downloaded on first use, never committed
 *.gguf
 *.safetensors
