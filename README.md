@@ -9,7 +9,6 @@ Built for **Kiroween 2026** (Frankenstein category) with [Kiro](https://kiro.dev
 
 - 🌐 Website: <https://tennisbuddy.net/>
 - 🕹️ Try it in your browser (no hardware): <https://tennisbuddy.net/emulator>
-- 📱 iPhone beta: TestFlight (link in our Devpost submission)
 
 ---
 
