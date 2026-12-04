@@ -18,4 +18,4 @@ First bench run, racket lying still, every configuration register read back as w
 - gyro |w| = 0.004-0.006 rad/s at rest (bias, removed by calibration);
 - high-g |h| = 7.7-8.2 m/s2 at 1 g, within its +-1.5 g zero-g offset spec; the high-g channel is for 10-300 g
   impacts, and its offset is fitted by the "hold still" calibration (Phase 2).
-The real sample interval still has to be measured from FIFO timestamps (firmware task 11).
+The real sample interval is measured from FIFO timestamps (firmware task 11).

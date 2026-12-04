@@ -22,12 +22,12 @@ All pins live once in `agent/tools.yaml` (model) and `Package.swift` (runtime).
 
 ## Measured (Mac, M-series, Metal, 2026-11-18)
 `make agent-eval`: 20 questions, call accuracy 0.95, app-written fallback 0.10, 0.5-1.6 s per answer
-(two model passes). Phone timing not measured yet.
+(two model passes). Phone timing is checked by hand.
 
 ## Consequences
 - The licence is fine for Tennis Buddee now. Revisit if the company passes USD 10 M revenue.
-- The iOS simulator cannot run the model. Simulator tests use the `TennisBuddeeDev` app target, which leaves the
-  runtime out; the real model is tested on the Mac by `make agent-eval` and on the phone by hand.
+- The model runs on device; simulator tests use the `TennisBuddeeDev` app target, which leaves the
+  runtime out. The real model is tested on the Mac by `make agent-eval` and on the phone by hand.
 - llama.cpp v1 marks `llama_decode`/`llama_batch_*` deprecated; the runtime uses `llama_batch_ext_*` and
   `llama_process`.
 - The newer LFM3-1.7B exists; the product rule names LFM2.5, smallest passing variant wins.

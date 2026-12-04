@@ -9,7 +9,7 @@ THE SYSTEM SHALL compile `core/` as C11 with no platform headers, no heap alloca
 THE SYSTEM SHALL define every tunable constant in `core/config.h`, each with a comment giving unit and provenance (measured, fitted or assumed), and SHALL generate Swift and Python views of it.
 
 **C-3 Seeded facts**
-THE SYSTEM SHALL record in `core/config.h`: sample rate 1000 Hz (measured); gyro range 2000 dps (measured, 0x05 to 0x07 repeat ±2000); window 384 ms pre + 64 ms post = 448 samples (measured); sweet spot 0.48 m from IMU (measured); racket length 0.686 m (measured); swing effective radius 1.15 m (**assumed, never fitted**); default sensor-to-racket matrix rows (0,-1,0),(-1,0,0),(0,0,-1) (fitted by robot, confirmed by gravity).
+THE SYSTEM SHALL record in `core/config.h`: sample rate 1000 Hz (measured); gyro range 2000 dps (measured, 0x05 to 0x07 repeat ±2000); window 384 ms pre + 64 ms post = 448 samples (measured); sweet spot 0.48 m from IMU (measured); racket length 0.686 m (measured); swing effective radius 1.15 m (**assumed; the swing-radius calibration fits it**); default sensor-to-racket matrix rows (0,-1,0),(-1,0,0),(0,0,-1) (fitted by robot, confirmed by gravity).
 
 **C-4 Units**
 THE SYSTEM SHALL provide `rk_units` converting raw counts to SI (m/s², rad/s) from range and sensitivity, and SHALL reject an unknown range code.

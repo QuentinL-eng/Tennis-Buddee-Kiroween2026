@@ -100,7 +100,9 @@ public final class SimulatedRacketLink: RacketLink {
     }
 
     /// Plays the next recorded swing: pose stream through the swing, then the shot summary and its window.
-    public func swing() {
+    /// - Parameter custom: typed demo numbers that replace the recorded analysis (SI units). The sample window
+    ///   stays the real recording. Used for demo builds only.
+    public func swing(custom: CustomShot? = nil) {
         guard state.isConnected, !windows.isEmpty else { return }
         let w = windows[nextWindow % windows.count]
         nextWindow += 1
@@ -110,7 +112,7 @@ public final class SimulatedRacketLink: RacketLink {
             WindowChunk(shotId: shotId, index: $0.index, firstSample: $0.firstSample, accelScale: $0.accelScale,
                         gyroScale: $0.gyroScale, highgScale: $0.highgScale, samples: $0.samples)
         }
-        let summary = makeSummary(shotId: shotId, window: w, chunks: UInt8(chunks.count))
+        let summary = makeSummary(shotId: shotId, window: w, chunks: UInt8(chunks.count), custom: custom)
         unacked[shotId] = (summary, chunks)
         tasks.append(Task { [weak self] in
             guard let self else { return }
@@ -182,7 +184,7 @@ public final class SimulatedRacketLink: RacketLink {
 
     private var uptimeMs: UInt32 { UInt32(truncatingIfNeeded: Int(Date().timeIntervalSince(bootDate) * 1000)) }
 
-    private func makeSummary(shotId: UInt32, window w: FixtureWindow, chunks: UInt8) -> ShotSummary {
+    private func makeSummary(shotId: UInt32, window w: FixtureWindow, chunks: UInt8, custom: CustomShot?) -> ShotSummary {
         let time: ShotSummaryTime = timeSetUnixMs.map { start in
             .wallClock(ShotSummaryTimeWallClock(unixMs: start + UInt64(uptimeMs)))
         } ?? .bootRelative(ShotSummaryTimeBootRelative(uptimeMs: uptimeMs))
@@ -193,9 +195,11 @@ public final class SimulatedRacketLink: RacketLink {
                 faceAngle: a.faceAngleRad, swingPath: a.swingPathRad, impactAlong: a.impactAlongM,
                 impactAcross: a.impactAcrossM))
         } ?? .notAvailable
-        // No microphone in a fixture window, so the sweet-spot verdict is honestly not available.
-        return ShotSummary(shotId: shotId, time: time, detector: .highgJump, analysis: analysis,
-                           sweet: .notAvailable, sampleRate: UInt16(CoreConfig.sampleRateHz),
+        // No microphone in a fixture window, so the sweet-spot verdict is honestly not available
+        // unless the demo numbers set one.
+        return ShotSummary(shotId: shotId, time: time, detector: .highgJump,
+                           analysis: custom.map { .available($0.analysis) } ?? analysis,
+                           sweet: custom?.sweet.map { .available($0) } ?? .notAvailable, sampleRate: UInt16(CoreConfig.sampleRateHz),
                            windowSamples: UInt16(w.samples.count), impactIndex: UInt16(CoreConfig.windowPreSamples),
                            windowChunks: chunks, configCrc: 0, computeUs: 0)
     }

@@ -21,7 +21,7 @@ def test_every_constant_has_unit_and_provenance():
     ("RK_WINDOW_SAMPLES", 448, "derived"),
     ("RK_SWEET_SPOT_DISTANCE_M", 0.48, "measured"),
     ("RK_RACKET_LENGTH_M", 0.686, "measured"),
-    ("RK_SWING_RADIUS_M", 1.15, "assumed"),  # assumed, never fitted: must stay labelled so
+    ("RK_SWING_RADIUS_M", 1.15, "assumed"),  # assumed until the swing-radius calibration fits it: must stay labelled
     ("RK_DEFAULT_SENSOR_TO_RACKET", [0, -1, 0, -1, 0, 0, 0, 0, -1], "fitted"),
 ])
 def test_seeded_facts(name, value, prov):

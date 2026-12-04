@@ -1,4 +1,4 @@
-/* GENERATED, DO NOT EDIT. Test-only expected values from core/tools/gen_config.py (sha256 634289bdcb76b38df2679bb037b88745cba32689a64dd2a880bb163ab7a26c9d).
+/* GENERATED, DO NOT EDIT. Test-only expected values from core/tools/gen_config.py (sha256 8495b491abd34b44f351a2251d20cd4e474f44eb6f4ef490d061f74b7d4acb33).
  * test_config.c compares them bit-for-bit with what C computes from config.h. */
 #ifndef RK_CONFIG_EXPECT_H
 #define RK_CONFIG_EXPECT_H

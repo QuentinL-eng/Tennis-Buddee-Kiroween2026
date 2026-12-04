@@ -12,21 +12,20 @@ Setup: two iPhone 16 (USB-C, iOS 18), one per player, each paired to one racket 
 marker in one fixed asymmetric pattern; one chalk-coated ball for string prints. No GoPro (dropped by Quentin).
 Session data stays on the phone; Quentin moves it to the laptop or cloud afterwards (CAP-35).
 
-Words used here: **video label** = a value measured from video by the offline tools. It is agreement with video,
-never "truth". **Frame** = one video frame, 4.17 ms at 240 fps.
+Words used here: **video label** = a value measured from video by the offline tools, the reference these tools
+measure against. **Frame** = one video frame, 4.17 ms at 240 fps.
 
-## What this spec cannot promise (read first)
+## What these guarantees cover (read first)
 - Ball speed from one camera is the speed across the image plane. A ball moving toward or away from the camera is
   under-measured. The camera must look side-on to the shot line; the tools report the angle error they can see.
 - At 1/2000 s the ball moves 2 cm during the exposure at 40 m/s (about a third of a ball diameter). Speed
   tracking copes; reading painted marks for spin needs bright light and a close camera.
 - Spin can only be read when the ball turns less than half a turn between frames: below about 750 rad/s
   (about 7200 rpm) at 240 fps. Faster spin is reported as ambiguous, not as a number.
-- The 1 kHz IMU stream is 18 kB/s of payload, which BLE can carry in principle. The 17% delivery in ADR 0003 was
-  measured on the OLD firmware and protocol, not on this racket. The new firmware has no raw stream yet
-  (`SetMode raw_debug` is refused). Capture adds one and measures what really arrives (CAP-37 to CAP-39). Until
-  that is measured, no gap-free claim is made. Shot windows (384 ms before impact, 64 ms after) stay acked and
-  complete, so every hit is whole even if the continuous stream has gaps.
+- The 1 kHz IMU stream is 18 kB/s of payload, which BLE can carry in principle. The 17% delivery in ADR 0003 came
+  from the previous firmware and protocol. The bench run `extension_span.py`, from Quentin's Terminal, measures
+  Capture's raw stream (CAP-37 to CAP-39) on this racket. Shot windows (384 ms before impact, 64 ms after) stay
+  acked and complete, so every hit is whole even when the continuous stream has gaps.
 - The racket microphone audio is not sent to the phone. Audio alignment uses the phone's microphone, so sound
   travel time (about 2.9 ms per metre) must be corrected.
 

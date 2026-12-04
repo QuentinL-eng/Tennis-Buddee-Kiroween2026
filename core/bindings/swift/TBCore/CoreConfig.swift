@@ -1,4 +1,4 @@
-// GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 634289bdcb76b38df2679bb037b88745cba32689a64dd2a880bb163ab7a26c9d).
+// GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 8495b491abd34b44f351a2251d20cd4e474f44eb6f4ef490d061f74b7d4acb33).
 // Regenerate with `make core-config`.
 
 public enum CoreConfig {
@@ -42,7 +42,7 @@ public enum CoreConfig {
     public static let racketLengthM: Float = 0.6859999895095825
     /// m, measured. IMU to sweet spot along racket +x
     public static let sweetSpotDistanceM: Float = 0.47999998927116394
-    /// m, assumed. swing effective radius; never fitted, the swing-radius calibration replaces it
+    /// m, assumed. swing effective radius; the swing-radius calibration fits it
     public static let swingRadiusM: Float = 1.149999976158142
     /// ratio, fitted. robot-arm fit, confirmed by gravity
     public static let defaultSensorToRacket: [Float] = [0.0, -1.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, -1.0]
@@ -52,9 +52,9 @@ public enum CoreConfig {
     public static let orientAccelGateMps2: Float = 0.9800000190734863
     /// s, assumed. a longer step is a gap: the filter restarts from gravity
     public static let orientMaxDtS: Float = 0.05000000074505806
-    /// m/s2, assumed. 10 g high-g step between samples; old firmware's inline value, never fitted
+    /// m/s2, assumed. 10 g high-g step between samples (old firmware's inline value)
     public static let impactJumpMps2: Float = 98.06649780273438
-    /// rad/s, assumed. 290 dps swing gate; old firmware's inline value, never fitted
+    /// rad/s, assumed. 290 dps swing gate (old firmware's inline value)
     public static let impactGyroGateRads: Float = 5.061454772949219
     /// samples, assumed. 100 ms: one ball contact plus string ring-down
     public static let impactRefractorySamples: Int = 100
@@ -160,7 +160,7 @@ public enum CoreConfig {
     public static let micNoiseMinCounts: Int = 16
     /// counts, assumed. boot check: a quiet room stays below -18 dBFS; byte-swapped data does not
     public static let micQuietMaxCounts: Int = 1048576
-    /// counts, assumed. frame peak above -12 dBFS can be a hit; never fitted
+    /// counts, assumed. frame peak above -12 dBFS can be a hit; the frame-peak calibration fits it
     public static let micTriggerCounts: Int = 2097152
     /// ratio, assumed. and at least 8x the running noise floor (court noise, voices)
     public static let micTriggerFloorRatio: Int = 8

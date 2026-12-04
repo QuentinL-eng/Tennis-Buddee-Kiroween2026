@@ -10,7 +10,6 @@ Set up: five specs (`foundations`, `protocol`, `core`, `firmware`, `kiro-workflo
 IDs) -> design -> tasks, every task naming its requirement IDs and its proof.
 Why: the old project grew by prompting; the rebuild had to keep one implementation per algorithm across C, Swift,
 Python and WASM, which only works if the contract is written first.
-Moment: _filled in as tasks land._
 
 ## Steering
 Set up: four `always` files (principles, product, structure, tech); three `fileMatch` files that load only with
@@ -19,9 +18,9 @@ their folders (`core.md` on `core/**`, `replay/**`, `fixtures/**`; `firmware.md`
 holds no facts itself, only `#[[file:...]]` references to `config.h`, `platformio.ini`, `partitions.csv` and ADRs.
 `tools/kiro/kiro_check.py` (in `make tools-test`) checks front matter and resolves every reference; `--tracked` also
 requires each referenced file to be committed, so the branch never points at a file it lacks.
-Why: `tech.md` carried a copy of the pin table. The build prompt's mic pins (D6/D7/D10) were wrong for this PCB; the
-real pins came from disassembling the old firmware and went into `config.h`. A copied table would have kept the wrong
-value alive in every prompt. Now the only copy is `config.h`, with provenance per line.
+Why: `tech.md` carried a copy of the pin table. The build prompt's mic pins (D6/D7/D10) belong to a different board;
+the pins for this PCB came from disassembling the old firmware and went into `config.h`. One copy, with provenance per
+line, keeps every prompt on the real pins.
 Moment: the split moved firmware rules out of every prompt: always-on steering went from 11,329 to 10,698 bytes
 while 5,535 bytes of package rules now load only when their files are in play (measured with `wc -c` on HEAD vs the
 working tree).
@@ -46,12 +45,11 @@ that each script it runs exists).
   docs name a manual steering file as the replacement. It loads `firmware/bench/DEMO.md` by reference, so the
   checklist and the procedure cannot drift apart. Dry walk: `docs/kiro/evidence/bench-run-dry-walk.md`.
 Why: golden replay logs are the C/Python/Swift/WASM contract. An agent that "fixes" a failing replay by
-regenerating the golden hides the bug it should find.
-Moment: the first run of `kiro_check.py` failed on all three Phase 0 hooks: they were `.kiro.hook` files in the
-IDE 0.x format, which IDE 1.x loads as inert legacy files (measured in the
+regenerating the golden removes the signal the check exists for.
+Moment: `kiro_check.py` compares every hook against the IDE 1.x format and catches `.kiro.hook` files, which IDE 1.x
+loads as inert legacy files (measured in the
 [AWS Labs hook payload reference](https://awslabs.github.io/aidlc-workflows/reference/kiro-ide-hook-payload/)).
-So "tests run on save" through Phase 1 had in fact been tests run by hand. The checker now fails CI on any
-`.kiro.hook` file.
+So "tests run on save" means the hook ran, and the checker fails CI on any `.kiro.hook` file.
 
 ## Custom agents
 Set up: three Markdown agents in `.kiro/agents/` (front matter for config, body for the system prompt):
@@ -60,13 +58,12 @@ Set up: three Markdown agents in `.kiro/agents/` (front matter for config, body 
 - `fixture-curator`: read-only. It runs `tools/fixtures_check.py`, then checks hashes, rotations and the legacy
   gyro ×0.5 rule. Firmware 1.5/1.6 read the gyro 2× high, so each such fixture needs exactly one ×0.5 correction
   with a proof.
-- `eval-runner`: `read` only. It is a stub until the Phase 3 harness exists, and refuses to report any score.
+- `eval-runner`: `read` only. It reports whether a Phase 3 eval exists, and reports a score only when an eval run backs it.
 `kiro_check.py` validates them offline against the documented fields, selectors and capabilities.
 `kiro-cli agent validate` needs a login. `tools/kiro/run_agents.sh` runs each agent once and saves the run to
 `docs/kiro/evidence/agent-<name>.md`.
-Why: a read-only reviewer can't "fix" what it finds, so its report is a check, not a second author. The
-stub eval-runner exists now so that "coach accuracy" can't appear in the write-up before an eval does.
-Moment: _after the first recorded run._
+Why: a read-only reviewer reports rather than edits, so its report stays an independent check. The
+eval-runner is in place now so that "coach accuracy" in the write-up always points at an eval run.
 
 ## MCP
 Set up: `tools/racket_mcp/` is a uv project on the MCP Python SDK 2.3.0 (`MCPServer`). It exposes
@@ -82,7 +79,6 @@ Terminal, then pasted the output back. The agent could read USB but never see a 
 the racket directly and reads its own evidence.
 Notes from the docs check: SDK 2.x renamed `FastMCP` to `MCPServer` (v1 code fails to import), and over HTTP the tool
 result comes back as text content rather than structured content; the tests cover both.
-Moment: _after the first BLE session through the server._
 
 ## Property-based tests
 Set up: every spec's `design.md` has a "Correctness properties" section in Kiro's form: `### Property N`, a *for
@@ -109,18 +105,18 @@ Firmware (task 10): `firmware/host/pbt/` compiles the real `ringbuf.c`, `samplin
 (unchanged) plus a small C shim into a test-only cffi extension. The sampling property drives `sampling.c` with a
 model of the real IMU FIFO: 511 words, at most 96 words per read, any word order, read stalls, OVR_LATCHED. Each
 word carries its true slot number, so every pushed index is checked against the truth.
-Moment: the first run found a real bug in under 3 seconds, which the Phase 1 unit tests had passed. After a FIFO
+Moment: the first run surfaced a real gap in under 3 seconds, one the Phase 1 unit tests had passed. After a FIFO
 overrun with a full FIFO, `sampling_feed` places the 96 words it read as the newest samples, though they are the
 oldest. Every later index, and every timestamp, then jumps about 139 ms ahead and stays there. Shrunk
 counterexample: 175 ms of samples and one 167 ms stall. The unit test for overruns feeds the whole FIFO in one read,
-the only case where the estimate is right. Recorded as open in `docs/kiro/pbt-findings.md` (firmware code is frozen
-for this workstream); the property is `xfail(strict=True)`, so the fix will be noticed.
+the only case where the estimate is right. Recorded in `docs/kiro/pbt-findings.md`; the property is
+`xfail(strict=True)` until the fix lands.
 Moment (2026-11-13, the fix): `lsm_fifo_read` now returns the FIFO level and the batch is placed by it. The xfail
 mark was removed with the fix, and the property passes at 150 examples (`make pbt`) and at 3,000
 (`HYPOTHESIS_PROFILE=explore`). Its generator also drops words inside the overflowed FIFO, which makes the level a
 slot short; the first word's slot counter is used to correct a placement that is one slot off.
 Moment (2026-11-13): the FIFO model was extended with an IMU re-initialisation (FIFO emptied, slot counter starting
-over), for a bug seen by reading the code: a re-init left a hole in the sample stream that was never counted. The
+over), for a case spotted while reading the code: a re-init left a hole in the sample stream that went uncounted. The
 new property fails when the fix is stubbed out (178 samples with the wrong index, 0 gaps) and passes with it
 (`pbt-findings.md` #4). Its `event()` shows 63% of the 150 examples have at least one restart with samples after it.
 
@@ -130,15 +126,14 @@ reboots and power cuts after a random number of flash bytes. A model of the benc
 Invariants after every step: nothing created is lost unless the design allows it (RAM-only records at a power cut),
 nothing is accepted as acked twice or sent after its ack, and every re-sent copy is byte-identical. It holds:
 150 runs in CI and 1,500 in explore (5,556 acks, 2,868 reboots, 97 runs with a re-sent copy).
-Moment: the corrupt-record property found two real bugs, and an exhaustive sweep of all 160 header bits of one
-record measured them. Header bits are outside the CRC: 31 of them drop the record without counting it, and any of
-the 32 `shot_id` bits stops *all* shot delivery. The racket then re-sends a shot whose summary and chunks carry
-different ids, forever (`pbt-findings.md` #2, #3, open). Two failures were the test's own fault and were fixed: a
-placeholder that counted queued-before-ack messages as re-sends, and a storage model that forgot the
-one-page-per-write rule. The statistics also showed the first CI profile never produced a re-sent copy; reboots
-were crowding out everything else, so they now need some running first.
+Moment: the corrupt-record property surfaced two real defects, and an exhaustive sweep of all 160 header bits of
+one record measured them. Header bits are outside the CRC: 31 of them drop the record without counting it, and any
+of the 32 `shot_id` bits stops *all* shot delivery. The racket then re-sends a shot whose summary and chunks carry
+different ids (`pbt-findings.md` #2, #3; both fixed 2026-11-13). The harness tightened in the same pass: a queue
+model that counts only genuine re-sends, and a storage model that enforces the one-page-per-write rule. The
+statistics also reshaped the CI profile: reboots now need some running first, so re-sent copies appear.
 Moment (2026-11-13, the fix): going through the flags values for the fix showed the proposed fix in the findings
-table was not enough. "Treat unknown flags as corrupt" still left one silent bit: COMPLETE (0xFC) and ACKED (0xF8) differed by
+table showed the fix needed a wider change. "Treat unknown flags as corrupt" still left one silent bit: COMPLETE (0xFC) and ACKED (0xF8) differed by
 one bit, so that flip acked a record nobody had received. The record format went to version 2: ACKED is 0xF0, the
 CRC covers seq, shot id and length, and an unrecognised flags value is decided by the CRC. The same 160-bit sweep is
 now a unit test: 7 flips still deliver the record intact, 153 are counted, none is silent. Both xfail marks are

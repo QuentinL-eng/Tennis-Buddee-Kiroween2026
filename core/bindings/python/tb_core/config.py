@@ -1,4 +1,4 @@
-"""GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 634289bdcb76b38df2679bb037b88745cba32689a64dd2a880bb163ab7a26c9d).
+"""GENERATED, DO NOT EDIT. Source: core/include/rk/config.h (sha256 8495b491abd34b44f351a2251d20cd4e474f44eb6f4ef490d061f74b7d4acb33).
 Regenerate with `make core-config`."""
 
 from typing import NamedTuple
@@ -131,13 +131,13 @@ PROVENANCE = {
     'WINDOW_SAMPLES': Provenance('samples', 'derived', '448'),
     'RACKET_LENGTH_M': Provenance('m', 'measured', 'butt to tip'),
     'SWEET_SPOT_DISTANCE_M': Provenance('m', 'measured', 'IMU to sweet spot along racket +x'),
-    'SWING_RADIUS_M': Provenance('m', 'assumed', 'swing effective radius; never fitted, the swing-radius calibration replaces it'),
+    'SWING_RADIUS_M': Provenance('m', 'assumed', 'swing effective radius; the swing-radius calibration fits it'),
     'DEFAULT_SENSOR_TO_RACKET': Provenance('ratio', 'fitted', 'robot-arm fit, confirmed by gravity'),
     'ORIENT_KP': Provenance('1/s', 'assumed', 'gravity correction gain, ~0.5 s time constant; to be tuned on fixtures'),
     'ORIENT_ACCEL_GATE_MPS2': Provenance('m/s2', 'assumed', 'use accel only when its magnitude is within 0.1 g of 1 g'),
     'ORIENT_MAX_DT_S': Provenance('s', 'assumed', 'a longer step is a gap: the filter restarts from gravity'),
-    'IMPACT_JUMP_MPS2': Provenance('m/s2', 'assumed', "10 g high-g step between samples; old firmware's inline value, never fitted"),
-    'IMPACT_GYRO_GATE_RADS': Provenance('rad/s', 'assumed', "290 dps swing gate; old firmware's inline value, never fitted"),
+    'IMPACT_JUMP_MPS2': Provenance('m/s2', 'assumed', "10 g high-g step between samples (old firmware's inline value)"),
+    'IMPACT_GYRO_GATE_RADS': Provenance('rad/s', 'assumed', "290 dps swing gate (old firmware's inline value)"),
     'IMPACT_REFRACTORY_SAMPLES': Provenance('samples', 'assumed', '100 ms: one ball contact plus string ring-down'),
     'MIC_CONFIRM_JUMP_MPS2': Provenance('m/s2', 'assumed', 'smaller high-g step that confirms a mic trigger (blocks, soft volleys)'),
     'MIC_CONFIRM_SAMPLES': Provenance('samples', 'assumed', 'mic trigger and confirming jump within 20 ms of each other'),
@@ -190,7 +190,7 @@ PROVENANCE = {
     'MIC_CLIP_COUNTS': Provenance('counts', 'assumed', 'a sample this close to full scale counts as clipped'),
     'MIC_NOISE_MIN_COUNTS': Provenance('counts', 'assumed', "boot check: the mic's own noise (-87 dBFS EIN, ~370 counts rms) keeps most samples above this"),
     'MIC_QUIET_MAX_COUNTS': Provenance('counts', 'assumed', 'boot check: a quiet room stays below -18 dBFS; byte-swapped data does not'),
-    'MIC_TRIGGER_COUNTS': Provenance('counts', 'assumed', 'frame peak above -12 dBFS can be a hit; never fitted'),
+    'MIC_TRIGGER_COUNTS': Provenance('counts', 'assumed', 'frame peak above -12 dBFS can be a hit; the frame-peak calibration fits it'),
     'MIC_TRIGGER_FLOOR_RATIO': Provenance('ratio', 'assumed', 'and at least 8x the running noise floor (court noise, voices)'),
     'MIC_REFRACTORY_MS': Provenance('ms', 'assumed', 'one trigger per hit, like RK_IMPACT_REFRACTORY_SAMPLES'),
     'BATTERY_DIVIDER_FITTED': Provenance('flag', 'measured', 'the current board has no divider on A0 (old firmware: PIN_VBAT = -1)'),

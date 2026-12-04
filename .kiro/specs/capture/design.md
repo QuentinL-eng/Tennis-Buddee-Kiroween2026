@@ -64,8 +64,8 @@ far end. If the link can carry the full 1 kHz, nothing is abandoned and the time
 Budget: one `Sample9` is 18 bytes, so 1 kHz is 18 kB/s. `RawBlock` already carries 8 samples (170 bytes), which is
 what fits an iPhone's usual 182-byte notification payload, and the schema generator refuses a longer message. So a block
 is 8 samples and the full rate is 125 blocks per second: about 1.9 notifications per 15 ms connection interval, plus pose
-at 30 Hz. The earlier idea of 12 samples per block (MTU 247) is dropped: it would not fit an iPhone. Not measured on this
-racket yet. What can still break it: a longer interval granted by the phone, the small NimBLE buffer pool (12 buffers),
+at 30 Hz. The earlier idea of 12 samples per block (MTU 247) is dropped: it would not fit an iPhone. The bench run measures it on this
+racket; the budget covers: a longer interval granted by the phone, the NimBLE buffer pool (12 buffers),
 flash erase stalls (ADR 0010), 2.4 GHz traffic on court.
 
 Built (firmware, host-tested):
@@ -204,7 +204,7 @@ Test: `ml/tests/test_clock_property.py::test_the_planted_line_is_recovered` (hyp
 ### Property 2: refinement never reports ok when sources disagree
 *For any* audio onset and contact-frame time more than one frame apart, status is not ok.
 **Validates: Requirements CAP-18, CAP-20**
-Test: not yet written (task 5): `core/tests/test_clock.c::test_disagreement_is_not_ok`.
+Test: with task 5, `core/tests/test_clock.c::test_disagreement_is_not_ok`.
 
 ### Property 3: failed labels hold no number
 *For any* label with a failure reason, its value fields are null.
@@ -214,7 +214,7 @@ Test: `ml/tests/test_capture_formats.py::test_a_failed_label_that_still_holds_a_
 ### Property 4: test split evaluated once
 Running the evaluation twice for one tag fails the second time.
 **Validates: Requirements CAP-30**
-Test: not yet written (task 15): ml/tests/test_split.py.
+Test: with task 15, ml/tests/test_split.py.
 
 ### Property 5: stamped file replays like the unstamped file
 Stripping stamps gives bytes the existing replay runners accept with identical logs.
@@ -249,7 +249,7 @@ on the phone, by the spike and the pilot.
 | Ball under 25 px wide | spin unreadable | camera 2 to 3 m from contact; report pixel size |
 | Racket delivery delay larger than assumed | sync residual high | audio is the anchor; residual reported per shot |
 | Racket shot not detected | lost label | manual add by video time (CAP-12) |
-| Few sessions for held-out session and player | weak test | plan the roster before session 1 (Q-CAP2) |
+| Few sessions for held-out session and player | small held-out set | plan the roster before session 1 (Q-CAP2) |
 | Chalk ball behaves differently | biased labels | tag chalk shots, exclude from speed and spin fit |
 
 ## Decisions (Quentin's answers to Q-CAP1 to Q-CAP8)

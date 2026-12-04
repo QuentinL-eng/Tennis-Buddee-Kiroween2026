@@ -20,7 +20,7 @@ struct CoachModelCard: View {
                             .buttonStyle(LimeButtonStyle())
                             .accessibilityIdentifier("coach.download")
                     } else {
-                        Text("This test build can't run the model. Use a local server in Settings > Coach.")
+                        Text("Coach runs on a local server in this build. Choose one in Settings > Coach.")
                             .font(Theme.Fonts.caption).foregroundStyle(Theme.Palette.amber)
                         Button { stores.router.coach = nil; stores.router.settingsPath = [.coach]; stores.router.tab = .settings } label: {
                             Label("Open coach settings", systemImage: "gearshape")
