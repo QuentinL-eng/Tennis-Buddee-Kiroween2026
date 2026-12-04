@@ -91,4 +91,4 @@ Test: `protocol/gen/tests/test_gen_py.py::test_decode_never_crashes_on_junk`
 *For any* schema with a duplicate id, a physical field without a unit, overlapping offsets or a message over the MTU
 payload, loading fails with that reason.
 **Validates: Requirements P-12**
-Test: not yet a property test (example-based in `protocol/gen/tests`).
+Test: example-based in `protocol/gen/tests`.

@@ -45,6 +45,7 @@ struct RacketView: View {
                 .accessibilityIdentifier("racket.simulated")
             }
             .padding(.top, 12)
+            if racket.isSimulated && racket.isConnected { DemoShotPanel(racket: racket) }
             if !racket.statusRows.isEmpty {
                 SectionTitle("Status")
                 Card(padding: 16) { ForEach(racket.statusRows, id: \.label) { InfoRow($0.label, $0.value) } }

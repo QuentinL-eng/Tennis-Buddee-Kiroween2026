@@ -108,7 +108,13 @@ final class RacketStore {
         link?.connect()
     }
 
-    func simulateSwing() { (link as? SimulatedRacketLink)?.swing() }
+    /// Typed demo shots played one per swing, in order, before the recordings are used (demo footage).
+    var demoScript: [CustomShot] = []
+
+    func simulateSwing(custom: CustomShot? = nil) {
+        let next = custom ?? (demoScript.isEmpty ? nil : demoScript.removeFirst())
+        (link as? SimulatedRacketLink)?.swing(custom: next)
+    }
     func simulateTap(_ count: Int, side: RacketTap.Side = .face) {
         (link as? SimulatedRacketLink)?.tap(TapGesture(rawValue: UInt8(count)) ?? .single,
                                             side: side == .face ? .face : side == .edge ? .edge : .unknown)

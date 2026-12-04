@@ -4,7 +4,7 @@ DRAFT. Order follows Quentin's deliverables. Before each task: state the require
 done when its test passes. Commands: `make core-test`, `make py-test`, `make swift-test`, `make app-build`,
 `make app-test`, `make ci`. New targets to add: `make capture-test` (labelling and fit tests in `ml/`).
 
-Device-only checks (camera, drive, heat) cannot run in the simulator or in my shell. Quentin runs them; the task
+Device-only checks (camera, drive, heat) run on the device: Quentin runs them, and the task
 says what to run and what result to send back.
 
 - [ ] 1. **Spike: 240 fps to a USB-C SD reader.** Requirements: CAP-2, CAP-7, CAP-8, CAP-9. Minimal throwaway
@@ -24,12 +24,12 @@ says what to run and what result to send back.
       into every `ShotSummary` (`not_available` only when core could not analyse or a value does not fit; never
       invented); `link_sm` sends summary and chunks, resends until acked; backlog keeps them in RAM and flash
       (`exactly_once.py` PASS on the racket, 7 shots over two boots). Host tests: 20 of 20 pass (`test_shots`,
-      `test_link_sm`, `test_backlog`, `test_pipeline` and others). Still to do inside 2b, before any raw code is
+      `test_link_sm`, `test_backlog`, `test_pipeline` and others). Inside 2b, before any raw code is
       merged: a new host test `test_link_ext` proving that with an extension running and a full transmit
       queue, every summary and every window chunk is still delivered once, in order, and the same bytes as without
       the extension. The app side of CAP-41 is in task 6 and 7.
 - [~] 2b. (host part done 2026-11-17: extension store and scheduler, link_ext, reserve guard, sampling hook, SetMode raw_debug,
-      `extension_span.py` + its analysis tests; firmware image builds. Flashed 2026-11-17; store depth measured: 1024 (2048 breaks BLE). Still open: the bench run `extension_span.py` from Quentin's Terminal.) **Middle-out extension in the firmware and bench measurement.** CAP-37, CAP-38, CAP-39, CAP-40 (and
+      `extension_span.py` + its analysis tests; firmware image builds. Flashed 2026-11-17; store depth measured: 1024 (2048 breaks BLE). Next: the bench run `extension_span.py` from Quentin's Terminal.) **Middle-out extension in the firmware and bench measurement.** CAP-37, CAP-38, CAP-39, CAP-40 (and
       firmware spec FW-17). Schema: doc change only (a block stays 8 samples; 12 would not fit an iPhone). New `extension` component: sample store,
       cursor pair, scheduler in `link`, config constants. First step: measure free heap with BLE up and set the store
       depth from it. Test (host): blocks go alternately before and after, nearest first; `fwd` never passes `now`;

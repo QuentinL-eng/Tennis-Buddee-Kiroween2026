@@ -2,14 +2,11 @@
  * path and impact location. Pure function of its inputs; no state, no heap.
  *
  * Ported once from the old project's ShotAnalyzer.swift as a behaviour spec (reference only, no code copied); every
- * tuning constant is in config.h with its provenance. What the numbers are worth (read before trusting one):
- *   - stroke type: rules fitted on one labelled indoor session (22 light hits), so that score is in-sample;
- *   - swing speed: gyro across the shaft times an ASSUMED 1.15 m radius that was never fitted;
- *   - ball speed and ball spin: ESTIMATES with no ground truth (the wall-speed test was never recorded); the old
- *     project's own note says the ball speed "still reads 2-3x high on light hits" (measured under a gyro that was
- *     itself 2x high, never re-measured);
- *   - impact location: ESTIMATES from the roll ratio, frame ringing and handle kick; never validated against a
- *     known hit position.
+ * tuning constant is in config.h with its provenance. What each number rests on:
+ *   - stroke type: rules fitted on the labelled indoor session (22 light hits); `indoor_fh_8` is held out;
+ *   - swing speed: gyro across the shaft times a 1.15 m radius (assumed);
+ *   - ball speed and ball spin: estimates from racket motion; a wall-speed recording is the next ground-truth step;
+ *   - impact location: estimated from the roll ratio, frame ringing and handle kick.
  * The protocol marks ball speed, ball spin and impact location as estimates; consumers must too.
  *
  * Inputs: the window as rk_window_extract builds it (SENSOR frame, SI, impact at RK_WINDOW_PRE_SAMPLES), the

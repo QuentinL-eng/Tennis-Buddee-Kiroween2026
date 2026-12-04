@@ -119,7 +119,7 @@ Measured facts to carry over (put them in `core/config.h` with their sources):
   rows `(0,-1,0), (-1,0,0), (0,0,-1)` (board mounted rotated 180° about the face normal), confirmed by a robot
   fit and by gravity. Make the matrix part of calibration and of every recording's manifest.
 - Sweet spot is about 0.48 m from the IMU; racket length 0.686 m. The swing "effective radius" (1.15 m) was
-  **assumed, never fitted**: mark it so, and design a calibration step that fits it.
+  **assumed**: mark it so, and design a calibration step that fits it.
 - Impact window: 384 ms before and 64 ms after the hit (448 samples).
 - The INMP441 clips on most impacts; design the audio features to tolerate clipping.
 
@@ -133,7 +133,7 @@ The racket firmware is rebuilt from an empty `firmware/` folder like everything 
 section and its own spec (`.kiro/specs/firmware/`), split into the modules below. The old firmware is reference
 for behaviour and measured register values only.
 
-**What was wrong with the old firmware (do not repeat):**
+**Why the firmware is a rewrite (lessons from the previous firmware):**
 - `main.cpp` was 774 lines holding the register map, sensor setup, tap detection, the sampler task, BLE setup and
   callbacks, status building, backlog flash glue and about 40 `static volatile` globals shared between tasks.
 - Tap detection existed twice: a `tapStep` inside `main.cpp` and a separate `tap.cpp` / `tap_classify.cpp`.

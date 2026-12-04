@@ -4,7 +4,7 @@ A profile is what the app would know about one player: per stroke a `lab` dict (
 toolsim.py), a last shot and a last session. Two sources, always labelled:
 
   real       built from `Smart Racket Data/real_sessions` (one player, 235 shots from the old analysis, most unusable).
-             Only speed, spin and spin type are used: the old file's contact offsets have an unconfirmed sign and scale,
+             Only speed, spin and spin type are used: the old file's contact offsets carry an assumed sign and scale,
              so they are left out rather than guessed (honest data).
   synthetic  drawn from ranges that bracket the real data and common club play. Each one is built to show zero, one or
              two of the tips in agent/tips, and the tip rules in agent/diagnose.py confirm it does.

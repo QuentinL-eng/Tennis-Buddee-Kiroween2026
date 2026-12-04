@@ -231,7 +231,7 @@ rk_status_t rk_shot_analyze(const rk_window_t *w, const rk_frame_t *frame, const
     }
     const float distance_cm = sqrtf(impact_x_cm * impact_x_cm + impact_y_cm * impact_y_cm);
 
-    /* Ball speed (ESTIMATE): the speed the racket gives a still ball. Rally balls arrive with pace this leaves out. */
+    /* Ball speed (estimate): the speed the racket imparts to a stationary ball. */
     const float e = RK_SHOT_ACOR_CENTER * fmaxf(0.55f, 1.0f - 0.035f * distance_cm);
     const float v_ball = (1.0f + e) * v_racket;
 

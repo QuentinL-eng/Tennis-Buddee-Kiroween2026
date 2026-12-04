@@ -9,8 +9,8 @@ on-demand workflow that IDE 0.x `userTriggered` hooks used to be; IDE 1.0 replac
 
 ## Rules
 - Use the racket-mcp tools when the server is connected (`racket_status`, `read_crash_log`, `capture_hits`,
-  `run_exactly_once`). Without it, give the user the exact command for their own Terminal; Bluetooth does not work
-  inside the agent sandbox, USB serial does.
+  `run_exactly_once`). Without it, give the user the exact command for their own Terminal; Bluetooth runs from
+  the user's Terminal, USB serial from the sandbox.
 - A line is ticked only from output seen in this session. Never tick from memory or from an earlier run.
 - A failure stops the walk: report the section, the output, and the likely cause; fix it in a spec task, then rerun.
 

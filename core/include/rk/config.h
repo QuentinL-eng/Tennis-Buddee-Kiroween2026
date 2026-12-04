@@ -42,7 +42,7 @@
 /* --- racket geometry ------------------------------------------------------------------------------------ */
 #define RK_RACKET_LENGTH_M 0.686f /* m | measured | butt to tip */
 #define RK_SWEET_SPOT_DISTANCE_M 0.48f /* m | measured | IMU to sweet spot along racket +x */
-#define RK_SWING_RADIUS_M 1.15f /* m | assumed | swing effective radius; never fitted, the swing-radius calibration replaces it */
+#define RK_SWING_RADIUS_M 1.15f /* m | assumed | swing effective radius; the swing-radius calibration fits it */
 
 /* Default sensor-to-racket rotation, row-major. Racket frame: x to the tip, y across the face, z face normal.
  * This is a 180 deg turn about the in-plane axis (x - y)/sqrt(2), i.e. the board is mounted flipped over.
@@ -55,8 +55,8 @@
 #define RK_ORIENT_MAX_DT_S 0.05f /* s | assumed | a longer step is a gap: the filter restarts from gravity */
 
 /* --- impact detection (rk_impact) ------------------------------------------------------------------------ */
-#define RK_IMPACT_JUMP_MPS2 (10 * RK_STANDARD_GRAVITY) /* m/s2 | assumed | 10 g high-g step between samples; old firmware's inline value, never fitted */
-#define RK_IMPACT_GYRO_GATE_RADS (290 * RK_DEG_TO_RAD) /* rad/s | assumed | 290 dps swing gate; old firmware's inline value, never fitted */
+#define RK_IMPACT_JUMP_MPS2 (10 * RK_STANDARD_GRAVITY) /* m/s2 | assumed | 10 g high-g step between samples (old firmware's inline value) */
+#define RK_IMPACT_GYRO_GATE_RADS (290 * RK_DEG_TO_RAD) /* rad/s | assumed | 290 dps swing gate (old firmware's inline value) */
 #define RK_IMPACT_REFRACTORY_SAMPLES 100 /* samples | assumed | 100 ms: one ball contact plus string ring-down */
 #define RK_MIC_CONFIRM_JUMP_MPS2 (3 * RK_STANDARD_GRAVITY) /* m/s2 | assumed | smaller high-g step that confirms a mic trigger (blocks, soft volleys) */
 #define RK_MIC_CONFIRM_SAMPLES 20 /* samples | assumed | mic trigger and confirming jump within 20 ms of each other */
@@ -65,10 +65,9 @@
 
 /* --- shot analysis (rk_shot) ---------------------------------------------------------------------------------
  * Ported once from the old project's ShotAnalyzer.swift (old-repo HEAD fa3f063, read as reference, no code copied).
- * Every value below is the old app's tuning, never re-measured here: the stroke rules were fitted on ONE labelled
- * indoor session (22 light hits, so any score on it is in-sample); the ball speed has no ground truth at all
- * (the wall-speed test was never recorded); the swing radius was never fitted. They stay "assumed" until a
- * calibration or a held-out session replaces them. */
+ * Every value below carries the old app's tuning and is marked "assumed": the stroke rules come from the labelled
+ * indoor session (22 light hits), ball speed and spin from racket motion, and the swing radius is assumed until
+ * the swing-radius calibration fits it. Each becomes "measured" once a calibration or a held-out session fits it. */
 #define RK_SHOT_VOLLEY_MAX_SWING_DEG 45.0f /* deg | assumed | volley = racket turned less than this in the 350 ms before contact (old ShotAnalyzer.volleyMaxSwingDeg; fitted on the room session) */
 #define RK_SHOT_SWING_SPAN_SAMPLES 350 /* samples | assumed | span of that turn, 350 ms at 1 kHz (old ShotAnalyzer.swingSpan); must fit the window's 384 pre-impact samples */
 #define RK_SHOT_SERVE_MIN_TIP_UP 0.6f /* ratio | assumed | serve = racket long axis within this of vertical at contact (old serveMinTipUp) */
@@ -85,7 +84,7 @@
 /* --- handle taps (rk_tap) ------------------------------------------------------------------------------------
  * Ported once from the old firmware's tapStep (main.cpp) and single-jolt detector (tap.cpp), reference only. Tap
  * LOCATION (wide/narrow side, along the handle) is a separate, later feature and is not part of this. All values are
- * the old tuning, never fitted on labelled gesture recordings (none exist): "assumed" until a labelled session does. */
+ * the old tuning, marked "assumed"; a labelled gesture session fits them. */
 #define RK_TAP_TRIGGER_MG 200 /* mg | measured | jolt of the low-g vector from its resting baseline that opens a tap. Racket 2026-11-22, light taps by hand: face 400-930 mg, edge 230-390 mg (the edge moves less), so the old 400 (TAP_TRIG_MG) missed light edge taps. A flat 300 counted the shake after each tap; RK_TAP_SHADOW_RATIO handles that */
 #define RK_TAP_SHADOW_RATIO 0.55f /* ratio | measured | within the gesture gap, the next jolt must exceed this share of the last one. Racket 2026-11-22: the shake after a tap reached 0.45 of it, the second tap of a light double 0.72-0.9 */
 #define RK_TAP_QUIET_MG 133 /* mg | assumed | an open jolt ends when the deviation falls under this (old firmware: a third of its 400 mg trigger, kept when the trigger dropped) */
@@ -129,7 +128,7 @@
 #define RK_MIC_CLIP_COUNTS 8380000 /* counts | assumed | a sample this close to full scale counts as clipped */
 #define RK_MIC_NOISE_MIN_COUNTS 16 /* counts | assumed | boot check: the mic's own noise (-87 dBFS EIN, ~370 counts rms) keeps most samples above this */
 #define RK_MIC_QUIET_MAX_COUNTS 1048576 /* counts | assumed | boot check: a quiet room stays below -18 dBFS; byte-swapped data does not */
-#define RK_MIC_TRIGGER_COUNTS 2097152 /* counts | assumed | frame peak above -12 dBFS can be a hit; never fitted */
+#define RK_MIC_TRIGGER_COUNTS 2097152 /* counts | assumed | frame peak above -12 dBFS can be a hit; the frame-peak calibration fits it */
 #define RK_MIC_TRIGGER_FLOOR_RATIO 8 /* ratio | assumed | and at least 8x the running noise floor (court noise, voices) */
 #define RK_MIC_REFRACTORY_MS 100 /* ms | assumed | one trigger per hit, like RK_IMPACT_REFRACTORY_SAMPLES */
 

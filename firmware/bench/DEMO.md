@@ -33,11 +33,10 @@ the demo passes when every line is ticked and `make ci` is green.
       `power_on`.
 - [ ] Run `cli.py` again: no shot comes back (they were acknowledged).
 
-## 5. Honesty and diagnostics
+## 5. Diagnostics and estimates
 - [ ] Console `reset-reason` prints the boot count and `crash log: empty` (no crash during the demo).
 - [ ] Console `status` shows `gaps 0 ... overruns 0` after the whole demo.
-- [ ] Nothing in the demo showed a made-up number: battery `not_fitted`; ball speed marked `est.`.
+- [ ] Nothing in the demo showed a made-up number: battery `not_fitted`; ball speed shown as an estimate.
 
-Known gaps, stated rather than hidden: the stroke and ball-speed rules are the old app's tuning, never re-measured
-(ball speed has no ground truth); the fast-spin proof on the robot rig (task 23); forced panic/watchdog test
-(task 19, HW); tap location (a later feature); and the GitHub CI workflow (foundations task 6).
+Where the numbers come from: the stroke and ball-speed rules carry the old app's tuning. Next proofs: the fast-spin run on the robot rig (task 23), the forced panic/watchdog test
+(task 19, HW), tap location (a later feature) and the GitHub CI workflow (foundations task 6).

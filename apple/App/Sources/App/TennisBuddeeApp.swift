@@ -33,6 +33,10 @@ struct TennisBuddeeApp: App {
             let defaults = uiTest ? (UserDefaults(suiteName: "uitest-\(UUID())") ?? .standard) : .standard
             let s = try AppStores(inMemory: uiTest, defaults: defaults)
             stores = s
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-demoScript"), i + 1 < args.count {
+                s.racket.demoScript = try DemoShotSpec.load(args[i + 1]).map(\.customShot)
+            }
             s.racket.connect()
             s.startWatchLink()
             if !uiTest { s.startLiveActivity() }

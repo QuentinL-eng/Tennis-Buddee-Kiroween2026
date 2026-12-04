@@ -1,6 +1,5 @@
 # Tennis Buddee build entry points (requirement F-2).
-# Thin wrapper: each target calls one tool. Targets whose spec has not landed yet
-# fail with "not implemented" so `make ci` can never pass by skipping a step.
+# Thin wrapper: each target calls one tool, so `make ci` runs every step.
 
 PY := uv run --frozen python
 PYTEST := uv run --frozen pytest
@@ -21,9 +20,6 @@ skeleton-check:
 
 tools-test: py-core
 	$(PYTEST) -q
-
-# --- not implemented yet: each is replaced by the task that builds it ---
-NOT_YET = @echo "make $@: not implemented (see .kiro/specs/$(1)/tasks.md)" >&2; exit 1
 
 fixtures-check:
 	$(PY) tools/fixtures_check.py
@@ -80,7 +76,7 @@ replay-c:
 replay-swift:
 	$(SWIFTPM) --product tb-replay
 
-# firmware task 13: shot analysis per fixture (C only for now; Swift/Python/WASM bindings follow with Phase 2)
+# firmware task 13: shot analysis per fixture, the C reference run that pins the figures
 replay-shots:
 	mkdir -p build/replay
 	cc $(C_FLAGS) -I core/include -I protocol/generated/c/include core/src/*.c \

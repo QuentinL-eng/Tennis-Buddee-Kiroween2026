@@ -12,15 +12,15 @@ Approved by Quentin on 2026-11-16. Commands: `make swift-test`, `make app-build`
 - [x] 4. Persistence (SwiftData) + `SettingsStore`. Test: `StoreTests` on in-memory storage (APP-16).
 - [x] 5. Tab shell, router, Home wired to stores. Test: `StoreTests.homeButtonsRoute`, UI `testHomeButtons` (APP-1, APP-4, APP-5).
 - [x] 6. Racket tab: connect, disconnect, forget, status, still calibration, tap test, crash log, reboot. Test:
-      `RawModeTests`, UI `testRacketTools` (APP-6, APP-7). BLE path still needs the bench walk (task 12).
+      `RawModeTests`, UI `testRacketTools` (APP-6, APP-7). BLE path: bench walk in task 12.
 - [x] 7. Live + History + shot detail with swing film. Test: `StoreTests.simulatedSwingIsSavedAndShownEverywhere`,
       UI `testStartSessionSwingAndOpenShot` (APP-10, APP-12).
 - [x] 8. Match + Players + spoken score + tap gestures. Test: `ScoreTests`, `StoreTests.matchByTapsAndSave`,
       UI `testMatchFlow` (APP-13, APP-14).
 - [x] 9. Insights. Test: `StoreTests` (APP-15).
 - [x] 10. Recorder with manifest. Test: `RawModeTests.recordingHasManifestAndReplayableBytes`, UI `testRacketTools` (APP-17).
-- [ ] 10b. OTA firmware update (APP-9). BLOCKED: protocol v2 has no OTA message and the firmware has no BLE OTA
-      receiver. Needs a protocol + firmware spec change first; until then no Install button is shown (APP-2 holds).
+- [ ] 10b. OTA firmware update (APP-9). Next: an OTA message in protocol v2 and a BLE OTA receiver in firmware;
+      the Install button appears once both land (APP-2 holds).
 - [x] 11. "Tap everything" UI test on every screen (APP-2): `TapEverythingTests`, 4 tests, iPhone simulator.
 - [ ] 12. Install on Quentin's iPhone; bench walk with the real racket (Quentin runs it).
 

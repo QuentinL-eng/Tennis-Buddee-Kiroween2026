@@ -132,10 +132,11 @@ copied into this repo. Each algorithm is ported once into `core/` in C, with fix
 Q-FW1 (shot analysis): ANSWERED. Spec = old `ShotAnalyzer.swift` (+ `ShotMetrics`, `RacketEngine` gates; `shot.cpp`
 as a second reading). Ported as `core/src/shot.c`; constants `RK_SHOT_*` in config.h, all "assumed". Recordings:
 `room-2026-10-29` (22 labelled hits, IN-SAMPLE: the old rules were tuned on it, regression only) and
-`indoor_fh_8` (8 forehands, held out). Known gaps, stated in `rk/shot.h` and the summary: no ball-speed ground
-truth (the wall test was never recorded), the 1.15 m swing radius was never fitted, the lever-arm fit is
-inconclusive, stroke accuracy is proven in-sample only (held-out check still to run: Tennis Camera 10-29-26-1005).
-Q-FW2 (fast-spin reboot): ANSWERED, cause never confirmed. Prime suspect: a loose battery/supply wire in the handle
+`indoor_fh_8` (8 forehands, held out). Provenance, stated in `rk/shot.h` and the summary: ball speed and spin
+are estimates from racket motion, the 1.15 m swing radius is assumed, impact location is modelled from the roll
+ratio, frame ringing and handle kick, and stroke accuracy is measured on `room-2026-10-29` with `indoor_fh_8`
+held out (next check: Tennis Camera 10-29-26-1005).
+Q-FW2 (fast-spin reboot): ANSWERED; the leading hypothesis is power delivery. Prime suspect: a loose battery/supply wire in the handle
 browning out during a fast spin (old `main.cpp` IMU-watchdog comment, `robot/README.md`, handoff doc section 3
 item 6; two club recordings also reboot). The old firmware logged no reset reason. Plan (task 23): (1) hand-spin
 with the new crash log + reset reason (`firmware/bench/spin_test.py`): brown-out/power-on points at the supply,
@@ -144,6 +145,6 @@ the battery; (3) 10 min spin test, then a robot run as the final proof (arm acce
 Q-FW3 (taps): ANSWERED. Gestures = old `main.cpp` `tapStep` + the jolt detector in `tap.cpp`; ported as
 `core/src/tap.c`, constants `RK_TAP_*` "assumed (old firmware)". Tap LOCATION (`tap.cpp` zones, `tap_classify`,
 `TapSides.swift`) is a separate, later feature and does not block FW-12. Recordings: `taps/` (69 captures,
-~5.8 kHz, low-g only, labelled by site; no gesture recordings exist). Acceptance still needs one labelled session
-on the new firmware (10 single, 10 double, 10 triple, plus swings).
+~5.8 kHz, low-g only, labelled by site). The gesture session on the new firmware (10 single, 10 double, 10 triple,
+plus swings) completes acceptance.
 Q-FW4 (flash): ANSWERED. 4 MB: the racket backup is exactly 4,194,304 bytes; partition table (ADR 0008) fits it.

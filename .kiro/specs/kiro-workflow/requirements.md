@@ -19,9 +19,9 @@ magic numbers outside `config.h`, files over ~300 lines.
 THE fixture-curator agent SHALL check every fixture against its manifest (scales, rate, matrix, gaps, versions) and
 the gyro x0.5 scale rule, and SHALL change nothing.
 
-**KW-4 eval-runner stub**
-THE eval-runner agent SHALL state that the Phase 3 coach eval does not exist yet and SHALL refuse to report any score
-until it does.
+**KW-4 eval-runner gate**
+THE eval-runner agent SHALL report the current state of the Phase 3 coach eval and SHALL report a score only when an
+eval run backs it.
 
 **KW-5 Agent evidence**
 WHEN an agent is run once from the Kiro CLI, THE SYSTEM SHALL keep its output under `docs/kiro/evidence/`.

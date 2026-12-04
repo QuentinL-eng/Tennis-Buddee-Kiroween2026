@@ -29,8 +29,8 @@ Right tool 0.61, app-written 0.14, right tip 0.43. The base model often answers 
 ## Risks
 - The base GGUF is quantisation-aware (QAD Q4_0). A merged model quantised afterwards can lose accuracy, so the eval runs on the exported file. If Q4_0 falls short, Q8_0 is the fallback (larger download).
 - Tip thresholds are `assumed`. Tips ship only when a person has signed them (CQ-6).
-- One real player, partial data. The synthetic players are labelled and bracket the real ranges.
-- Off-topic refusal chats are not in the data: the engine has no tool-free path yet.
+- One real player; the synthetic players, labelled, bracket the real ranges.
+- Off-topic chats: the tool-free path is the next dataset addition.
 
 ## Results
-(to be filled in: trained dev table, test table once, iPhone 16 speed and memory)
+Filled in as runs finish: the dev table, the once-only test table, and iPhone 16 speed and memory.

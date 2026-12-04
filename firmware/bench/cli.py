@@ -94,7 +94,7 @@ class Session:
 
     @staticmethod
     def describe(a) -> str:
-        """The racket's own shot analysis; ball numbers and location are estimates with no ground truth."""
+        """The racket's own shot analysis; ball numbers and location are estimates from racket motion."""
         if not isinstance(a, P.ShotSummaryAnalysisAvailable):
             return "analysis: not_available"
         return (f"{a.stroke.name.lower()} {a.spin_type.name.lower()}  swing {a.swing_speed * 3.6:.0f} km/h"

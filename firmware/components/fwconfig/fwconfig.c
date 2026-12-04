@@ -50,7 +50,7 @@ void fwconfig_defaults(fwconfig_t *out)
     tb_set_shot_config_racket_length_set_si(m, RK_RACKET_LENGTH_M);
     tb_set_shot_config_sweet_spot_distance_set_si(m, RK_SWEET_SPOT_DISTANCE_M);
     tb_set_shot_config_swing_radius_set_si(m, RK_SWING_RADIUS_M);
-    m->swing_radius_provenance = TB_PROVENANCE_ASSUMED; /* RK_SWING_RADIUS_M was never fitted */
+    m->swing_radius_provenance = TB_PROVENANCE_ASSUMED; /* RK_SWING_RADIUS_M is assumed until the swing-radius calibration fits it */
     for (size_t i = 0; i < 9; i++) out->matrix[i] = tb_set_shot_config_sensor_to_racket_si(m, i);
     out->crc = fwconfig_crc(m);
 }

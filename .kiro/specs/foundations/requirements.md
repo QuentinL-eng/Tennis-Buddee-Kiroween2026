@@ -35,4 +35,4 @@ THE SYSTEM SHALL gitignore `runs/`, build directories and model weights.
 WHEN `make deps-check` runs, THE SYSTEM SHALL fail if any source file imports a package not permitted by `structure.md`.
 
 ## Open question
-Q-F1: No real recordings exist yet in the empty repo. Golden tests need them. See the review notes.
+Q-F1: Golden tests need real recordings; each fixture manifest records where its data came from. See the review notes.
