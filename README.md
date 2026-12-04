@@ -67,8 +67,8 @@ The on-device coach needs a real iPhone (llama.cpp ships no simulator build). Ev
 simulator.
 
 ### 3. On an iPhone
-Use the **TennisBuddee** scheme with your own signing team (Signing & Capabilities), or install the TestFlight
-beta. The app needs iOS 18 or newer.
+Use the **TennisBuddee** scheme and pick your own signing team under Signing & Capabilities. The app needs iOS 18
+or newer.
 
 ### Tests
 ```bash
